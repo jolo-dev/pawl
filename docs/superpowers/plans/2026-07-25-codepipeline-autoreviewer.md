@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add a `CodePipeline` `@pawl/cdk` construct and `pawl init codepipeline` CLI command that creates a CI/CD pipeline for a CodeCommit repository with optional durable auto-review and PR-gated triggering.
+**Goal:** Add a `CodePipeline` `@bawlt/cdk` construct and `bawlt init codepipeline` CLI command that creates a CI/CD pipeline for a CodeCommit repository with optional durable auto-review and PR-gated triggering.
 
 **Architecture:** A single `CodePipeline` construct extends `BasicConstruct` and creates an `aws-codepipeline.Pipeline` with configurable stages. When `autoReview` is enabled, it additionally creates the reviewer Lambda, router, state table, and event routing. When `onPullRequest` is true, the pipeline uses `CodeCommitTrigger.NONE` and the router starts executions on PR events with parallel AI review via `Promise.allSettled`. A shared runtime module (`pipeline-review-common.ts`) provides pipeline dispatch, execution-to-PR mapping, and comment posting interfaces used by both the new and refactored routers.
 
@@ -31,7 +31,7 @@
 - Create `packages/cli/src/codepipeline-init/` — `cli.ts`, `config.ts`, `prompts.ts`, `generator.ts`, `index.ts`.
 - Create `packages/cli/templates/codepipeline-init/` — template files.
 - Create `packages/cli/tests/codepipeline-init-*.test.ts` — focused tests.
-- Modify `packages/cli/index.ts` — dispatch `pawl init codepipeline`.
+- Modify `packages/cli/index.ts` — dispatch `bawlt init codepipeline`.
 - Modify `packages/cli/README.md` — document command.
 
 ## Task 1: Add `pipelineMode` to `CodeBuildProject`
@@ -364,8 +364,8 @@ git commit -m "feat(cli): validate CodePipeline init options"
 
 Cover:
 - Manifest contains exactly the documented files, no LocalStack/local.dev.ts
-- Generated `package.json` uses `@pawl/cdk ^0.1.0` registry semver, no `workspace:`/`file:`/`link:`/`catalog:`
-- Generated stack imports only from `@pawl/cdk`
+- Generated `package.json` uses `@bawlt/cdk ^0.1.0` registry semver, no `workspace:`/`file:`/`link:`/`catalog:`
+- Generated stack imports only from `@bawlt/cdk`
 - `--on-pr` renders `onPullRequest: true` in generated stack
 - `--autoreviewer` renders `autoReview: { modelId: ... }` in generated stack
 - Default stages (Build + ManualApproval) when `--pipeline-stage` omitted
@@ -382,7 +382,7 @@ Expected: FAIL — generator doesn't exist.
 
 - [ ] **Step 3: Implement generator and templates**
 
-Generated stack renders `CodePipeline` with all prop combinations. Standalone tsconfig (no `../../tsconfig.json` extends). `Template` imported from `@pawl/cdk`. Reuse atomic generation pattern from `codecommit-init/generator.ts`.
+Generated stack renders `CodePipeline` with all prop combinations. Standalone tsconfig (no `../../tsconfig.json` extends). `Template` imported from `@bawlt/cdk`. Reuse atomic generation pattern from `codecommit-init/generator.ts`.
 
 - [ ] **Step 4: Run tests to verify GREEN**
 
@@ -449,7 +449,7 @@ git commit -m "feat(cli): orchestrate CodePipeline initialization"
 
 - [ ] **Step 1: Write failing dispatch test**
 
-Assert `pawl init codepipeline` calls `runCodePipelineInit` with args after the subcommand. Generic `pawl init` and `pawl init codecommit` still work.
+Assert `bawlt init codepipeline` calls `runCodePipelineInit` with args after the subcommand. Generic `bawlt init` and `bawlt init codecommit` still work.
 
 - [ ] **Step 2: Run tests to verify RED**
 
@@ -501,7 +501,7 @@ Expected: Clean.
 
 - [ ] **Step 4: Verify generated projects**
 
-Generate both push+review and PR+review projects in temp directories. Install packed `@pawl/cdk` tarball. Assert `package.json` unchanged after install. Run `bunx tsc --noEmit` and `bunx cdk synth` in each.
+Generate both push+review and PR+review projects in temp directories. Install packed `@bawlt/cdk` tarball. Assert `package.json` unchanged after install. Run `bunx tsc --noEmit` and `bunx cdk synth` in each.
 
 - [ ] **Step 5: Inspect final diff**
 

@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { RGBA } from "@opentui/core";
 import {
+	BAWLT_COLORS,
+	BAWLT_TAGLINE,
+	BAWLT_WORDMARK,
 	DESIGN_TOKEN_NAMES,
-	PAWL_COLORS,
-	PAWL_TAGLINE,
-	PAWL_WORDMARK,
 	THEME,
 } from "../src/tui/theme";
 
@@ -38,9 +38,9 @@ describe("brand tokens", () => {
 				throw new Error(`docs/DESIGN.md defines no "${tokenName}"`);
 			}
 			// A mismatch means the docs palette moved and the TUI did not.
-			expect(PAWL_COLORS[name as keyof typeof PAWL_COLORS].toLowerCase()).toBe(
-				expected,
-			);
+			expect(
+				BAWLT_COLORS[name as keyof typeof BAWLT_COLORS].toLowerCase(),
+			).toBe(expected);
 		}
 	});
 
@@ -75,7 +75,7 @@ describe("brand tokens", () => {
 	});
 
 	test("carries the product name and tagline from PRODUCT.md", () => {
-		expect(PAWL_WORDMARK).toBe("pawl");
-		expect(PAWL_TAGLINE).toBe("Proficient AWS Library");
+		expect(BAWLT_WORDMARK).toBe("bawlt");
+		expect(BAWLT_TAGLINE).toBe("Proficient AWS Library");
 	});
 });

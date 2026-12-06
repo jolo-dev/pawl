@@ -1,11 +1,11 @@
 ---
 title: Introduction
-description: pawl — Proficient AWS Library with powerful constructs, templates, and handler wrappers for AWS development.
+description: bawlt — Proficient AWS Library with powerful constructs, templates, and handler wrappers for AWS development.
 sidebar:
     order: 1
 ---
 
-*pawl* (**P**roficient **AW**S **L**ibrary) (pronounce: pɔːl) is a one-stop shop that contains best practices for using AWS CDK, AWS Lambda, and any AWS-related library.
+*bawlt* (**P**roficient **AW**S **L**ibrary) (pronounce: pɔːl) is a one-stop shop that contains best practices for using AWS CDK, AWS Lambda, and any AWS-related library.
 The goal is that it is the only dependency that provides coding primitives to deploy your service successfully. In addition, these libraries are compliant and contain best practices when dealing with AWS.
 Furthermore, it should simplify the infrastructure decision so that the developer can focus on logic implementation.
 
@@ -22,7 +22,7 @@ This repository offers:
 
 ## Lambda runtime
 
-Pawl deploys Lambda functions on **Node.js 24.x / ARM64**, with TypeScript bundled as ESM targeting Node 24. `DurableLambdaFunction`, API/event handlers, pipeline/reviewer functions, local stacks, and CLI-generated projects inherit this configuration. CDK-generated helper Lambdas are also tested on Node.js 24.
+Bawlt deploys Lambda functions on **Node.js 24.x / ARM64**, with TypeScript bundled as ESM targeting Node 24. `DurableLambdaFunction`, API/event handlers, pipeline/reviewer functions, local stacks, and CLI-generated projects inherit this configuration. CDK-generated helper Lambdas are also tested on Node.js 24.
 
 Re-synthesize and deploy existing stacks to apply the upgrade. Native dependencies must support Node.js 24 and ARM64. AgentCore is a separate service and keeps its Node 22 runtime.
 

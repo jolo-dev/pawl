@@ -68,7 +68,7 @@ describe("getCodeCommitTemplateManifest", () => {
 });
 
 describe("renderCodeCommitTemplateFiles", () => {
-	test("uses Bun and depends on @pawl/cdk ^0.1.0 without workspace/file/link specifiers", () => {
+	test("uses Bun and depends on @bawlt/cdk ^0.1.0 without workspace/file/link specifiers", () => {
 		const files = renderCodeCommitTemplateFiles(baseConfig());
 		const pkgJson = JSON.parse(
 			files.find((f) => f.path === "package.json")?.content,
@@ -76,8 +76,8 @@ describe("renderCodeCommitTemplateFiles", () => {
 
 		expect(pkgJson).toBeDefined();
 		const devDeps = pkgJson.devDependencies as Record<string, string>;
-		expect(devDeps["@pawl/cdk"]).toBe("^0.1.0");
-		expect(devDeps["@pawl/lambda"]).toBeUndefined();
+		expect(devDeps["@bawlt/cdk"]).toBe("^0.1.0");
+		expect(devDeps["@bawlt/lambda"]).toBeUndefined();
 
 		const serialized = JSON.stringify(pkgJson);
 		expect(serialized).not.toContain("workspace:");
@@ -90,18 +90,18 @@ describe("renderCodeCommitTemplateFiles", () => {
 		expect(devDeps["aws-cdk-local"]).toBeUndefined();
 	});
 
-	test("imports only from @pawl/cdk in the generated stack", () => {
+	test("imports only from @bawlt/cdk in the generated stack", () => {
 		const files = renderCodeCommitTemplateFiles(baseConfig());
 		const stack = files.find((f) => f.path === "stacks/codecommit-stack.ts");
 		if (!stack) throw new Error("Expected generated CodeCommit stack");
-		expect(stack.content).toContain('from "@pawl/cdk"');
+		expect(stack.content).toContain('from "@bawlt/cdk"');
 		expect(stack.content).not.toContain('from "aws-cdk-lib"');
 
 		const testFile = files.find(
 			(f) => f.path === "tests/codecommit-stack.test.ts",
 		);
 		if (!testFile) throw new Error("Expected generated CodeCommit stack test");
-		expect(testFile.content).toContain('from "@pawl/cdk"');
+		expect(testFile.content).toContain('from "@bawlt/cdk"');
 		expect(testFile.content).not.toContain('from "aws-cdk-lib"');
 	});
 
@@ -164,7 +164,7 @@ describe("renderCodeCommitTemplateFiles", () => {
 
 describe("generateCodeCommitProject", () => {
 	test("writes all template files into the destination via atomic rename", () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-gen-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-gen-"));
 		try {
 			const projectDir = path.join(dir, "my-project");
 			const layout: CodeCommitInitLayout = {
@@ -186,7 +186,7 @@ describe("generateCodeCommitProject", () => {
 	});
 
 	test("preserves pre-existing sync-root files byte-for-byte", () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-sync-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-sync-"));
 		try {
 			// Pre-create files in the sync root
 			const gitignorePath = path.join(dir, ".gitignore");
@@ -214,7 +214,7 @@ describe("generateCodeCommitProject", () => {
 	});
 
 	test("cleans up temporary directory on write failure and leaves destination absent", () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-fail-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-fail-"));
 		try {
 			const projectDir = path.join(dir, "my-project");
 			const layout: CodeCommitInitLayout = {

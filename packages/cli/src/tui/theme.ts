@@ -1,5 +1,5 @@
 /**
- * Pawl's brand tokens, mirrored from the documentation design system.
+ * Bawlt's brand tokens, mirrored from the documentation design system.
  *
  * The docs site owns the palette (`docs/DESIGN.md`): a redline-on-charcoal
  * drafting table. The terminal client reuses it rather than inventing a second
@@ -12,7 +12,7 @@
 import { RGBA } from "@opentui/core";
 
 /** Hex values, keyed by camelCase for use in code. */
-export const PAWL_COLORS = {
+export const BAWLT_COLORS = {
 	redlineInk: "#ea1b0a",
 	redlineReadable: "#ff6a55",
 	redlineDeep: "#7d1509",
@@ -48,13 +48,13 @@ export const TERMINAL = {
 	code: RGBA.defaultBackground(),
 } as const;
 
-export type PawlColorName = keyof typeof PAWL_COLORS;
+export type BawltColorName = keyof typeof BAWLT_COLORS;
 
 /**
  * The token name each colour carries in `docs/DESIGN.md`, so the drift test can
  * compare like with like.
  */
-export const DESIGN_TOKEN_NAMES: Record<PawlColorName, string> = {
+export const DESIGN_TOKEN_NAMES: Record<BawltColorName, string> = {
 	redlineInk: "redline-ink",
 	redlineReadable: "redline-readable",
 	redlineDeep: "redline-deep",
@@ -70,10 +70,10 @@ export const DESIGN_TOKEN_NAMES: Record<PawlColorName, string> = {
 };
 
 /** The product name as it appears in a terminal. */
-export const PAWL_WORDMARK = "pawl";
+export const BAWLT_WORDMARK = "bawlt";
 
 /** What the product name stands for, per `docs/PRODUCT.md`. */
-export const PAWL_TAGLINE = "Proficient AWS Library";
+export const BAWLT_TAGLINE = "Proficient AWS Library";
 
 /**
  * Semantic roles, so a reader never has to guess which hex means what.

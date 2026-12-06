@@ -7,14 +7,14 @@ import type { Api, Model, Tool } from "@earendil-works/pi-ai";
 import { z } from "zod";
 import {
 	type AuthorizerFactory,
-	createPawlRuntimeConversation,
+	createBawltRuntimeConversation,
 	type PolicyLimits,
 	type RuntimeAgentStreamFn,
 } from "../src/pi-runtime/agent";
 import type { ApprovalBinding } from "../src/pi-runtime/approval";
 import type {
-	PawlConversation,
-	PawlConversationEvent,
+	BawltConversation,
+	BawltConversationEvent,
 } from "../src/pi-runtime/conversation";
 import { createMutationCoordinator } from "../src/pi-runtime/mutation";
 import type { PolicyDependencies } from "../src/pi-runtime/policy";
@@ -33,7 +33,7 @@ import {
 	type SessionMetadata,
 	type SessionStore,
 } from "../src/pi-runtime/session-store";
-import { definePawlTool } from "../src/pi-runtime/tool-schema";
+import { defineBawltTool } from "../src/pi-runtime/tool-schema";
 import {
 	abortedStreamFactory,
 	barrierTextStream,
@@ -49,7 +49,7 @@ import {
 
 /**
  * Task 10 integration tests: the real installed Pi `Agent` runs the loop
- * behind the Pawl-owned conversation; only the provider streams (deterministic
+ * behind the Bawlt-owned conversation; only the provider streams (deterministic
  * fixtures) and the injected authorizer are offline stand-ins. Persistence
  * uses the real Task 8 session store against a private fixture project.
  */
@@ -130,7 +130,7 @@ function echoTool(
 	timeline: Timeline,
 	executions: Array<{ toolCallId: string; input: unknown }>,
 ) {
-	return definePawlTool({
+	return defineBawltTool({
 		name: "echo",
 		label: "Echo",
 		description: "Echoes its text input back to the model",
@@ -191,20 +191,20 @@ function throwingAuthorizer(): AuthorizerFactory {
 }
 
 interface Collector {
-	readonly events: PawlConversationEvent[];
+	readonly events: BawltConversationEvent[];
 	readonly ended: boolean;
-	terminals(): PawlConversationEvent[];
+	terminals(): BawltConversationEvent[];
 	waitFor(
-		predicate: (event: PawlConversationEvent) => boolean,
-	): Promise<PawlConversationEvent>;
+		predicate: (event: BawltConversationEvent) => boolean,
+	): Promise<BawltConversationEvent>;
 }
 
-function collectEvents(conversation: PawlConversation): Collector {
-	const events: PawlConversationEvent[] = [];
+function collectEvents(conversation: BawltConversation): Collector {
+	const events: BawltConversationEvent[] = [];
 	let ended = false;
 	const waiters: Array<{
-		predicate: (event: PawlConversationEvent) => boolean;
-		resolve: (event: PawlConversationEvent) => void;
+		predicate: (event: BawltConversationEvent) => boolean;
+		resolve: (event: BawltConversationEvent) => void;
 	}> = [];
 	void (async () => {
 		try {
@@ -234,7 +234,7 @@ function collectEvents(conversation: PawlConversation): Collector {
 			// Waits only for FUTURE events: an already-observed event must never
 			// satisfy a later wait (that would hide ordering regressions).
 			const cursor = events.length;
-			return new Promise<PawlConversationEvent>((resolve) => {
+			return new Promise<BawltConversationEvent>((resolve) => {
 				waiters.push({
 					predicate: (event) => {
 						const sinceCursor = events.indexOf(event) >= cursor;
@@ -268,7 +268,7 @@ interface HarnessOptions {
 }
 
 interface Harness {
-	conversation: PawlConversation;
+	conversation: BawltConversation;
 	projectDir: string;
 	store: SessionStore;
 	requests: ReturnType<typeof scriptedStreamFn>["requests"];
@@ -281,7 +281,7 @@ interface Harness {
 
 async function makeHarness(options: HarnessOptions = {}): Promise<Harness> {
 	const projectDir =
-		options.projectDir ?? (await mkdtemp(join(tmpdir(), "pawl-agent-proof-")));
+		options.projectDir ?? (await mkdtemp(join(tmpdir(), "bawlt-agent-proof-")));
 	const realStore = await createSessionStore(metadata("s1", projectDir), {});
 	const timeline: Timeline = [];
 	const { store, failures } = instrumentedStore(realStore, timeline);
@@ -290,9 +290,9 @@ async function makeHarness(options: HarnessOptions = {}): Promise<Harness> {
 	);
 	const executions: Array<{ toolCallId: string; input: unknown }> = [];
 	const mutations = options.mutations ?? createMutationCoordinator();
-	const conversation = createPawlRuntimeConversation({
+	const conversation = createBawltRuntimeConversation({
 		id: "conv_proof",
-		systemPrompt: "Pawl proof system prompt",
+		systemPrompt: "Bawlt proof system prompt",
 		model: options.model ?? FIXTURE_MODEL,
 		tools: [...(options.tools ?? [echoTool(timeline, executions)])],
 		streamFn: scripted.streamFn as RuntimeAgentStreamFn,
@@ -562,7 +562,7 @@ describe("pi runtime agent conversation", () => {
 	});
 
 	test("restores history without running anything until a new prompt", async () => {
-		const priorDir = await mkdtemp(join(tmpdir(), "pawl-agent-prior-"));
+		const priorDir = await mkdtemp(join(tmpdir(), "bawlt-agent-prior-"));
 		cleanupDirs.push(priorDir);
 		const prior = await createSessionStore(metadata("s0", priorDir), {});
 		await prior.recordMessage({
@@ -959,7 +959,7 @@ describe("pi runtime agent conversation", () => {
 	});
 
 	test("approval gates execution and an explicit approve runs the tool once", async () => {
-		const projectDir = await mkdtemp(join(tmpdir(), "pawl-agent-approve-"));
+		const projectDir = await mkdtemp(join(tmpdir(), "bawlt-agent-approve-"));
 		cleanupDirs.push(projectDir);
 		const timeline: Timeline = [];
 		const harness = await tracked(
@@ -1012,7 +1012,7 @@ describe("pi runtime agent conversation", () => {
 	});
 
 	test("denial blocks the side effect", async () => {
-		const projectDir = await mkdtemp(join(tmpdir(), "pawl-agent-deny-"));
+		const projectDir = await mkdtemp(join(tmpdir(), "bawlt-agent-deny-"));
 		cleanupDirs.push(projectDir);
 		const timeline: Timeline = [];
 		const harness = await tracked(
@@ -1051,7 +1051,7 @@ describe("pi runtime agent conversation", () => {
 	});
 
 	test("approval expiry fails closed without executing", async () => {
-		const projectDir = await mkdtemp(join(tmpdir(), "pawl-agent-expiry-"));
+		const projectDir = await mkdtemp(join(tmpdir(), "bawlt-agent-expiry-"));
 		cleanupDirs.push(projectDir);
 		const scheduled: Array<{ ms: number; fire: () => void }> = [];
 		const timeline: Timeline = [];
@@ -1087,7 +1087,7 @@ describe("pi runtime agent conversation", () => {
 	});
 
 	test("cancelling while an approval is pending settles the run cancelled", async () => {
-		const projectDir = await mkdtemp(join(tmpdir(), "pawl-agent-cancel-"));
+		const projectDir = await mkdtemp(join(tmpdir(), "bawlt-agent-cancel-"));
 		cleanupDirs.push(projectDir);
 		const timeline: Timeline = [];
 		const harness = await tracked(
@@ -1207,7 +1207,7 @@ describe("pi runtime agent conversation", () => {
 			rig.started = () => resolve();
 		});
 		const mutations = createMutationCoordinator();
-		const mutatingTool = definePawlTool({
+		const mutatingTool = defineBawltTool({
 			name: "mutate",
 			label: "Mutate",
 			description: "Holds the session mutation permit",

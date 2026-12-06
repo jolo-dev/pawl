@@ -27,7 +27,7 @@ export class ReviewerWorkflowFailure {
 	}
 }
 
-const REVIEWER_STEP_FAILURE_KEY = "__pawlReviewerStepFailure" as const;
+const REVIEWER_STEP_FAILURE_KEY = "__bawltReviewerStepFailure" as const;
 
 const sanitizedReviewerStepFailureSchema = z.strictObject({
 	[REVIEWER_STEP_FAILURE_KEY]: reviewerWorkflowFailureMetadataSchema.nullable(),

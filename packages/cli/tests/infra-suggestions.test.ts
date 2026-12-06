@@ -23,7 +23,7 @@ const entry = (over: Partial<DriftEntry> = {}): DriftEntry => ({
 });
 
 describe("suggestConstructs", () => {
-	test("suggests the pawl construct for an undeclared resource", () => {
+	test("suggests the bawlt construct for an undeclared resource", () => {
 		const suggestions = suggestConstructs([entry()]);
 
 		expect(suggestions).toEqual([
@@ -38,7 +38,7 @@ describe("suggestConstructs", () => {
 		]);
 	});
 
-	test("suggests nothing for a resource already carrying pawl name provenance", () => {
+	test("suggests nothing for a resource already carrying bawlt name provenance", () => {
 		const suggestions = suggestConstructs([
 			entry({
 				deployed: deployed({ physicalName: "platform-dev-myapi-lambda" }),
@@ -50,13 +50,13 @@ describe("suggestConstructs", () => {
 		expect(suggestions).toEqual([]);
 	});
 
-	test("suggests nothing for a resource carrying pawl tags alone", () => {
+	test("suggests nothing for a resource carrying bawlt tags alone", () => {
 		const suggestions = suggestConstructs([
 			entry({
 				deployed: deployed({
 					service: "s3",
 					resourceKind: "AWS::S3::Bucket",
-					physicalName: "pawlstack-sitebucket-abc123",
+					physicalName: "bawltstack-sitebucket-abc123",
 					tags: { team: "platform", stage: "dev" },
 				}),
 				provenance: { source: "tags", team: "platform", stage: "dev" },
@@ -69,7 +69,7 @@ describe("suggestConstructs", () => {
 	test("the most valuable case: a resource the code already declares with a raw construct", () => {
 		// A hand-rolled CDK app using aws-cdk-lib matches its own deployment, so
 		// drift alone would say nothing — yet these are exactly the resources
-		// worth migrating onto pawl.
+		// worth migrating onto bawlt.
 		const suggestions = suggestConstructs([
 			entry({
 				status: "matched",
@@ -103,7 +103,7 @@ describe("suggestConstructs", () => {
 		expect(suggestions).toEqual([]);
 	});
 
-	test("suggests nothing for a kind pawl has no construct for", () => {
+	test("suggests nothing for a kind bawlt has no construct for", () => {
 		const suggestions = suggestConstructs([
 			entry({
 				deployed: deployed({
@@ -165,9 +165,9 @@ describe("CONSTRUCT_BY_RESOURCE_KIND", () => {
 		}
 	});
 
-	test("does not recommend a construct for kinds pawl only re-exports", () => {
+	test("does not recommend a construct for kinds bawlt only re-exports", () => {
 		// cognito.ts and secret.ts are pass-throughs of aws-cdk-lib, not
-		// opinionated pawl constructs, so they must not appear here.
+		// opinionated bawlt constructs, so they must not appear here.
 		expect(
 			CONSTRUCT_BY_RESOURCE_KIND["AWS::Cognito::UserPool"],
 		).toBeUndefined();

@@ -121,7 +121,7 @@ describe("CodeBuildCheckRunner", () => {
 		// No secrets in env vars — only the non-secret run id.
 		const envVars = req.environmentVariablesOverride ?? [];
 		expect(envVars).toHaveLength(1);
-		expect(envVars[0]?.name).toBe("PAWL_CHECK_RUN_ID");
+		expect(envVars[0]?.name).toBe("BAWLT_CHECK_RUN_ID");
 	});
 
 	test("returns infrastructure-failure for an unknown repository", async () => {

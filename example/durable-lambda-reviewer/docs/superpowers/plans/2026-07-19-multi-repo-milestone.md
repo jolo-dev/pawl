@@ -10,12 +10,12 @@
 
 ```text
 APP=/Users/jolo/Development/worktrees/durable-lambda-reviewer-multirepo-milestone
-PAWL=/Users/jolo/Development/worktrees/pawl
+BAWLT=/Users/jolo/Development/worktrees/bawlt
 ```
 
 - Branch: `feat/multi-repo-milestone` (from `main` at `3f3e4c8`)
 - App baseline: 237 tests passing; tsc clean; cdk synth clean
-- Pawl baseline: `794e286` (read-only)
+- Bawlt baseline: `794e286` (read-only)
 
 ## File map
 
@@ -55,5 +55,5 @@ PAWL=/Users/jolo/Development/worktrees/pawl
 
 - [ ] **Step 1: Final gate** (lint, fmt, test, tsc, synth, frozen install, diff-check).
 - [ ] **Step 2: Acceptance criteria** (spec §7, 1–6).
-- [ ] **Step 3: Pawl boundary** (`794e286`).
+- [ ] **Step 3: Bawlt boundary** (`794e286`).
 - [ ] **Step 4: Self-review**.

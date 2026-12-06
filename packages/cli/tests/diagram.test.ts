@@ -38,11 +38,11 @@ describe("extractAllMermaidCode", () => {
 });
 
 describe("renderPlanDiagram", () => {
-	test("returns message when no .pawl/plan.md exists", async () => {
+	test("returns message when no .bawlt/plan.md exists", async () => {
 		const result = await renderPlanDiagram("/nonexistent", async () => {
 			throw new Error("ENOENT");
 		});
-		expect(result).toContain("No .pawl/plan.md found");
+		expect(result).toContain("No .bawlt/plan.md found");
 	});
 
 	test("returns message when plan has no mermaid diagram", async () => {

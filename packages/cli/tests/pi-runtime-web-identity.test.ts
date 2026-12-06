@@ -20,7 +20,7 @@ for (const scenario of [
 	"shared-auth-profile-sigv4a-first",
 ]) {
 	test(`actual fromIni web identity endpoint isolation: ${scenario}`, async () => {
-		const home = mkdtempSync(join(tmpdir(), "pawl-web-identity-"));
+		const home = mkdtempSync(join(tmpdir(), "bawlt-web-identity-"));
 		try {
 			const child = Bun.spawn(
 				[
@@ -33,7 +33,7 @@ for (const scenario of [
 						PATH: process.env.PATH ?? "",
 						HOME: home,
 						USERPROFILE: home,
-						PAWL_FIXTURE_HOME: home,
+						BAWLT_FIXTURE_HOME: home,
 						AWS_CONFIG_FILE: join(home, "config"),
 						AWS_SHARED_CREDENTIALS_FILE: join(home, "credentials"),
 						AWS_PROFILE: "wrong",

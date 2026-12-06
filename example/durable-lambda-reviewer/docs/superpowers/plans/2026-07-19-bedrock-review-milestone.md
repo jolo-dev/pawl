@@ -14,12 +14,12 @@
 
 ```text
 APP=/Users/jolo/Development/worktrees/durable-lambda-reviewer-bedrock-milestone
-PAWL=/Users/jolo/Development/worktrees/pawl
+BAWLT=/Users/jolo/Development/worktrees/bawlt
 ```
 
 - Branch: `feat/bedrock-review-milestone` (from `main` at `af63100`)
 - App baseline: 191 tests passing on 19 files; tsc clean; cdk synth clean
-- Pawl baseline HEAD: `794e286990533ef965f0961f0c3b27e47e09d783` (read-only this milestone)
+- Bawlt baseline HEAD: `794e286990533ef965f0961f0c3b27e47e09d783` (read-only this milestone)
 - All shell commands use the `rtk` extension
 - Follow `@superpowers:test-driven-development` for runtime code where a behavior is asserted
 - `cdk synth` and construct tests require local `esbuild` on `PATH`; all CDK commands prepend `PATH="$PWD/node_modules/.bin:$PATH"`
@@ -54,7 +54,7 @@ PAWL=/Users/jolo/Development/worktrees/pawl
 
 ### Out of scope
 
-- CodeBuild check runner (Task 12), real finding reconciliation (Task 14), cycles-hour/comments-cycle durable-resume limits, live Bedrock integration tests (Task 17), `.pawl/reviewer.json` runtime loading.
+- CodeBuild check runner (Task 12), real finding reconciliation (Task 14), cycles-hour/comments-cycle durable-resume limits, live Bedrock integration tests (Task 17), `.bawlt/reviewer.json` runtime loading.
 
 ---
 
@@ -431,15 +431,15 @@ Expected: all gates pass; full suite green; typecheck clean; synth clean; frozen
 
 Confirm each criterion in `docs/superpowers/specs/2026-07-19-bedrock-review-milestone-design.md` §9 against test names and synth output (1–9 as listed).
 
-- [ ] **Step 3: Reconfirm Pawl boundary**
+- [ ] **Step 3: Reconfirm Bawlt boundary**
 
 ```bash
-PAWL=/Users/jolo/Development/worktrees/pawl
-rtk git -C "$PAWL" status --short --branch
-rtk git -C "$PAWL" rev-parse HEAD
+BAWLT=/Users/jolo/Development/worktrees/bawlt
+rtk git -C "$BAWLT" status --short --branch
+rtk git -C "$BAWLT" rev-parse HEAD
 ```
 
-Expected: Pawl at `794e286`, only `.pi-subagents/` untracked.
+Expected: Bawlt at `794e286`, only `.pi-subagents/` untracked.
 
 - [ ] **Step 4: Review commit scope and repository cleanliness**
 
@@ -449,7 +449,7 @@ rtk git -C "$APP" log --oneline --decorate -8
 rtk git -C "$APP" diff af63100..HEAD --stat
 ```
 
-Expected: app clean with milestone commits; all changed paths within the file map; Pawl unchanged.
+Expected: app clean with milestone commits; all changed paths within the file map; Bawlt unchanged.
 
 - [ ] **Step 5: Self-review and request final review**
 

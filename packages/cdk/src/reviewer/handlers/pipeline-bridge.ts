@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
-import { useCodePipelineHandler } from "@pawl/lambda";
+import { useCodePipelineHandler } from "@bawlt/lambda";
 import { DynamoDbPipelineCoordinationStore } from "../adapters/dynamodb-pipeline-coordination-store";
 import {
 	codePipelineJobEventSchema,
@@ -101,7 +101,7 @@ export class LambdaReconcilerKick implements PipelineReconcilerKick {
 						version: "0",
 						id: randomUUID(),
 						"detail-type": "Pipeline Review Reconcile",
-						source: "pawl.pipeline-review",
+						source: "bawlt.pipeline-review",
 						account: "",
 						time: new Date().toISOString(),
 						region: process.env.AWS_REGION ?? "",

@@ -98,7 +98,7 @@ function containsRef(value: unknown, logicalId: string): boolean {
 }
 
 describe("CodePipeline physical name", () => {
-	test("keeps Pawl explicit naming and coordination by default", () => {
+	test("keeps Bawlt explicit naming and coordination by default", () => {
 		const template = createTemplate(prGatedAutoReviewProps());
 		const [, pipeline] = findPipeline(template);
 
@@ -127,7 +127,7 @@ describe("CodePipeline physical name", () => {
 
 	test("rejects conflicting pipelineName and pipelineNaming combinations", () => {
 		for (const pipelineNaming of [
-			{ mode: "pawl" } as const,
+			{ mode: "bawlt" } as const,
 			{ mode: "explicit", name: "named-by-policy" } as const,
 			{ mode: "cloudFormation" } as const,
 		]) {

@@ -38,11 +38,11 @@ export async function collectReviewScanContext(options: {
 	}
 }
 
-/** Stated on every cost review, because pawl never retrieves billing data. */
+/** Stated on every cost review, because bawlt never retrieves billing data. */
 export const COST_DATA_LIMITATION = [
 	"## Cost data",
 	"",
-	"No billing data was retrieved. pawl does not call the Cost Explorer API, so any cost figure in this review is an estimate derived from resource configuration, never measured spend. Present estimates as estimates and say plainly that no billing data was available.",
+	"No billing data was retrieved. bawlt does not call the Cost Explorer API, so any cost figure in this review is an estimate derived from resource configuration, never measured spend. Present estimates as estimates and say plainly that no billing data was available.",
 ].join("\n");
 
 export type ReviewScanContext =
@@ -65,7 +65,7 @@ function coverageLine(outcome: ProjectScanOutcome): string {
 	return [
 		`Coverage: ${coverage.scanned} of ${coverage.total} services were read.`,
 		`Not read: ${gaps}.`,
-		`pawl cannot read these services at all: ${outcome.notScanned.join(", ")}.`,
+		`bawlt cannot read these services at all: ${outcome.notScanned.join(", ")}.`,
 		"Because coverage is incomplete, do not describe the account as clean or free of a problem, and state which services were not read.",
 	].join("\n");
 }
@@ -99,7 +99,7 @@ export function composeAccountSection(context: ReviewScanContext): string {
 		? suggestionSummary
 				.map((entry) => `- ${entry.construct} × ${entry.count}`)
 				.join("\n")
-		: "- none: every resource pawl can see is already managed by pawl.";
+		: "- none: every resource bawlt can see is already managed by bawlt.";
 
 	return [
 		"## Account context",
@@ -110,10 +110,10 @@ export function composeAccountSection(context: ReviewScanContext): string {
 		"### Drift",
 		`- ${report.drift.notDeployed} declared but not deployed.`,
 		`- ${report.drift.unmanaged} deployed and created outside the infrastructure code.`,
-		`- ${report.drift.foreign} deployed with Pawl provenance but no synthesized counterpart (ambiguous: it may belong to another project sharing this team and stage).`,
+		`- ${report.drift.foreign} deployed with Bawlt provenance but no synthesized counterpart (ambiguous: it may belong to another project sharing this team and stage).`,
 		`- ${report.drift.matched} matched.`,
 		"",
-		"### Pawl construct candidates (resources pawl does not manage)",
+		"### Bawlt construct candidates (resources bawlt does not manage)",
 		candidates,
 		"",
 		coverageLine(context.outcome),

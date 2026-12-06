@@ -16,13 +16,13 @@ export function buildEveEnv(options: {
 		...options.base,
 		AWS_PROFILE: options.profile,
 		AWS_REGION: options.region,
-		PAWL_BEDROCK_MODEL: options.modelId,
-		PAWL_PROJECT_DIR: options.projectDir,
+		BAWLT_BEDROCK_MODEL: options.modelId,
+		BAWLT_PROJECT_DIR: options.projectDir,
 	};
 }
 
 /**
- * Root of the pawl CLI package — the directory that owns `agent/`.
+ * Root of the bawlt CLI package — the directory that owns `agent/`.
  *
  * `src/launch.ts` sits one level below the package root.
  */
@@ -57,7 +57,7 @@ function findOnPath(name: string): string | undefined {
  * routes and then fails its worker init with
  * `[crossws] Using Node.js adapter in an incompatible environment`, which is the
  * worst kind of broken: a health check can pass against a runtime that cannot
- * serve a turn. `pawl` itself runs under Bun, so `process.execPath` is Bun here
+ * serve a turn. `bawlt` itself runs under Bun, so `process.execPath` is Bun here
  * and must not be used; a real `node` is preferred whenever one is on PATH.
  */
 export function resolveEveRuntime(): string {
@@ -140,7 +140,7 @@ export async function waitForHealthy(
 	}
 }
 
-export interface PawlServerHandle {
+export interface BawltServerHandle {
 	readonly url: string;
 	/** Recent server output, for diagnosing a failed start. */
 	log(): string;
@@ -155,7 +155,7 @@ export interface PawlServerHandle {
  * and so a startup failure can be reported with the server's own output instead
  * of a bare timeout.
  */
-export async function startPawlServer(options: {
+export async function startBawltServer(options: {
 	readonly profile: string;
 	readonly region: string;
 	readonly modelId: string;
@@ -163,7 +163,7 @@ export async function startPawlServer(options: {
 	readonly appRoot?: string | undefined;
 	readonly port?: number | undefined;
 	readonly timeoutMs?: number | undefined;
-}): Promise<PawlServerHandle> {
+}): Promise<BawltServerHandle> {
 	const port = options.port ?? DEFAULT_SERVER_PORT;
 	const url = localServerUrl(port);
 	const { command } = eveDevCommand();
@@ -232,7 +232,7 @@ export async function startPawlServer(options: {
 		await stop();
 		const reason = error instanceof Error ? error.message : String(error);
 		throw new Error(
-			`Could not start the pawl runtime: ${reason}${exitCode === null ? "" : ` (exit ${exitCode})`}\n${output.slice(-2000)}`,
+			`Could not start the bawlt runtime: ${reason}${exitCode === null ? "" : ` (exit ${exitCode})`}\n${output.slice(-2000)}`,
 		);
 	}
 

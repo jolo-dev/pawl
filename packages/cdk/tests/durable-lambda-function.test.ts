@@ -85,7 +85,7 @@ describe("DurableLambdaFunction", () => {
 	);
 	const template = Template.fromStack(stack);
 
-	test("synthesizes Pawl defaults and durable configuration", () => {
+	test("synthesizes Bawlt defaults and durable configuration", () => {
 		template.hasResourceProperties("AWS::Lambda::Function", {
 			Architectures: ["arm64"],
 			Runtime: "nodejs24.x",

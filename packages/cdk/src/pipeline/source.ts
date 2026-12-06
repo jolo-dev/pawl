@@ -161,7 +161,7 @@ function validateSyncPath(sync: string): string {
 
 /**
  * Validates and plans a CodeCommit source without creating construct children.
- * Materialization either delegates create/import ownership to the existing Pawl
+ * Materialization either delegates create/import ownership to the existing Bawlt
  * {@link CodeCommit} abstraction or preserves a supplied repository identity.
  */
 export function planCodeCommitSource(

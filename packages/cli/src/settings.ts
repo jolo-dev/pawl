@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import { lstat, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { z } from "zod";
-import { PawlLocalFilesError, protectPawlLocalFiles } from "./pawl-local-files";
+import {
+	BawltLocalFilesError,
+	protectBawltLocalFiles,
+} from "./bawlt-local-files";
 
 const plainString = (max: number) =>
 	z
@@ -80,16 +83,16 @@ async function checkPath(path: string, kind: "directory" | "file") {
 }
 
 /**
- * Ignore-rule protection delegates to the shared pawl local-files helper so
+ * Ignore-rule protection delegates to the shared bawlt local-files helper so
  * settings, session and artifact writes manage one deterministic final block
- * (see ./pawl-local-files) without alternating append churn. The version-1
+ * (see ./bawlt-local-files) without alternating append churn. The version-1
  * settings fields, error behavior and atomic save contract below are retained.
  */
 async function protectSettings(directory: string) {
 	try {
-		await protectPawlLocalFiles(directory);
+		await protectBawltLocalFiles(directory);
 	} catch (error) {
-		if (error instanceof PawlLocalFilesError) {
+		if (error instanceof BawltLocalFilesError) {
 			throw new SettingsError(error.message, { cause: error });
 		}
 		throw error;
@@ -101,7 +104,7 @@ export function createProjectSettingsStore(
 	// A per-store rename seam permits failure tests without global filesystem mocks.
 	options: { readonly rename?: typeof rename } = {},
 ): ProjectSettingsStore {
-	const directory = resolve(projectDir, ".pawl");
+	const directory = resolve(projectDir, ".bawlt");
 	const file = resolve(directory, "settings.json");
 	const unusable = (reason: string): SettingsLoad => ({
 		kind: "unusable",

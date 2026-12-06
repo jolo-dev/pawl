@@ -32,11 +32,11 @@ import type { Stack } from "./stack";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-/** The Pawl workspace root (parent of packages/cdk). The reviewer handler
+/** The Bawlt workspace root (parent of packages/cdk). The reviewer handler
  * entry files live under packages/cdk/src/reviewer/ and must be bundled with
  * this as the esbuild project root so NodejsFunction's path validation passes. */
-const PAWL_ROOT = path.resolve(__dirname, "../../..");
-const PAWL_LOCKFILE = path.join(PAWL_ROOT, "bun.lock");
+const BAWLT_ROOT = path.resolve(__dirname, "../../..");
+const BAWLT_LOCKFILE = path.join(BAWLT_ROOT, "bun.lock");
 
 const nonEmptyString = z.string().trim().min(1);
 const systemInferenceProfilePrefix = /^(?:apac|eu|global|us)\./;
@@ -524,8 +524,8 @@ export class CodeCommitAutoReviewer {
 		// 3. Durable reviewer Lambda
 		const reviewer = new DurableLambdaFunction(scope, `${id}Reviewer`, {
 			entry: path.resolve(__dirname, "reviewer/handlers/reviewer.ts"),
-			projectRoot: PAWL_ROOT,
-			depsLockFilePath: PAWL_LOCKFILE,
+			projectRoot: BAWLT_ROOT,
+			depsLockFilePath: BAWLT_LOCKFILE,
 			executionTimeoutSeconds: config.reviewerExecutionTimeoutSeconds,
 			retentionDays: config.reviewerRetentionDays,
 			aliasName: config.reviewerAlias,
@@ -588,8 +588,8 @@ export class CodeCommitAutoReviewer {
 		// 5. Router Lambda
 		const router = new LambdaFunction(scope, `${id}Router`, {
 			entry: path.resolve(__dirname, "reviewer/handlers/router.ts"),
-			projectRoot: PAWL_ROOT,
-			depsLockFilePath: PAWL_LOCKFILE,
+			projectRoot: BAWLT_ROOT,
+			depsLockFilePath: BAWLT_LOCKFILE,
 			environment: {
 				STATE_TABLE_NAME: stateTable.tableName,
 				REVIEWER_FUNCTION_NAME: reviewer.lambda.functionName,
@@ -609,16 +609,16 @@ export class CodeCommitAutoReviewer {
 					__dirname,
 					"reviewer/handlers/pipeline-reconciler.ts",
 				),
-				projectRoot: PAWL_ROOT,
-				depsLockFilePath: PAWL_LOCKFILE,
+				projectRoot: BAWLT_ROOT,
+				depsLockFilePath: BAWLT_LOCKFILE,
 				environment: {
 					STATE_TABLE_NAME: stateTable.tableName,
 				},
 			});
 			pipelineBridge = new LambdaFunction(scope, `${id}Bridge`, {
 				entry: path.resolve(__dirname, "reviewer/handlers/pipeline-bridge.ts"),
-				projectRoot: PAWL_ROOT,
-				depsLockFilePath: PAWL_LOCKFILE,
+				projectRoot: BAWLT_ROOT,
+				depsLockFilePath: BAWLT_LOCKFILE,
 				environment: {
 					STATE_TABLE_NAME: stateTable.tableName,
 					RECONCILER_FUNCTION_NAME: pipelineReconciler.lambda.functionName,

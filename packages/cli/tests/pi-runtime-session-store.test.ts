@@ -505,9 +505,9 @@ describe("session store files and locking", () => {
 	let sessions: string;
 
 	beforeEach(async () => {
-		root = await mkdtemp(join(tmpdir(), "pawl-session-store-"));
+		root = await mkdtemp(join(tmpdir(), "bawlt-session-store-"));
 		project = join(root, "project");
-		directory = join(project, ".pawl");
+		directory = join(project, ".bawlt");
 		sessions = join(directory, "sessions");
 		await mkdir(project);
 	});

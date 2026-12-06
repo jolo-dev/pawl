@@ -1,6 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { createHostExec, createPawlHarness } from "../../src/host-exec";
+import { createBawltHarness, createHostExec } from "../../src/host-exec";
 import {
 	collectReviewScanContext,
 	composeAccountSection,
@@ -29,7 +29,7 @@ export default defineTool({
 	inputSchema: wellArchitectedInputSchema,
 	async execute({ scanAccount }) {
 		const cwd = projectDir();
-		const base = await createPawlHarness(cwd).commands.wellArchitected();
+		const base = await createBawltHarness(cwd).commands.wellArchitected();
 		const context = await collectReviewScanContext({
 			cwd,
 			region: process.env.AWS_REGION ?? "us-east-1",

@@ -34,7 +34,7 @@ function temporaryDirectory(prefix: string): string {
 
 function createStack(id: string): Stack {
 	const app = new App({
-		outdir: temporaryDirectory("pawl-codecommit-cdk-out-"),
+		outdir: temporaryDirectory("bawlt-codecommit-cdk-out-"),
 		context: { team: "review-team", stage: "test" },
 	});
 	return new Stack(app, id, {
@@ -43,7 +43,7 @@ function createStack(id: string): Stack {
 }
 
 function createSource(): string {
-	const sourcePath = temporaryDirectory("pawl-codecommit-seed-");
+	const sourcePath = temporaryDirectory("bawlt-codecommit-seed-");
 	mkdirSync(path.join(sourcePath, "infra"));
 	writeFileSync(path.join(sourcePath, "README.md"), "# seeded\n");
 	writeFileSync(path.join(sourcePath, "infra", "stack.ts"), "export {};\n");
@@ -325,7 +325,7 @@ describe("CodeCommit validation", () => {
 
 describe("CodeCommit package entrypoint", () => {
 	test("exports generated-code CDK entrypoints with their public types", () => {
-		const app = new App({ outdir: temporaryDirectory("pawl-entrypoint-") });
+		const app = new App({ outdir: temporaryDirectory("bawlt-entrypoint-") });
 		const stack = new Stack(app, "EntrypointStack");
 		const output = new CfnOutput(stack, "Output", { value: "value" });
 		const scope: Construct = stack;

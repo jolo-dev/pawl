@@ -3,7 +3,7 @@ import { z } from "zod";
 import { projectDir } from "../../src/project-dir";
 import {
 	installScaffoldDependencies,
-	runPawlInit,
+	runBawltInit,
 	writeScaffoldProject,
 } from "../../src/scaffold";
 import {
@@ -52,12 +52,12 @@ function refusePrompt(field: string): () => never {
 
 export default defineTool({
 	description:
-		"Scaffold a new pawl project (CDK app, infra directory, config files) in a new directory. Collect every required value from the user before calling; this tool never prompts.",
+		"Scaffold a new bawlt project (CDK app, infra directory, config files) in a new directory. Collect every required value from the user before calling; this tool never prompts.",
 	inputSchema: initProjectInputSchema,
 	async execute(input) {
 		const cwd = projectDir();
 		const installNow = input.install ?? false;
-		const config = await runPawlInit({
+		const config = await runBawltInit({
 			cwd,
 			overrides: {
 				projectName: input.projectName,

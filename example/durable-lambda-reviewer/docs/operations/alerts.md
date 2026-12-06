@@ -1,6 +1,6 @@
 # Alerts & Operations
 
-Pawl constructs emit CloudWatch alarms and a dashboard automatically. This
+Bawlt constructs emit CloudWatch alarms and a dashboard automatically. This
 guide lists what's monitored and the runbooks for operational incidents.
 
 ## Dashboard
@@ -9,7 +9,7 @@ A single `AWS::CloudWatch::Dashboard` is synthesized per stack, aggregating
 metrics for the reviewer, router, CodeBuild projects, the SQS DLQ, and the
 DynamoDB state table.
 
-## Alarms Pawl emits
+## Alarms Bawlt emits
 
 | Source                | Alarm              | Trigger                               |
 | --------------------- | ------------------ | ------------------------------------- |

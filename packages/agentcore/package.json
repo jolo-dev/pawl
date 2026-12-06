@@ -1,5 +1,5 @@
 {
-	"name": "@pawl/agentcore",
+	"name": "@bawlt/agentcore",
 	"version": "0.0.1",
 	"type": "module",
 	"module": "index.ts",

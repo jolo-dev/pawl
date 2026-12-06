@@ -12,8 +12,8 @@ body:
     attributes:
       label: Package
       options:
-        - "@pawl/cdk"
-        - "@pawl/lambda"
+        - "@bawlt/cdk"
+        - "@bawlt/lambda"
         - "CLI"
         - "Documentation"
         - "Other"

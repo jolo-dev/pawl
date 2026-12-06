@@ -1,4 +1,4 @@
-# @pawl/cdk — AI Agent Instructions
+# @bawlt/cdk — AI Agent Instructions
 
 This package contains AWS CDK constructs that enforce best practices and compliance.
 

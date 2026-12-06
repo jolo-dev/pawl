@@ -24,7 +24,7 @@ const ACCOUNT = "123456789012";
 const REGION = "eu-central-1";
 const FIVE_MINUTES = 300_000;
 function directory() {
-	const path = mkdtempSync(join(tmpdir(), "pawl-lease-"));
+	const path = mkdtempSync(join(tmpdir(), "bawlt-lease-"));
 	directories.push(path);
 	return path;
 }
@@ -528,7 +528,7 @@ test("actual fromIni SSO uses the private profile home region, not the workload 
 				PATH: process.env.PATH,
 				HOME: home,
 				USERPROFILE: home,
-				PAWL_FIXTURE_HOME: home,
+				BAWLT_FIXTURE_HOME: home,
 				AWS_CONFIG_FILE: join(home, "config"),
 				AWS_SHARED_CREDENTIALS_FILE: join(home, "credentials"),
 				AWS_PROFILE: "wrong",

@@ -27,8 +27,8 @@ import type { Stack } from "../stack";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const PAWL_ROOT = path.resolve(__dirname, "../../../..");
-const PAWL_LOCKFILE = path.join(PAWL_ROOT, "bun.lock");
+const BAWLT_ROOT = path.resolve(__dirname, "../../../..");
+const BAWLT_LOCKFILE = path.join(BAWLT_ROOT, "bun.lock");
 
 const PullRequestRouterConfigSchema = z.object({
 	sourceActionName: z
@@ -86,8 +86,8 @@ export class PullRequestRouter extends BasicConstruct {
 
 		this.router = new LambdaFunction(scope, `${id}Router`, {
 			entry: path.resolve(__dirname, "../reviewer/handlers/router.ts"),
-			projectRoot: PAWL_ROOT,
-			depsLockFilePath: PAWL_LOCKFILE,
+			projectRoot: BAWLT_ROOT,
+			depsLockFilePath: BAWLT_LOCKFILE,
 			environment: {
 				STATE_TABLE_NAME: this.stateTable.tableName,
 				PIPELINE_NAME: props.pipeline.pipelineName,

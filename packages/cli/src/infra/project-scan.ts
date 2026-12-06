@@ -12,7 +12,7 @@ import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import type { ExecFn } from "../harness";
 import { classifyDrift } from "./drift";
 import { buildScanReport, type ScanReport } from "./report";
-import { DEFERRED_SERVICES, PAWL_SCANNER_FACTORIES } from "./scan/registry";
+import { BAWLT_SCANNER_FACTORIES, DEFERRED_SERVICES } from "./scan/registry";
 import { runScanners } from "./scan/run";
 import type { ScanCredentialProvider, ScannerFactory } from "./scan/types";
 import {
@@ -27,7 +27,7 @@ import {
 } from "./synth";
 
 /** Exported so callers can pass the same provider the Bedrock model uses. */
-export type PawlCredentialProvider = ReturnType<typeof fromNodeProviderChain>;
+export type BawltCredentialProvider = ReturnType<typeof fromNodeProviderChain>;
 
 export interface SuggestionCount {
 	readonly construct: string;
@@ -45,7 +45,7 @@ export interface ProjectScanOutcome {
 	readonly suggestionSummary: readonly SuggestionCount[];
 	readonly suggestionsTruncated: number;
 	readonly stacks: readonly string[];
-	/** Services pawl cannot read, named rather than omitted. */
+	/** Services bawlt cannot read, named rather than omitted. */
 	readonly notScanned: readonly string[];
 }
 
@@ -85,7 +85,7 @@ export async function runProjectScan(
 	);
 
 	// A directory with no CDK app still gets a full account scan: reading the
-	// account and suggesting Pawl constructs does not depend on the code side.
+	// account and suggesting Bawlt constructs does not depend on the code side.
 	// Only the drift comparison is unavailable, and that is reported rather than
 	// allowed to fail the whole scan.
 	let synthesized: Awaited<ReturnType<typeof loadSynthesizedResources>>;
@@ -108,7 +108,7 @@ export async function runProjectScan(
 			? "no CDK app in this directory, so nothing to compare the account against"
 			: undefined;
 
-	const factories = options.scannerFactories ?? PAWL_SCANNER_FACTORIES;
+	const factories = options.scannerFactories ?? BAWLT_SCANNER_FACTORIES;
 	const scanners = factories.map((factory) =>
 		factory({ accountId, region: options.region, credentials }),
 	);

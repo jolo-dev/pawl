@@ -36,7 +36,7 @@ const envKeys = [
 	"AWS_SECRET_ACCESS_KEY",
 	"AWS_SESSION_TOKEN",
 	"AWS_EC2_METADATA_DISABLED",
-	"PAWL_TEST_BROWSER_OUTPUT",
+	"BAWLT_TEST_BROWSER_OUTPUT",
 ] as const;
 
 function mockSend(client: { readonly prototype: unknown }) {
@@ -70,7 +70,7 @@ describe("AWS Credentials", () => {
 			envKeys.map((key) => [key, process.env[key]]),
 		);
 		clients = mockClients();
-		home = await mkdtemp(join(tmpdir(), "pawl-credentials-"));
+		home = await mkdtemp(join(tmpdir(), "bawlt-credentials-"));
 		for (const key of envKeys) delete process.env[key];
 		Object.assign(process.env, {
 			HOME: home,
@@ -78,7 +78,7 @@ describe("AWS Credentials", () => {
 			AWS_CONFIG_FILE: join(home, "config"),
 			AWS_SHARED_CREDENTIALS_FILE: join(home, "credentials"),
 			AWS_EC2_METADATA_DISABLED: "true",
-			PAWL_TEST_BROWSER_OUTPUT: join(home, "browser-url"),
+			BAWLT_TEST_BROWSER_OUTPUT: join(home, "browser-url"),
 		});
 		await writeFile(
 			join(home, "config"),
@@ -129,7 +129,7 @@ aws_secret_access_key = fixture-secret
 		const browser = join(home, "bin", "open");
 		await writeFile(
 			browser,
-			'#!/bin/sh\nprintf "%s" "$1" > "$PAWL_TEST_BROWSER_OUTPUT"\n',
+			'#!/bin/sh\nprintf "%s" "$1" > "$BAWLT_TEST_BROWSER_OUTPUT"\n',
 		);
 		await chmod(browser, 0o700);
 	});

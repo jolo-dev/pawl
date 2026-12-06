@@ -19,7 +19,7 @@ const requiredArgs = [
 
 describe("runCodePipelineInit — non-TTY", () => {
 	test("accepts CodeCommit and retains team and deployment stage context", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-cp-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-cp-"));
 		try {
 			const result = await runCodePipelineInit({
 				argv: [...requiredArgs, "--stage", "qa"],
@@ -43,7 +43,7 @@ describe("runCodePipelineInit — non-TTY", () => {
 	});
 
 	test("rejects unsupported sources before resolving the project layout", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-cp-source-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-cp-source-"));
 		const missingCwd = path.join(dir, "missing");
 		try {
 			await expect(
@@ -72,7 +72,7 @@ describe("runCodePipelineInit — non-TTY", () => {
 	});
 
 	test("with --on-pr and --autoreviewer flags", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-cp-pr-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-cp-pr-"));
 		try {
 			const result = await runCodePipelineInit({
 				argv: [
@@ -100,7 +100,7 @@ describe("runCodePipelineInit — non-TTY", () => {
 	});
 
 	test("fails without required flags in non-TTY", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-cp-fail-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-cp-fail-"));
 		try {
 			await expect(
 				runCodePipelineInit({

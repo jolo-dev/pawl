@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import {
   integrationPrerequisitesMet,
-  PAWL_TEST_REPO_A,
-  PAWL_TEST_REPO_B,
-  PAWL_TEST_STAGE,
-  PAWL_TEST_TEAM,
+  BAWLT_TEST_REPO_A,
+  BAWLT_TEST_REPO_B,
+  BAWLT_TEST_STAGE,
+  BAWLT_TEST_TEAM,
 } from "./integration-harness";
 import {
   codeCommit,
@@ -29,10 +29,10 @@ import { GetBranchCommand } from "@aws-sdk/client-codecommit";
  *   2. the reviewer resolves the correct CodeBuild project per PR
  */
 const MET = integrationPrerequisitesMet(true);
-const REPO_A = PAWL_TEST_REPO_A!;
-const REPO_B = PAWL_TEST_REPO_B!;
+const REPO_A = BAWLT_TEST_REPO_A!;
+const REPO_B = BAWLT_TEST_REPO_B!;
 const STACK = MET
-  ? stackResources(PAWL_TEST_TEAM, PAWL_TEST_STAGE)
+  ? stackResources(BAWLT_TEST_TEAM, BAWLT_TEST_STAGE)
   : (undefined as unknown as ReturnType<typeof stackResources>);
 const DEFAULT_BRANCH = "main";
 const cleanups: Array<() => Promise<void>> = [];

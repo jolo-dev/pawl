@@ -1,7 +1,7 @@
 {
 	"name": "durable-lambda-reviewer",
 	"version": "1.0.0",
-	"description": "A pawl scaffold project",
+	"description": "A bawlt scaffold project",
 	"type": "module",
 	"scripts": {
 		"synth": "cdk synth",
@@ -10,8 +10,8 @@
 		"remove": "AWS_PROFILE=jolo bunx cdk destroy --all",
 		"bootstrap:local": "bun run localstack && bun run cdklocal bootstrap --all",
 		"cdklocal": "AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=eu-central-1 cdklocal --app 'bun local.dev.ts'",
-		"localstack": "docker compose -f ./node_modules/@pawl/cdk/docker-compose.yml -f ./localstack.override.yml up -d",
-		"deploy:local": "export LOCALSTACK_AUTH_TOKEN=$(AWS_PROFILE=jolo aws ssm get-parameter --name /pawl/localstack/token --with-decryption --query Parameter.Value --output text) && bun run localstack && bun run bootstrap:local && bun run cdklocal deploy --all --require-approval never",
+		"localstack": "docker compose -f ./node_modules/@bawlt/cdk/docker-compose.yml -f ./localstack.override.yml up -d",
+		"deploy:local": "export LOCALSTACK_AUTH_TOKEN=$(AWS_PROFILE=jolo aws ssm get-parameter --name /bawlt/localstack/token --with-decryption --query Parameter.Value --output text) && bun run localstack && bun run bootstrap:local && bun run cdklocal deploy --all --require-approval never",
 		"remove:local": "bun run localstack && bun run cdklocal destroy -- --all",
 		"synth:local": "bun run cdklocal synth",
 		"test": "bun test",
@@ -25,7 +25,7 @@
 		"@aws-sdk/client-dynamodb": "catalog:",
 		"@aws-sdk/client-lambda": "catalog:",
 		"@aws-sdk/lib-dynamodb": "catalog:",
-		"@pawl/cdk": "workspace:*",
+		"@bawlt/cdk": "workspace:*",
 		"@tsconfig/node22": "^22.0.5",
 		"@types/bun": "catalog:",
 		"aws-cdk": "^2.1124.1",

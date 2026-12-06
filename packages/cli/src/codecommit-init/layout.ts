@@ -59,11 +59,11 @@ async function assertReadableDir(p: string): Promise<string> {
 }
 
 /**
- * Resolve canonical paths for the generated Pawl project without creating or
+ * Resolve canonical paths for the generated Bawlt project without creating or
  * mutating any files or directories.
  *
  * In sync mode the selected directory is the CodeCommit repository root, and
- * the Pawl project lives in a configurable direct child (default `infra`).
+ * the Bawlt project lives in a configurable direct child (default `infra`).
  *
  * In no-sync mode a new project root is generated directly at
  * `./<repository-name>` or the supplied directory under an existing parent.

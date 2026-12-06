@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { runPawlInit } from "../src/scaffold";
+import { runBawltInit } from "../src/scaffold";
 import { parseInitArgs } from "../src/scaffold/cli";
 
 describe("parseInitArgs", () => {
@@ -39,10 +39,10 @@ describe("parseInitArgs", () => {
 	});
 });
 
-describe("runPawlInit overrides", () => {
+describe("runBawltInit overrides", () => {
 	test("skips prompts when overrides are provided", async () => {
 		const calls: string[] = [];
-		const cfg = await runPawlInit({
+		const cfg = await runBawltInit({
 			cwd: "/tmp",
 			overrides: {
 				projectName: "foo",

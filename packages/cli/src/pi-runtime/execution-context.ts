@@ -513,7 +513,7 @@ export async function createExecutionContext(
 					"Credential temporary files must be outside the selected project",
 				);
 			}
-			directory = mkdtempSync(join(temporaryRoot, "pawl-checked-aws-"));
+			directory = mkdtempSync(join(temporaryRoot, "bawlt-checked-aws-"));
 			const config = join(directory, "config");
 			const shared = join(directory, "credentials");
 			writeFileSync(config, `[default]\nregion = ${region}\n`, {

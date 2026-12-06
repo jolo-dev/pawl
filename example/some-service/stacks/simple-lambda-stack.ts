@@ -1,4 +1,4 @@
-import { type Construct, LambdaFunction, Stack } from "@pawl/cdk";
+import { type Construct, LambdaFunction, Stack } from "@bawlt/cdk";
 import { lambdaSrc } from "../src/utils";
 
 export class SimpleLambdaStack extends Stack {

@@ -1,12 +1,12 @@
 import {
-	type PawlAnswer,
-	type PawlConversation,
+	type BawltAnswer,
+	type BawltConversation,
 	parseConversationEvent,
 } from "./conversation";
 import {
+	type BawltConversationState,
+	type BawltPendingRequest,
 	INITIAL_CONVERSATION_STATE,
-	type PawlConversationState,
-	type PawlPendingRequest,
 	pushNotice,
 	reduceConversationEvent,
 } from "./reducer";
@@ -24,13 +24,13 @@ import {
  * a new prompt.
  */
 
-export interface PawlSessionDriverOptions {
+export interface BawltSessionDriverOptions {
 	/** Called with the reduced state after every change. */
-	readonly onState?: (state: PawlConversationState) => void;
+	readonly onState?: (state: BawltConversationState) => void;
 }
 
-export interface PawlSessionDriver {
-	readonly state: PawlConversationState;
+export interface BawltSessionDriver {
+	readonly state: BawltConversationState;
 	/** Routes the text as an answer while a request is pending, else as input. */
 	submit(text: string): Promise<void>;
 	/** Cancels the active run (queued prompts are discarded by the conversation). */
@@ -41,8 +41,8 @@ export interface PawlSessionDriver {
 /** Resolves typed text to an answer for the first pending request it matches. */
 export function resolveTextToAnswer(
 	text: string,
-	pending: readonly PawlPendingRequest[],
-): { answer: PawlAnswer; pending: PawlPendingRequest } | null {
+	pending: readonly BawltPendingRequest[],
+): { answer: BawltAnswer; pending: BawltPendingRequest } | null {
 	for (const entry of pending) {
 		const request = entry.request;
 		// A request without options is freeform: any non-empty text answers it.
@@ -93,15 +93,15 @@ function errorText(error: unknown): string {
 }
 
 export function createSessionDriver(
-	conversation: PawlConversation,
-	options: PawlSessionDriverOptions = {},
-): PawlSessionDriver {
+	conversation: BawltConversation,
+	options: BawltSessionDriverOptions = {},
+): BawltSessionDriver {
 	let state = INITIAL_CONVERSATION_STATE;
 	let disposed = false;
 	/** Set at cancel() until the cancelled work settles: answers are blocked. */
 	let cancelling = false;
 	/** Requests that left the pending set during an active run, by run id. */
-	const settledRequests = new Map<string, PawlPendingRequest>();
+	const settledRequests = new Map<string, BawltPendingRequest>();
 
 	const emit = () => {
 		options.onState?.(state);
@@ -154,7 +154,7 @@ export function createSessionDriver(
 		}
 	})();
 
-	const driver: PawlSessionDriver = {
+	const driver: BawltSessionDriver = {
 		get state() {
 			return state;
 		},

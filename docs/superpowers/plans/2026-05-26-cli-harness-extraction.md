@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Extract `@pawl/cli`'s AWS credential handling, codebase scanning, prompt construction, and workflow commands into a runtime-agnostic `PawlHarness` class, so the same logic works with both the Pi TUI and Flue (or any agent harness).
+**Goal:** Extract `@bawlt/cli`'s AWS credential handling, codebase scanning, prompt construction, and workflow commands into a runtime-agnostic `BawltHarness` class, so the same logic works with both the Pi TUI and Flue (or any agent harness).
 
-**Architecture:** Extract pi-coding-agent-specific code (`ExtensionFactory`, `InteractiveMode`, `ctx.sendUserMessage`) into thin wrappers around a new `PawlHarness` class. The harness has no LLM dependency — it exposes `scanCodebase()`, prompt builders, and loads skill/prompt markdown files. Both the Pi CLI and future Flue agents consume the same harness.
+**Architecture:** Extract pi-coding-agent-specific code (`ExtensionFactory`, `InteractiveMode`, `ctx.sendUserMessage`) into thin wrappers around a new `BawltHarness` class. The harness has no LLM dependency — it exposes `scanCodebase()`, prompt builders, and loads skill/prompt markdown files. Both the Pi CLI and future Flue agents consume the same harness.
 
 **Tech Stack:** Bun, TypeScript, AWS SDK (already in use), `@earendil-works/pi-coding-agent` (kept as TUI dependency), `@flue/runtime` (new — for Flue agents)
 
@@ -13,8 +13,8 @@
 ```
 packages/cli/
 ├── src/
-│   ├── harness.ts                  # NEW — PawlHarness class (runtime-agnostic)
-│   ├── commands.ts                 # MODIFIED — thin ExtensionFactory, delegates to PawlHarness
+│   ├── harness.ts                  # NEW — BawltHarness class (runtime-agnostic)
+│   ├── commands.ts                 # MODIFIED — thin ExtensionFactory, delegates to BawltHarness
 │   ├── aws-credentials.ts          # UNCHANGED — already runtime-agnostic
 │   ├── aws-guard.ts                # UNCHANGED — pi-specific system prompt guard
 │   └── infra-agent.ts              # UNCHANGED — pi-specific session wrapper
@@ -23,14 +23,14 @@ packages/cli/
 │   ├── well-architected.md
 │   └── cost.md
 ├── skills/                         # UNCHANGED
-│   ├── pawl-constructs/SKILL.md
-│   ├── pawl-plan/SKILL.md
-│   └── pawl-codegen/SKILL.md
+│   ├── bawlt-constructs/SKILL.md
+│   ├── bawlt-plan/SKILL.md
+│   └── bawlt-codegen/SKILL.md
 ├── agents/                         # NEW — Flue agent definitions
 │   ├── plan.ts
 │   ├── generate.ts
 │   └── well-architected.ts
-├── index.ts                        # MODIFIED — uses PawlHarness for scan + prompts
+├── index.ts                        # MODIFIED — uses BawltHarness for scan + prompts
 ├── package.json                    # MODIFIED — add @flue/runtime, reorganize
 ├── README.md                       # MODIFIED — document harness + TUI + Flue usage
 └── tests/
@@ -52,16 +52,16 @@ Create `packages/cli/tests/harness.test.ts` with tests for the core harness:
 
 ```typescript
 import { describe, expect, test } from "bun:test";
-import { PawlHarness } from "../src/harness";
+import { BawltHarness } from "../src/harness";
 
-describe("PawlHarness", () => {
+describe("BawltHarness", () => {
   test("scanCodebase returns structured markdown", async () => {
-    const harness = new PawlHarness({
+    const harness = new BawltHarness({
       cwd: process.cwd(),
       exec: async (cmd, args) => {
         // mock: simulate find output
         if (cmd === "find" && args.includes("-maxdepth")) {
-          return { stdout: "/pawl/package.json\n/pawl/index.ts" };
+          return { stdout: "/bawlt/package.json\n/bawlt/index.ts" };
         }
         if (cmd === "cat") {
           return { stdout: '{"name":"test","version":"1.0.0"}' };
@@ -75,7 +75,7 @@ describe("PawlHarness", () => {
   });
 
   test("loadPrompt loads markdown from prompts directory", async () => {
-    const harness = new PawlHarness({
+    const harness = new BawltHarness({
       promptsDir: new URL("../prompts", import.meta.url).pathname,
     });
     const infra = await harness.loadPrompt("infra");
@@ -83,7 +83,7 @@ describe("PawlHarness", () => {
   });
 
   test("commands.plan constructs planning prompt with codebase scan", async () => {
-    const harness = new PawlHarness({
+    const harness = new BawltHarness({
       cwd: process.cwd(),
       exec: async () => ({ stdout: "" }),
       promptsDir: new URL("../prompts", import.meta.url).pathname,
@@ -94,12 +94,12 @@ describe("PawlHarness", () => {
   });
 
   test("commands.generate returns generation prompt", async () => {
-    const harness = new PawlHarness({
+    const harness = new BawltHarness({
       promptsDir: new URL("../prompts", import.meta.url).pathname,
     });
     const prompt = await harness.commands.generate();
-    expect(prompt).toContain(".pawl/plan.md");
-    expect(prompt).toContain("@pawl/cdk");
+    expect(prompt).toContain(".bawlt/plan.md");
+    expect(prompt).toContain("@bawlt/cdk");
   });
 });
 ```
@@ -111,7 +111,7 @@ cd packages/cli && bun test tests/harness.test.ts
 ```
 Expected: FAIL — `Cannot find module '../src/harness'`
 
-- [ ] **Step 3: Write the PawlHarness implementation**
+- [ ] **Step 3: Write the BawltHarness implementation**
 
 Create `packages/cli/src/harness.ts`:
 
@@ -126,19 +126,19 @@ export interface ExecFn {
   (cmd: string, args: string[]): Promise<{ stdout: string }>;
 }
 
-export interface PawlHarnessOptions {
+export interface BawltHarnessOptions {
   cwd?: string;
   exec?: ExecFn;
   promptsDir?: string;
 }
 
-/** Runtime-agnostic core for pawl CLI operations. */
-export class PawlHarness {
+/** Runtime-agnostic core for bawlt CLI operations. */
+export class BawltHarness {
   private cwd: string;
   private exec: ExecFn;
   private promptsDir: string;
 
-  constructor(options: PawlHarnessOptions = {}) {
+  constructor(options: BawltHarnessOptions = {}) {
     this.cwd = options.cwd ?? process.cwd();
     this.exec = options.exec ?? this.defaultExec;
     this.promptsDir = options.promptsDir ?? DEFAULT_PROMPTS_DIR;
@@ -218,7 +218,7 @@ export class PawlHarness {
 
 ${userNotes ? `User notes: ${userNotes}\n\n` : ""}${scanResult}
 
-Create a structured plan at .pawl/plan.md that covers:
+Create a structured plan at .bawlt/plan.md that covers:
 1. Application summary (runtime, framework, type)
 2. Proposed architecture (services, network, security, observability)
 3. Deployment strategy
@@ -229,8 +229,8 @@ Wait for my review before generating any code.`;
 
     generate: async (): Promise<string> => {
       return (
-        "Read the approved infrastructure plan at .pawl/plan.md and generate the CDK infrastructure code. " +
-        "Use @pawl/cdk constructs and @pawl/lambda handlers. " +
+        "Read the approved infrastructure plan at .bawlt/plan.md and generate the CDK infrastructure code. " +
+        "Use @bawlt/cdk constructs and @bawlt/lambda handlers. " +
         "Write all files to the infra/ directory. " +
         "Include CDK stacks, Lambda handlers, package.json, tsconfig.json, and cdk.json."
       );
@@ -249,7 +249,7 @@ Wait for my review before generating any code.`;
 
   private defaultExec: ExecFn = async () => {
     throw new Error(
-      "PawlHarness: no exec function provided. Pass exec in options or use with a runtime that provides shell access.",
+      "BawltHarness: no exec function provided. Pass exec in options or use with a runtime that provides shell access.",
     );
   };
 }
@@ -266,7 +266,7 @@ Expected: All 4 tests PASS
 
 ```bash
 git add packages/cli/src/harness.ts packages/cli/tests/harness.test.ts
-git commit -m "feat(cli): add PawlHarness runtime-agnostic core"
+git commit -m "feat(cli): add BawltHarness runtime-agnostic core"
 ```
 
 ---
@@ -353,24 +353,24 @@ git commit -m "refactor(cli): move prompts from .pi/ to package root"
 
 ---
 
-### Task 3: Refactor `src/commands.ts` to use PawlHarness
+### Task 3: Refactor `src/commands.ts` to use BawltHarness
 
 **Files:**
 - Modify: `packages/cli/src/commands.ts`
 
 - [ ] **Step 1: Refactor commands.ts**
 
-Replace the current implementation with a thin ExtensionFactory wrapper around PawlHarness. Keep `scanCodebase` as a private function inside commands.ts for backward compat with the pi session (the harness already has it, but the ExtensionFactory context provides `ctx.exec` which pi's sandbox uses):
+Replace the current implementation with a thin ExtensionFactory wrapper around BawltHarness. Keep `scanCodebase` as a private function inside commands.ts for backward compat with the pi session (the harness already has it, but the ExtensionFactory context provides `ctx.exec` which pi's sandbox uses):
 
 ```typescript
 import type { ExtensionFactory } from "@earendil-works/pi-coding-agent";
-import { PawlHarness } from "./harness";
+import { BawltHarness } from "./harness";
 
-export const pawlCommands: ExtensionFactory = (pi) => {
+export const bawltCommands: ExtensionFactory = (pi) => {
   pi.registerCommand("plan", {
     description: "Analyze codebase and generate AWS infrastructure plan",
     handler: async (args, ctx) => {
-      const harness = new PawlHarness({
+      const harness = new BawltHarness({
         cwd: ctx.cwd,
         exec: async (cmd, cmdArgs) => ctx.exec(cmd, cmdArgs),
       });
@@ -382,7 +382,7 @@ export const pawlCommands: ExtensionFactory = (pi) => {
   pi.registerCommand("generate", {
     description: "Generate CDK infrastructure code from approved plan",
     handler: async (_args, ctx) => {
-      const harness = new PawlHarness({
+      const harness = new BawltHarness({
         cwd: ctx.cwd,
         exec: async (cmd, cmdArgs) => ctx.exec(cmd, cmdArgs),
       });
@@ -394,7 +394,7 @@ export const pawlCommands: ExtensionFactory = (pi) => {
   pi.registerCommand("well-architected", {
     description: "Run AWS Well-Architected Framework review",
     handler: async (_args, ctx) => {
-      const harness = new PawlHarness({
+      const harness = new BawltHarness({
         cwd: ctx.cwd,
         exec: async (cmd, cmdArgs) => ctx.exec(cmd, cmdArgs),
       });
@@ -406,7 +406,7 @@ export const pawlCommands: ExtensionFactory = (pi) => {
   pi.registerCommand("cost", {
     description: "Analyze and optimize AWS costs",
     handler: async (_args, ctx) => {
-      const harness = new PawlHarness({
+      const harness = new BawltHarness({
         cwd: ctx.cwd,
         exec: async (cmd, cmdArgs) => ctx.exec(cmd, cmdArgs),
       });
@@ -443,7 +443,7 @@ Expected: Zero errors
 
 ```bash
 git add packages/cli/src/commands.ts
-git commit -m "refactor(cli): commands.ts delegates to PawlHarness"
+git commit -m "refactor(cli): commands.ts delegates to BawltHarness"
 ```
 
 ---
@@ -463,7 +463,7 @@ git commit -m "refactor(cli): commands.ts delegates to PawlHarness"
 import type { FlueContext } from "@flue/runtime";
 import { local } from "@flue/runtime/node";
 import * as v from "valibot";
-import { PawlHarness } from "../src/harness";
+import { BawltHarness } from "../src/harness";
 
 export const triggers = { webhook: true };
 
@@ -474,7 +474,7 @@ export default async function ({ init, payload, env }: FlueContext) {
   });
   const session = await harness.session();
 
-  const pawl = new PawlHarness({
+  const bawlt = new BawltHarness({
     cwd: process.cwd(),
     exec: async (cmd, args) => {
       const result = await session.shell(`${cmd} ${args.join(" ")}`);
@@ -482,7 +482,7 @@ export default async function ({ init, payload, env }: FlueContext) {
     },
   });
 
-  const planPrompt = await pawl.commands.plan(payload.notes);
+  const planPrompt = await bawlt.commands.plan(payload.notes);
 
   const { data } = await session.prompt(planPrompt, {
     result: v.object({
@@ -504,7 +504,7 @@ export default async function ({ init, payload, env }: FlueContext) {
 ```typescript
 import type { FlueContext } from "@flue/runtime";
 import { local } from "@flue/runtime/node";
-import { PawlHarness } from "../src/harness";
+import { BawltHarness } from "../src/harness";
 
 export const triggers = { webhook: true };
 
@@ -515,7 +515,7 @@ export default async function ({ init, env }: FlueContext) {
   });
   const session = await harness.session();
 
-  const pawl = new PawlHarness({
+  const bawlt = new BawltHarness({
     cwd: process.cwd(),
     exec: async (cmd, args) => {
       const result = await session.shell(`${cmd} ${args.join(" ")}`);
@@ -523,7 +523,7 @@ export default async function ({ init, env }: FlueContext) {
     },
   });
 
-  const generatePrompt = await pawl.commands.generate();
+  const generatePrompt = await bawlt.commands.generate();
   await session.prompt(generatePrompt);
 
   return { status: "generated" };
@@ -538,7 +538,7 @@ export default async function ({ init, env }: FlueContext) {
 import type { FlueContext } from "@flue/runtime";
 import { local } from "@flue/runtime/node";
 import * as v from "valibot";
-import { PawlHarness } from "../src/harness";
+import { BawltHarness } from "../src/harness";
 
 export const triggers = { webhook: true };
 
@@ -556,7 +556,7 @@ export default async function ({ init, env }: FlueContext) {
   });
   const session = await harness.session();
 
-  const pawl = new PawlHarness({
+  const bawlt = new BawltHarness({
     cwd: process.cwd(),
     exec: async (cmd, args) => {
       const result = await session.shell(`${cmd} ${args.join(" ")}`);
@@ -564,7 +564,7 @@ export default async function ({ init, env }: FlueContext) {
     },
   });
 
-  const prompt = await pawl.commands.wellArchitected();
+  const prompt = await bawlt.commands.wellArchitected();
   const { data } = await session.prompt(prompt, {
     result: v.object({
       pillars: v.array(
@@ -601,14 +601,14 @@ git commit -m "feat(cli): add Flue agent definitions for plan, generate, well-ar
 
 ---
 
-### Task 5: Update `index.ts` to use PawlHarness for codebase scanning
+### Task 5: Update `index.ts` to use BawltHarness for codebase scanning
 
 **Files:**
 - Modify: `packages/cli/index.ts`
 
 - [ ] **Step 1: Update index.ts imports**
 
-Add the PawlHarness import. The existing TUI flow (profile selection, model selection, Bedrock check) stays the same. The only change: `index.ts` no longer needs to inline `scanCodebase` — the commands.ts ExtensionFactory (which now uses PawlHarness) handles it when the user invokes `/plan`.
+Add the BawltHarness import. The existing TUI flow (profile selection, model selection, Bedrock check) stays the same. The only change: `index.ts` no longer needs to inline `scanCodebase` — the commands.ts ExtensionFactory (which now uses BawltHarness) handles it when the user invokes `/plan`.
 
 No changes needed to the TUI flow itself — the `scanCodebase` function was already only used inside `commands.ts`, not in `index.ts`.
 
@@ -624,7 +624,7 @@ Expected: All tests PASS, lint OK
 
 ```bash
 git add packages/cli/index.ts
-git commit -m "chore(cli): index.ts uses commands.ts with PawlHarness (no functional change)"
+git commit -m "chore(cli): index.ts uses commands.ts with BawltHarness (no functional change)"
 ```
 
 ---
@@ -637,15 +637,15 @@ git commit -m "chore(cli): index.ts uses commands.ts with PawlHarness (no functi
 - [ ] **Step 1: Write new README**
 
 ```markdown
-# pawl CLI
+# bawlt CLI
 
 An AI-powered infrastructure agent that generates, reviews, and optimizes AWS infrastructure.
 
 ## Architecture
 
-pawl CLI is built in two layers:
+bawlt CLI is built in two layers:
 
-1. **`PawlHarness`** — Runtime-agnostic core that handles AWS credential management, codebase scanning, and prompt construction. Use this to integrate pawl with any agent framework.
+1. **`BawltHarness`** — Runtime-agnostic core that handles AWS credential management, codebase scanning, and prompt construction. Use this to integrate bawlt with any agent framework.
 2. **Pi TUI** — Interactive terminal interface powered by `pi-coding-agent`.
 3. **Flue Agents** — HTTP-accessible agents powered by `@flue/runtime`.
 
@@ -675,9 +675,9 @@ curl http://localhost:3583/agents/plan/test-1 \
 ### Harness (programmatic)
 
 ```typescript
-import { PawlHarness } from "@pawl/cli/harness";
+import { BawltHarness } from "@bawlt/cli/harness";
 
-const harness = new PawlHarness({ cwd: "/path/to/project" });
+const harness = new BawltHarness({ cwd: "/path/to/project" });
 const planPrompt = await harness.commands.plan("Use serverless architecture");
 // Send planPrompt to your LLM of choice...
 ```
@@ -697,7 +697,7 @@ const planPrompt = await harness.commands.plan("Use serverless architecture");
 | `/well-architected` | AWS Well-Architected Framework review |
 | `/cost` | Cost optimization analysis |
 | `/deploy` | Deploy with CDK (TODO) |
-| `/init` | Initialize new pawl project (TODO) |
+| `/init` | Initialize new bawlt project (TODO) |
 | `/simulate` | Simulate infrastructure changes (TODO) |
 
 ## Built-in Prompts
@@ -710,9 +710,9 @@ Located in `prompts/`:
 ## Skills
 
 Located in `skills/`:
-- `pawl-constructs` — Reference for `@pawl/cdk` and `@pawl/lambda` APIs
-- `pawl-plan` — Infrastructure plan generation workflow
-- `pawl-codegen` — Infrastructure code generation workflow
+- `bawlt-constructs` — Reference for `@bawlt/cdk` and `@bawlt/lambda` APIs
+- `bawlt-plan` — Infrastructure plan generation workflow
+- `bawlt-codegen` — Infrastructure code generation workflow
 ```
 
 - [ ] **Step 2: Commit**
@@ -729,7 +729,7 @@ git commit -m "docs(cli): update README with harness + Flue + TUI documentation"
 - [ ] **Step 1: Run full test suite**
 
 ```bash
-bun test --filter "@pawl/cli"
+bun test --filter "@bawlt/cli"
 ```
 
 - [ ] **Step 2: Run lint**

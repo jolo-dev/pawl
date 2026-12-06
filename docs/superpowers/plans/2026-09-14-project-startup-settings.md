@@ -46,7 +46,7 @@ Do not change `src/aws-credentials.ts`, Bedrock catalog policy, the TUI layout/p
 
 **Files:** create `src/settings.ts`, `tests/settings.test.ts`.
 
-- [ ] Write failing temporary-directory tests: missing file; valid v1 file; independent projects; invalid JSON/version/unknown fields; empty, excessive-length, and control-character strings; unreadable/non-file paths; symlinked `.pawl` and settings files. Assert that load never writes or follows a symlink target.
+- [ ] Write failing temporary-directory tests: missing file; valid v1 file; independent projects; invalid JSON/version/unknown fields; empty, excessive-length, and control-character strings; unreadable/non-file paths; symlinked `.bawlt` and settings files. Assert that load never writes or follows a symlink target.
 - [ ] Run `rtk test bun test tests/settings.test.ts`; confirm failures are at the new settings boundary.
 - [ ] Implement this schema and public contract (names may be kept exactly):
 
@@ -80,28 +80,28 @@ export class SettingsError extends Error {}
 
 Validate control characters on the original string, before trimming, so trailing newlines/escape bytes cannot be normalized into acceptance.
 
-- [ ] Add `createProjectSettingsStore(projectDir)` using absolute paths rooted at that directory. Use `lstat` to reject symlinked directories/files before reading. Missing `.pawl` or missing settings is `missing`; every other IO/parse/schema failure is `unusable` with an actionable message. Do not include raw malformed file contents in diagnostics.
+- [ ] Add `createProjectSettingsStore(projectDir)` using absolute paths rooted at that directory. Use `lstat` to reject symlinked directories/files before reading. Missing `.bawlt` or missing settings is `missing`; every other IO/parse/schema failure is `unusable` with an actionable message. Do not include raw malformed file contents in diagnostics.
 - [ ] Re-run the tests and root lint. Inspect the task-only diff; checkpoint without staging unrelated changes.
 
 ## Task 2: Atomic saving and settings-specific Git protection
 
 **Files:** extend `src/settings.ts`, `tests/settings.test.ts`.
 
-- [ ] Add failing tests for exact saved keys; file mode `0600` on POSIX; existing `.pawl/plan.md` preservation; existing `.pawl/.gitignore` preservation; idempotent saves; symlinked `.gitignore`; ignore/write failures; temp-file cleanup; failed rename preserving the previous settings. Use real filesystem operations except a narrow injected rename failure when necessary—never a process-global fs mock.
+- [ ] Add failing tests for exact saved keys; file mode `0600` on POSIX; existing `.bawlt/plan.md` preservation; existing `.bawlt/.gitignore` preservation; idempotent saves; symlinked `.gitignore`; ignore/write failures; temp-file cleanup; failed rename preserving the previous settings. Use real filesystem operations except a narrow injected rename failure when necessary—never a process-global fs mock.
 - [ ] Run the focused suite and confirm the save behavior fails before implementation.
 - [ ] Build the serialized object by explicitly selecting `profile`, `region`, `modelId`, and `modelName`, and adding `version: 1`. Parse it with the schema before performing any writes. Do not spread arbitrary caller objects into the persisted file.
-- [ ] Create `.pawl` if absent, checking that an existing path is a real directory. Before changing `.pawl/.gitignore`, reject symlinks and non-files. Preserve its content and append this block if it is not already the final block:
+- [ ] Create `.bawlt` if absent, checking that an existing path is a real directory. Before changing `.bawlt/.gitignore`, reject symlinks and non-files. Preserve its content and append this block if it is not already the final block:
 
 ```gitignore
-# pawl local startup settings
+# bawlt local startup settings
 /settings.json
 /.settings-*.tmp
 ```
 
-Keeping the block last makes earlier negation rules ineffective for these two paths. Preserve newline boundaries. Do not change the project root ignore file, Git index, or any other `.pawl` files. If Git-ignore protection fails, do not write settings.
+Keeping the block last makes earlier negation rules ineffective for these two paths. Preserve newline boundaries. Do not change the project root ignore file, Git index, or any other `.bawlt` files. If Git-ignore protection fails, do not write settings.
 
 - [ ] Write JSON plus a final newline to a sibling `.settings-<randomUUID>.tmp` using exclusive creation (`wx`) and mode `0600`; rename over `settings.json` only after the complete write. Recheck the destination is not a symlink before replacement. Clean up the owned temp file on any failure, reporting cleanup failures rather than silently swallowing them. Do not remove a temp file that this call did not create.
-- [ ] Wrap filesystem failures in `SettingsError` with a useful path/operation message. Never delete or truncate existing settings before the rename. A symlinked `.pawl/.gitignore` must not cause a write to its target.
+- [ ] Wrap filesystem failures in `SettingsError` with a useful path/operation message. Never delete or truncate existing settings before the rename. A symlinked `.bawlt/.gitignore` must not cause a write to its target.
 - [ ] Where available, create a temporary Git repository and verify `git check-ignore` matches settings/temp files but not `plan.md`. Check directories are independent and no home-directory state is read.
 - [ ] Re-run the settings suite and lint; inspect/checkpoint feature-only changes.
 
@@ -163,7 +163,7 @@ Use stable prompt IDs: `saved-settings` (Continue/Change settings), `settings-re
 - [ ] On `saved`, show `profile`, `region`, `modelName`, and exact `modelId` through `notice` and ask `saved-settings`. Continue runs `validateSavedSelection`; Change runs `runPreflight` with defaults. Preserve the old result as edit defaults until a replacement succeeds.
 - [ ] On `missing`, enter the wizard directly. On `unusable`, show the loader's reason and offer `settings-recovery` before opening a wizard without trusted defaults. Do not silently start a first-run wizard after corruption.
 - [ ] Any non-cancelled AWS/wizard validation failure displays its reason and offers `settings-recovery`. Change reruns the wizard using any previously valid saved defaults; Cancel/null ends. Use an explicit loop, not recursion. Never auto-select another account/model or implicitly retry failed AWS operations forever.
-- [ ] A successful validated selection is the only route to `store.save`. Saving on every success, including Continue, is allowed and repairs missing ignore protection; no need to implement a cache-diff optimization. If save throws, issue a notice such as `Could not save .pawl/settings.json: <reason>. Continuing with these settings for this session.` Return the validated success anyway. Do not repeat the wizard for a disk failure.
+- [ ] A successful validated selection is the only route to `store.save`. Saving on every success, including Continue, is allowed and repairs missing ignore protection; no need to implement a cache-diff optimization. If save throws, issue a notice such as `Could not save .bawlt/settings.json: <reason>. Continuing with these settings for this session.` Return the validated success anyway. Do not repeat the wizard for a disk failure.
 - [ ] Tests must show that failed/cancelled validation never calls save; save failure still returns success; stale exact scope offers recovery; edited defaults survive failed attempts; refreshed live model name is saved; nothing starts a runtime inside this coordinator.
 - [ ] Run settings and all preflight/startup tests together, lint and typecheck; inspect/checkpoint feature-only changes.
 
@@ -184,7 +184,7 @@ const outcome = await runStartup({
 
 Retain existing outcome handling and `result` usage. Do not move the renderer before Clack or change any `init` subcommand dispatch, presenter `setBusy` wiring, launch configuration, profile propagation, or account scanner behavior.
 
-- [ ] Document `.pawl/settings.json`, its non-secret fields, Continue/Change settings, runtime credential checks, deleting the file to reset, write-failure warnings and `.pawl/.gitignore`. Note Git ignores do not untrack a file that the user already committed; do not run `git rm` automatically.
+- [ ] Document `.bawlt/settings.json`, its non-secret fields, Continue/Change settings, runtime credential checks, deleting the file to reset, write-failure warnings and `.bawlt/.gitignore`. Note Git ignores do not untrack a file that the user already committed; do not run `git rm` automatically.
 - [ ] From `packages/cli`, run `rtk test bun test tests` and `rtk proxy bunx tsc --noEmit`. CLI tests must pass; report typecheck errors against the baseline rather than claiming a clean project typecheck.
 - [ ] From the repository root, run `rtk bun lint`, `rtk test bun test`, and `rtk git diff --check`. Expect no lint/whitespace errors; identify whether only the four known LocalStack-related failures remain.
 - [ ] Manually exercise a real terminal (or an explicitly consented foreground run): first launch, saved overview with Enter for Continue, Change settings with a visible preselection, and cancellation. Use the production Clack adapter before OpenTUI; do not claim a mocked choice proves real terminal behavior. AWS access/SSO may require user interaction; report that limitation if a real run is unavailable rather than making an unauthorized model/deployment probe.

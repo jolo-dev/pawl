@@ -357,7 +357,7 @@ function validateArchitecture(diagram: string): void {
 }
 
 describe("public CDK class documentation diagrams", () => {
-	test("covers exactly the 23 Pawl-owned public classes", () => {
+	test("covers exactly the 23 Bawlt-owned public classes", () => {
 		expect([...publicClasses.keys()].sort()).toEqual(expectedClasses);
 	});
 

@@ -24,7 +24,7 @@ export type DurableLambdaFunctionProps = Omit<LambdaProps, "durableConfig"> &
 	z.input<typeof DurableLambdaConfigSchema>;
 
 /**
- * A Pawl Node.js 24 ARM64 Lambda function configured for AWS Lambda durable executions.
+ * A Bawlt Node.js 24 ARM64 Lambda function configured for AWS Lambda durable executions.
  * Inherits ESM bundling and the pinned runtime from LambdaFunction.
  *
  * Always configures the inherited Lambda with validated durable timeout and

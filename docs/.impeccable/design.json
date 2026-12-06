@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 2,
 	"generatedAt": "2026-09-07T08:34:00Z",
-	"title": "Design System: pawl Documentation",
+	"title": "Design System: bawlt Documentation",
 	"extensions": {
 		"colorMeta": {
 			"redline-ink": {
@@ -84,7 +84,7 @@
 			},
 			"site-title": {
 				"displayName": "Site Title",
-				"purpose": "Compact pawl identity in the global header."
+				"purpose": "Compact bawlt identity in the global header."
 			},
 			"nested-label": {
 				"displayName": "Nested Workshop Label",

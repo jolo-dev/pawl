@@ -1,5 +1,5 @@
 /**
- * Pawl provenance: recovering which construct should have created a deployed
+ * Bawlt provenance: recovering which construct should have created a deployed
  * resource.
  *
  * `BasicConstruct` sets `prefix = "{team}-{stage}-"` (iterating `BasicTags`
@@ -14,14 +14,14 @@
  * Two shapes do not follow the convention and are handled explicitly:
  * `AgentCore` sanitises the name (`[^a-zA-Z0-9_]` -> `_`, truncated to 48),
  * and the ApiGateway log groups use a path form
- * (`/aws/pawl/{prefix}/{id}/logs`) whose prefix keeps its trailing hyphen.
+ * (`/aws/bawlt/{prefix}/{id}/logs`) whose prefix keeps its trailing hyphen.
  */
 
-/** Deployment stages a Pawl project can carry. Mirrors `BasicTags.shape.stage`. */
+/** Deployment stages a Bawlt project can carry. Mirrors `BasicTags.shape.stage`. */
 export type Stage = "dev" | "qa" | "prod";
 
 /** The construct a deployed resource's name attributes it to. */
-export type PawlResourceKind =
+export type BawltResourceKind =
 	| "LambdaFunction"
 	| "ApiGateway"
 	| "DynamoDbTable"
@@ -33,20 +33,20 @@ export type PawlResourceKind =
 	| "ApiGatewayLogGroup"
 	| "ApiGatewayV1LogGroup";
 
-export interface PawlProvenance {
+export interface BawltProvenance {
 	readonly team: string;
 	readonly stage: Stage;
 	readonly constructId: string;
-	readonly kind: PawlResourceKind;
+	readonly kind: BawltResourceKind;
 }
 
-export interface PawlTagProvenance {
+export interface BawltTagProvenance {
 	readonly team: string;
 	readonly stage: Stage;
 }
 
-export interface PawlNameSuffix {
-	/** The Pawl construct that produces this suffix. */
+export interface BawltNameSuffix {
+	/** The Bawlt construct that produces this suffix. */
 	readonly construct: string;
 	/** CloudFormation resource type, for reporting and suggestions. */
 	readonly resourceKind: string;
@@ -63,7 +63,7 @@ const STAGES: readonly Stage[] = ["dev", "qa", "prod"];
  * Suffix table, matched longest-first. Every suffix here comes from a template
  * literal in `packages/cdk/src`; do not add one without a construct that emits it.
  */
-export const PAWL_NAME_SUFFIXES: Record<string, PawlNameSuffix> = {
+export const BAWLT_NAME_SUFFIXES: Record<string, BawltNameSuffix> = {
 	"-lambda": {
 		construct: "LambdaFunction",
 		resourceKind: "AWS::Lambda::Function",
@@ -98,16 +98,16 @@ export const PAWL_NAME_SUFFIXES: Record<string, PawlNameSuffix> = {
 };
 
 /** Suffixes ordered longest-first so `-appsync-event-api` beats any shorter match. */
-const SUFFIXES_LONGEST_FIRST = Object.keys(PAWL_NAME_SUFFIXES).sort(
+const SUFFIXES_LONGEST_FIRST = Object.keys(BAWLT_NAME_SUFFIXES).sort(
 	(a, b) => b.length - a.length,
 );
 
 const LOG_GROUP_FORMS: ReadonlyArray<{
 	readonly pattern: RegExp;
-	readonly kind: PawlResourceKind;
+	readonly kind: BawltResourceKind;
 }> = [
 	{
-		pattern: /^\/aws\/pawl\/(?<prefix>[^/]+)\/(?<id>[^/]+)\/logs$/,
+		pattern: /^\/aws\/bawlt\/(?<prefix>[^/]+)\/(?<id>[^/]+)\/logs$/,
 		kind: "ApiGatewayLogGroup",
 	},
 	{
@@ -137,11 +137,11 @@ function splitPrefix(
 }
 
 /**
- * Recover the Pawl construct a deployed resource's physical name attributes it
+ * Recover the Bawlt construct a deployed resource's physical name attributes it
  * to. Returns `null` for a name that does not follow the convention — a
- * `null` here means "not provably Pawl's", never "not Pawl's".
+ * `null` here means "not provably Bawlt's", never "not Bawlt's".
  */
-export function parsePawlName(name: string): PawlProvenance | null {
+export function parseBawltName(name: string): BawltProvenance | null {
 	for (const { pattern, kind } of LOG_GROUP_FORMS) {
 		const match = pattern.exec(name);
 		const prefix = match?.groups?.prefix;
@@ -167,13 +167,13 @@ export function parsePawlName(name: string): PawlProvenance | null {
 		if (!head) continue;
 		const split = splitPrefix(head);
 		if (!split) continue;
-		const entry = PAWL_NAME_SUFFIXES[suffix];
+		const entry = BAWLT_NAME_SUFFIXES[suffix];
 		if (!entry) continue;
 		return {
 			...split,
 			kind: entry.ambiguous
 				? "AmbiguousDlq"
-				: (entry.construct as PawlResourceKind),
+				: (entry.construct as BawltResourceKind),
 		};
 	}
 
@@ -181,15 +181,15 @@ export function parsePawlName(name: string): PawlProvenance | null {
 }
 
 /**
- * Read Pawl ownership from `team`/`stage` tags alone.
+ * Read Bawlt ownership from `team`/`stage` tags alone.
  *
  * This is the only provenance available for constructs that take their physical
  * name from props rather than the prefix — `CodeBuildProject` and `CodeCommit`
  * today. It establishes ownership, not identity: it cannot name the construct.
  */
-export function parsePawlTagProvenance(
+export function parseBawltTagProvenance(
 	tags: Record<string, string | undefined>,
-): PawlTagProvenance | null {
+): BawltTagProvenance | null {
 	const lookup = new Map(
 		Object.entries(tags).map(([key, value]) => [key.toLowerCase(), value]),
 	);

@@ -51,7 +51,7 @@ export function createCheckedLambdaClient(
 					await guard();
 					return next(args);
 				},
-				{ step: "deserialize", priority: "low", name: "pawlCheckedTransport" },
+				{ step: "deserialize", priority: "low", name: "bawltCheckedTransport" },
 			);
 		},
 		operationSignal,
@@ -98,7 +98,7 @@ export function createCheckedApiGatewayClient(
 					await guard();
 					return next(args);
 				},
-				{ step: "deserialize", priority: "low", name: "pawlCheckedTransport" },
+				{ step: "deserialize", priority: "low", name: "bawltCheckedTransport" },
 			);
 		},
 		operationSignal,
@@ -145,7 +145,7 @@ export function createCheckedApiGatewayV1Client(
 					await guard();
 					return next(args);
 				},
-				{ step: "deserialize", priority: "low", name: "pawlCheckedTransport" },
+				{ step: "deserialize", priority: "low", name: "bawltCheckedTransport" },
 			);
 		},
 		operationSignal,
@@ -192,7 +192,7 @@ export function createCheckedDynamoDbClient(
 					await guard();
 					return next(args);
 				},
-				{ step: "deserialize", priority: "low", name: "pawlCheckedTransport" },
+				{ step: "deserialize", priority: "low", name: "bawltCheckedTransport" },
 			);
 		},
 		operationSignal,
@@ -239,7 +239,7 @@ export function createCheckedSqsClient(
 					await guard();
 					return next(args);
 				},
-				{ step: "deserialize", priority: "low", name: "pawlCheckedTransport" },
+				{ step: "deserialize", priority: "low", name: "bawltCheckedTransport" },
 			);
 		},
 		operationSignal,
@@ -282,7 +282,7 @@ export function createCheckedS3Client(
 					await guard();
 					return next(args);
 				},
-				{ step: "deserialize", priority: "low", name: "pawlCheckedTransport" },
+				{ step: "deserialize", priority: "low", name: "bawltCheckedTransport" },
 			);
 		},
 		operationSignal,
@@ -325,7 +325,7 @@ export function createCheckedEventBridgeClient(
 					await guard();
 					return next(args);
 				},
-				{ step: "deserialize", priority: "low", name: "pawlCheckedTransport" },
+				{ step: "deserialize", priority: "low", name: "bawltCheckedTransport" },
 			);
 		},
 		operationSignal,

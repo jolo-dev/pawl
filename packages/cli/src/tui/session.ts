@@ -18,7 +18,7 @@ import {
 	isCurrentTurnBoundaryEvent,
 	type MessageStreamEvent,
 } from "eve/client";
-import type { PawlSession } from "./client";
+import type { BawltSession } from "./client";
 import type { InputQueue } from "./prompter";
 import {
 	buildResponses,
@@ -60,7 +60,7 @@ export interface SessionView {
 }
 
 export interface SessionDriverOptions {
-	readonly session: PawlSession;
+	readonly session: BawltSession;
 	readonly view: SessionView;
 	readonly input: InputQueue;
 	readonly state?: TuiState | undefined;
@@ -87,7 +87,7 @@ export interface SessionDriverOptions {
  * turn's events. The client appears to do nothing after its first message.
  */
 export async function consumeTurn(
-	session: PawlSession,
+	session: BawltSession,
 	view: SessionView,
 	state: TuiState,
 ): Promise<TuiState> {
@@ -141,7 +141,9 @@ export async function runInteractiveSession(
 				await session.respond(action.responses);
 			} catch (error: unknown) {
 				if (error instanceof ClientError && error.status === 409) {
-					view.alert("This session has ended. Start pawl again for a new one.");
+					view.alert(
+						"This session has ended. Start bawlt again for a new one.",
+					);
 					return state;
 				}
 				view.alert(error instanceof Error ? error.message : String(error));
@@ -171,7 +173,7 @@ export async function runInteractiveSession(
 					(error.status === 409 || error.code === "session_not_active");
 				view.alert(
 					terminal
-						? "This session has ended and cannot accept messages. Start pawl again for a new one."
+						? "This session has ended and cannot accept messages. Start bawlt again for a new one."
 						: message,
 				);
 				if (terminal) return state;

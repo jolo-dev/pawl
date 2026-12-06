@@ -35,7 +35,7 @@ const startInput = {
 } as const;
 
 describe("AwsCodePipelineTransport", () => {
-	test("starts the exact source revision with deterministic Pawl variables", async () => {
+	test("starts the exact source revision with deterministic Bawlt variables", async () => {
 		const sender = new RecordingSender();
 		const transport = new AwsCodePipelineTransport(sender);
 
@@ -57,12 +57,12 @@ describe("AwsCodePipelineTransport", () => {
 				},
 			],
 			variables: [
-				{ name: "PAWL_PROVIDER", value: "codecommit" },
-				{ name: "PAWL_REPOSITORY", value: "orders" },
-				{ name: "PAWL_REQUEST_ID", value: "42" },
-				{ name: "PAWL_GENERATION", value: "3" },
-				{ name: "PAWL_SOURCE_REVISION", value: "a".repeat(40) },
-				{ name: "PAWL_DESTINATION_REVISION", value: "b".repeat(40) },
+				{ name: "BAWLT_PROVIDER", value: "codecommit" },
+				{ name: "BAWLT_REPOSITORY", value: "orders" },
+				{ name: "BAWLT_REQUEST_ID", value: "42" },
+				{ name: "BAWLT_GENERATION", value: "3" },
+				{ name: "BAWLT_SOURCE_REVISION", value: "a".repeat(40) },
+				{ name: "BAWLT_DESTINATION_REVISION", value: "b".repeat(40) },
 			],
 		});
 	});

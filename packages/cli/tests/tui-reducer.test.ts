@@ -41,7 +41,7 @@ const approval: InputRequest = {
 		{ id: "approve", label: "Approve" },
 		{ id: "deny", label: "Deny" },
 	],
-	prompt: "Deploy PawlStack?",
+	prompt: "Deploy BawltStack?",
 	requestId: "r1",
 };
 
@@ -210,7 +210,7 @@ describe("human input", () => {
 		);
 
 		expect(text(state)).toEqual([
-			"alert:Deploy PawlStack?",
+			"alert:Deploy BawltStack?",
 			"notice:  1) Approve",
 			"notice:  2) Deny",
 		]);

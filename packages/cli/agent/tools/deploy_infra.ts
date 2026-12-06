@@ -16,7 +16,7 @@ export const deployInfraInputSchema = z.object({
 });
 
 /**
- * The mutating half of deploying, and the first tool in pawl that changes real
+ * The mutating half of deploying, and the first tool in bawlt that changes real
  * infrastructure.
  *
  * `always()` is deliberate rather than `once()`: this is not idempotent in the

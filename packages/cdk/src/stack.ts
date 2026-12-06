@@ -8,7 +8,7 @@ const noopMonitoring = new Proxy(
 ) as MonitoringFacade;
 
 /**
- * Extends the CDK stack with shared monitoring for Pawl constructs. The stack
+ * Extends the CDK stack with shared monitoring for Bawlt constructs. The stack
  * node is an assembly root, not an extra deployed service. Outside LOCAL it
  * supplies a MonitoringFacade; when LOCAL is truthy it uses a shared recursive
  * no-op proxy instead. These are alternative implementation modes, not three

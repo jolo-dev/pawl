@@ -212,16 +212,16 @@ function expectPipelineStart(
 			},
 		],
 		variables: [
-			{ name: "PAWL_PROVIDER", value: "codecommit" },
-			{ name: "PAWL_REPOSITORY", value: "repo" },
-			{ name: "PAWL_REQUEST_ID", value: "7" },
-			{ name: "PAWL_GENERATION", value: String(generation) },
+			{ name: "BAWLT_PROVIDER", value: "codecommit" },
+			{ name: "BAWLT_REPOSITORY", value: "repo" },
+			{ name: "BAWLT_REQUEST_ID", value: "7" },
+			{ name: "BAWLT_GENERATION", value: String(generation) },
 			{
-				name: "PAWL_SOURCE_REVISION",
+				name: "BAWLT_SOURCE_REVISION",
 				value: fakeReviewRequest.sourceRevision,
 			},
 			{
-				name: "PAWL_DESTINATION_REVISION",
+				name: "BAWLT_DESTINATION_REVISION",
 				value: fakeReviewRequest.destinationRevision,
 			},
 		],
@@ -595,7 +595,7 @@ describe("router", () => {
 		}
 	});
 
-	test("handler shape matches Pawl handlerFactory return (async (event) => ...)", () => {
+	test("handler shape matches Bawlt handlerFactory return (async (event) => ...)", () => {
 		expect(typeof handler).toBe("function");
 		expect(handler.length).toBe(1);
 	});

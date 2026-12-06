@@ -11,9 +11,9 @@ import {
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import {
-	ensurePawlSubdirectory,
-	protectPawlLocalFiles,
-} from "../pawl-local-files";
+	ensureBawltSubdirectory,
+	protectBawltLocalFiles,
+} from "../bawlt-local-files";
 import {
 	type ApprovalBinding,
 	type ApprovalBroker,
@@ -29,7 +29,7 @@ import type { MutationCoordinator } from "./mutation";
  * assembly — never a fresh synthesis of mutable project sources.
  *
  * `prepareArtifact` creates an exclusively owned private directory under
- * `<project>/.pawl/artifacts/`, runs the caller's trusted synthesis workflow
+ * `<project>/.bawlt/artifacts/`, runs the caller's trusted synthesis workflow
  * into it (never touching an existing `cdk.out/`), validates every transitive
  * reference and supported asset form, and publishes a digest over the sorted
  * relative file names and bytes plus the stack selection, target identity and
@@ -629,9 +629,9 @@ export async function prepareArtifact(
 		throw new DeployArtifactError("The stack selection must not be empty");
 	}
 	const projectDir = await realpath(options.projectDir);
-	const pawlDir = join(projectDir, ".pawl");
-	const artifactsDir = await ensurePawlSubdirectory(pawlDir, "artifacts");
-	await protectPawlLocalFiles(pawlDir);
+	const bawltDir = join(projectDir, ".bawlt");
+	const artifactsDir = await ensureBawltSubdirectory(bawltDir, "artifacts");
+	await protectBawltLocalFiles(bawltDir);
 	const artifactId = `artifact-${now()}-${randomBytes(5).toString("hex")}`;
 	const assemblyDir = join(artifactsDir, artifactId);
 	try {

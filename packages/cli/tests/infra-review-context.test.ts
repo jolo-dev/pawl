@@ -33,7 +33,7 @@ const outcome = (
 	suggestions: [],
 	suggestionSummary: [{ construct: "LambdaFunction", count: 3 }],
 	suggestionsTruncated: 0,
-	stacks: ["PawlStack"],
+	stacks: ["BawltStack"],
 	notScanned: ["sns", "iam"],
 	...over,
 });
@@ -98,18 +98,18 @@ describe("composeAccountSection", () => {
 		expect(section).toContain("6 of 7 services were read");
 		expect(section).toContain("s3 (denied: AccessDeniedException)");
 		expect(section).toContain(
-			"pawl cannot read these services at all: sns, iam",
+			"bawlt cannot read these services at all: sns, iam",
 		);
 		expect(section).toContain("do not describe the account as clean");
 	});
 
-	test("says so explicitly when pawl already manages everything it can see", () => {
+	test("says so explicitly when bawlt already manages everything it can see", () => {
 		const section = composeAccountSection({
 			status: "included",
 			outcome: outcome({ suggestionSummary: [] }),
 		});
 
-		expect(section).toContain("already managed by pawl");
+		expect(section).toContain("already managed by bawlt");
 	});
 });
 

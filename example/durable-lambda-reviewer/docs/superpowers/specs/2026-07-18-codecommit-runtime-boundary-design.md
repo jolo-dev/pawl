@@ -5,17 +5,17 @@
 
 ## 1. Purpose
 
-Remove the dedicated `@pawl/codecommit` runtime package. Keep reusable CodeCommit infrastructure in Pawl's existing `@pawl/cdk` `CodeCommitReviewEvents` construct, while moving CodeCommit SDK execution and validation into the durable reviewer application that consumes it.
+Remove the dedicated `@bawlt/codecommit` runtime package. Keep reusable CodeCommit infrastructure in Bawlt's existing `@bawlt/cdk` `CodeCommitReviewEvents` construct, while moving CodeCommit SDK execution and validation into the durable reviewer application that consumes it.
 
-This change also removes the durable reviewer's workspace dependency on `../pawl/packages/codecommit`, allowing the application to depend only on Pawl packages that provide reusable CDK, CLI, and Lambda abstractions.
+This change also removes the durable reviewer's workspace dependency on `../bawlt/packages/codecommit`, allowing the application to depend only on Bawlt packages that provide reusable CDK, CLI, and Lambda abstractions.
 
 ## 2. Confirmed decisions
 
 - `durable-lambda-reviewer` owns its CodeCommit runtime adapter and raw AWS SDK calls.
-- `@pawl/cdk` owns reusable deployment-time CodeCommit infrastructure.
-- The existing `CodeCommitReviewEvents` construct remains the Pawl abstraction for EventBridge routing, the dead-letter queue, monitoring, and repository-scoped IAM grants.
-- `@pawl/codecommit` is deleted rather than moved into `@pawl/cdk`.
-- Runtime code does not import `@pawl/cdk`.
+- `@bawlt/cdk` owns reusable deployment-time CodeCommit infrastructure.
+- The existing `CodeCommitReviewEvents` construct remains the Bawlt abstraction for EventBridge routing, the dead-letter queue, monitoring, and repository-scoped IAM grants.
+- `@bawlt/codecommit` is deleted rather than moved into `@bawlt/cdk`.
+- Runtime code does not import `@bawlt/cdk`.
 - CDK code does not export or bundle a runtime CodeCommit client.
 - The application stack is not wired in this change because the router Lambda has not been assembled yet.
 - Existing runtime behavior and provider-neutral application interfaces remain unchanged.
@@ -28,12 +28,12 @@ This change also removes the durable reviewer's workspace dependency on `../pawl
 - Preserve CodeCommit request validation, response validation, pagination limits, repeated-token detection, binary-file detection, immutable revision use, and comment behavior.
 - Preserve dependency injection for deterministic AWS command contract tests.
 - Update `CodeCommitProvider` to use the local client.
-- Move the runtime client's contract tests and fixtures from Pawl into the app.
-- Replace the app's `@pawl/codecommit` dependency with `@aws-sdk/client-codecommit`.
-- Delete `packages/codecommit/**` from the paired Pawl worktree.
-- Remove Pawl aliases and lockfile entries that exist only for `@pawl/codecommit`.
-- Update the durable reviewer design and implementation documentation so it no longer requires a Pawl runtime package.
-- Verify the existing Pawl CDK construct remains exported, tested, and compliant.
+- Move the runtime client's contract tests and fixtures from Bawlt into the app.
+- Replace the app's `@bawlt/codecommit` dependency with `@aws-sdk/client-codecommit`.
+- Delete `packages/codecommit/**` from the paired Bawlt worktree.
+- Remove Bawlt aliases and lockfile entries that exist only for `@bawlt/codecommit`.
+- Update the durable reviewer design and implementation documentation so it no longer requires a Bawlt runtime package.
+- Verify the existing Bawlt CDK construct remains exported, tested, and compliant.
 
 ### 3.2 Out of scope
 
@@ -42,19 +42,19 @@ This change also removes the durable reviewer's workspace dependency on `../pawl
 - Adding new CodeCommit API behavior.
 - Changing `CodeCommitReviewEvents` behavior or its public API.
 - Instantiating `CodeCommitReviewEvents` in the currently empty application stack.
-- Adding a runtime client to `@pawl/cdk`.
-- Refactoring unrelated Pawl packages or durable-reviewer components.
+- Adding a runtime client to `@bawlt/cdk`.
+- Refactoring unrelated Bawlt packages or durable-reviewer components.
 
 ## 4. Architecture
 
 ### 4.1 Deployment-time boundary
 
-`@pawl/cdk` continues to expose `CodeCommitReviewEvents`. The construct:
+`@bawlt/cdk` continues to expose `CodeCommitReviewEvents`. The construct:
 
 - imports a configured CodeCommit repository;
 - creates native pull-request and comment EventBridge rules;
 - optionally creates the CloudTrail comment fallback;
-- targets the Pawl router Lambda;
+- targets the Bawlt router Lambda;
 - supplies a retained, encrypted dead-letter queue and monitoring;
 - grants repository-scoped read, comment, and configuration permissions.
 
@@ -87,7 +87,7 @@ application services
   -> @aws-sdk/client-codecommit
 ```
 
-Deployment code separately depends on `@pawl/cdk` and does not participate in this runtime call chain.
+Deployment code separately depends on `@bawlt/cdk` and does not participate in this runtime call chain.
 
 ## 5. Runtime behavior to preserve
 
@@ -111,18 +111,18 @@ All AWS responses remain untrusted external data and are validated before mappin
 - Create `tests/unit/codecommit-review-client.test.ts` for SDK command and response contracts.
 - Create `tests/fixtures/codecommit/**` for migrated deterministic response fixtures.
 - Modify `src/adapters/codecommit-provider.ts` only to replace package imports with local imports and construct the local client.
-- Modify `package.json` and `bun.lock` to remove `@pawl/codecommit`, remove its workspace path, and add direct `@aws-sdk/client-codecommit` usage.
-- Modify `docs/superpowers/specs/2026-07-17-durable-code-reviewer-design.md` to replace the Pawl runtime-package boundary with app-local ownership.
-- Modify `docs/superpowers/plans/2026-07-17-durable-code-reviewer.md` to replace its historical `@pawl/codecommit` package task and downstream imports with the local-client migration; do not leave Task 7 as an executable instruction to recreate the deleted package.
+- Modify `package.json` and `bun.lock` to remove `@bawlt/codecommit`, remove its workspace path, and add direct `@aws-sdk/client-codecommit` usage.
+- Modify `docs/superpowers/specs/2026-07-17-durable-code-reviewer-design.md` to replace the Bawlt runtime-package boundary with app-local ownership.
+- Modify `docs/superpowers/plans/2026-07-17-durable-code-reviewer.md` to replace its historical `@bawlt/codecommit` package task and downstream imports with the local-client migration; do not leave Task 7 as an executable instruction to recreate the deleted package.
 
-### 6.2 Pawl
+### 6.2 Bawlt
 
 - Keep `packages/cdk/src/codecommit-review-events.ts` unchanged unless tests expose a regression.
 - Keep `packages/cdk/tests/codecommit-review-events.test.ts` and the public export in `packages/cdk/index.ts`.
 - Delete `packages/codecommit/**`, including its source, package metadata, tests, fixtures, and TypeScript build configuration.
-- Modify Pawl's root `tsconfig.json` to remove the `@pawl/codecommit` path alias.
-- Modify Pawl's root `package.json` to remove the `@aws-sdk/client-codecommit` catalog entry after repository search confirms the deleted package is its only consumer.
-- Regenerate Pawl's `bun.lock` so no workspace entry or now-unused CodeCommit SDK resolution remains.
+- Modify Bawlt's root `tsconfig.json` to remove the `@bawlt/codecommit` path alias.
+- Modify Bawlt's root `package.json` to remove the `@aws-sdk/client-codecommit` catalog entry after repository search confirms the deleted package is its only consumer.
+- Regenerate Bawlt's `bun.lock` so no workspace entry or now-unused CodeCommit SDK resolution remains.
 - Retain shared catalog dependencies still used by other packages; dependency cleanup must be evidence-based rather than inferred from package deletion.
 
 ## 7. Migration sequence
@@ -132,18 +132,18 @@ All AWS responses remain untrusted external data and are validated before mappin
 3. Add the local types and minimal client implementation until the migrated contract tests pass.
 4. Switch `CodeCommitProvider` to the local client and run its existing tests.
 5. Replace the durable app's workspace and package dependency, regenerate its lockfile, and run a frozen install.
-6. Confirm the durable app contains no `@pawl/codecommit` references outside historical migration context being intentionally updated.
-7. Delete the Pawl package, remove its alias and package-specific SDK catalog entry, regenerate the Pawl lockfile, and verify the CDK construct independently.
+6. Confirm the durable app contains no `@bawlt/codecommit` references outside historical migration context being intentionally updated.
+7. Delete the Bawlt package, remove its alias and package-specific SDK catalog entry, regenerate the Bawlt lockfile, and verify the CDK construct independently.
 8. Update the durable reviewer design and historical implementation plan to reflect the final ownership boundary and prevent later recreation of the package.
 9. Run complete quality gates in both repositories and review both diffs for scope and behavioral preservation.
 
-The app migration becomes green before the Pawl package is deleted, preventing a period where the consumer has no runtime implementation.
+The app migration becomes green before the Bawlt package is deleted, preventing a period where the consumer has no runtime implementation.
 
 ## 8. Testing strategy
 
 ### 8.1 App-local client contract tests
 
-Migrate the existing Pawl tests and fixtures rather than replacing them with broad mocks. Tests must continue to verify:
+Migrate the existing Bawlt tests and fixtures rather than replacing them with broad mocks. Tests must continue to verify:
 
 - exact AWS SDK command classes and inputs;
 - pull-request target selection and status mapping;
@@ -162,11 +162,11 @@ The injected transport remains the seam for deterministic tests; production-only
 
 Run the existing `CodeCommitProvider` suite unchanged where possible. These tests prove that moving the transport implementation does not alter provider-neutral requests, hunks, comments, finding posts, inline-location validation, or resolution behavior.
 
-### 8.3 Pawl construct tests
+### 8.3 Bawlt construct tests
 
-Run the focused `CodeCommitReviewEvents` tests with Pawl's local `esbuild` on `PATH`, plus the existing supplemental CDK TypeScript check with Bun ambient types. Existing tests must continue to cover EventBridge patterns, retry and dead-letter behavior, IAM scope and deduplication, validation, tags, monitoring, and cdk-nag compliance.
+Run the focused `CodeCommitReviewEvents` tests with Bawlt's local `esbuild` on `PATH`, plus the existing supplemental CDK TypeScript check with Bun ambient types. Existing tests must continue to cover EventBridge patterns, retry and dead-letter behavior, IAM scope and deduplication, validation, tags, monitoring, and cdk-nag compliance.
 
-The preserved Pawl baseline has unrelated broad failures: its standard CDK/root builds lack required Node/DOM ambient types, its full test suite includes Docker-backed tests when Docker is unavailable, and repository-wide Biome scans include untracked subagent artifacts and templated JSON that is intentionally not parseable before rendering. This migration must not widen scope to repair those failures. Broad commands are rerun and reported for regression evidence; focused checks over every changed and preserved migration file are the hard gates.
+The preserved Bawlt baseline has unrelated broad failures: its standard CDK/root builds lack required Node/DOM ambient types, its full test suite includes Docker-backed tests when Docker is unavailable, and repository-wide Biome scans include untracked subagent artifacts and templated JSON that is intentionally not parseable before rendering. This migration must not widen scope to repair those failures. Broad commands are rerun and reported for regression evidence; focused checks over every changed and preserved migration file are the hard gates.
 
 ### 8.4 Repository quality gates
 
@@ -182,7 +182,7 @@ For the durable reviewer:
 - dependency and import boundary searches;
 - a non-empty implementation diff review proving every changed path remains within this migration's scope.
 
-For Pawl:
+For Bawlt:
 
 - focused CDK construct tests with local `esbuild` resolution;
 - supplemental CDK TypeScript validation with Bun ambient types;
@@ -190,7 +190,7 @@ For Pawl:
 - frozen Bun install;
 - `git diff --check`;
 - searches proving the deleted package, alias, catalog entry, and workspace resolution are absent;
-- a non-empty implementation diff review proving no unrelated Pawl path changed;
+- a non-empty implementation diff review proving no unrelated Bawlt path changed;
 - broad tests, standard builds, and repository-wide Biome rerun as non-regression evidence, with their pre-existing Docker, ambient-type, template, and untracked-artifact failures reported rather than repaired.
 
 ## 9. Commit strategy
@@ -198,22 +198,22 @@ For Pawl:
 Use separate repository-local commits:
 
 1. Durable reviewer: migrate the runtime client and dependency boundary.
-2. Pawl: remove the obsolete runtime package and repository references.
+2. Bawlt: remove the obsolete runtime package and repository references.
 3. Durable reviewer: update architecture and implementation documentation if those changes are not included with the boundary migration.
 
-Do not combine changes from the two repositories into one commit or modify Pawl's unrelated worktrees.
+Do not combine changes from the two repositories into one commit or modify Bawlt's unrelated worktrees.
 
 ## 10. Acceptance criteria
 
-1. `durable-lambda-reviewer` no longer lists `../pawl/packages/codecommit` as a workspace.
-2. `durable-lambda-reviewer` no longer depends on or imports `@pawl/codecommit`.
+1. `durable-lambda-reviewer` no longer lists `../bawlt/packages/codecommit` as a workspace.
+2. `durable-lambda-reviewer` no longer depends on or imports `@bawlt/codecommit`.
 3. The app directly depends on `@aws-sdk/client-codecommit` and constructs its local client by default.
 4. All runtime behaviors listed in Section 5 have deterministic app-local contract coverage.
 5. Existing `CodeCommitProvider` behavior and tests remain green.
-6. `packages/codecommit/**` no longer exists in the paired Pawl branch.
-7. Pawl contains no `@pawl/codecommit` alias or lockfile workspace entry.
-8. Pawl's root catalog and lockfile no longer retain `@aws-sdk/client-codecommit` when repository search confirms no remaining Pawl consumer.
-9. `CodeCommitReviewEvents` remains exported from `@pawl/cdk` and its existing tests and cdk-nag checks pass.
-10. No runtime client is exported from or bundled through `@pawl/cdk`.
+6. `packages/codecommit/**` no longer exists in the paired Bawlt branch.
+7. Bawlt contains no `@bawlt/codecommit` alias or lockfile workspace entry.
+8. Bawlt's root catalog and lockfile no longer retain `@aws-sdk/client-codecommit` when repository search confirms no remaining Bawlt consumer.
+9. `CodeCommitReviewEvents` remains exported from `@bawlt/cdk` and its existing tests and cdk-nag checks pass.
+10. No runtime client is exported from or bundled through `@bawlt/cdk`.
 11. No application stack wiring or unrelated refactoring is introduced.
-12. All app checks and focused Pawl migration checks pass, both `git diff --check` commands are clean, and manual diff review finds only migration-scoped changes. Broad Pawl commands introduce no new migration-related failure beyond the documented baseline limitations in Section 8.3.
+12. All app checks and focused Bawlt migration checks pass, both `git diff --check` commands are clean, and manual diff review finds only migration-scoped changes. Broad Bawlt commands introduce no new migration-related failure beyond the documented baseline limitations in Section 8.3.

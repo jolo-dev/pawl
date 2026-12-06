@@ -6,7 +6,7 @@ import {
 	isCurrentTurnBoundaryEvent,
 	type MessageStreamEvent,
 } from "eve/client";
-import type { PawlSession } from "../src/tui/client";
+import type { BawltSession } from "../src/tui/client";
 import { createInputQueue } from "../src/tui/prompter";
 import { INITIAL_TUI_STATE, type TuiState } from "../src/tui/reducer";
 import {
@@ -40,7 +40,7 @@ const approval: InputRequest = {
 		{ id: "approve", label: "Approve" },
 		{ id: "deny", label: "Deny" },
 	],
-	prompt: "Deploy PawlStack?",
+	prompt: "Deploy BawltStack?",
 	requestId: "r1",
 };
 
@@ -115,7 +115,7 @@ interface FakeSessionOptions {
 }
 
 function fakeSession(options: FakeSessionOptions): {
-	session: PawlSession;
+	session: BawltSession;
 	readonly sent: string[];
 	readonly responded: unknown[][];
 } {
@@ -323,7 +323,7 @@ describe("runInteractiveSession", () => {
 			[event("session.waiting", {})],
 		];
 		let turnsRead = 0;
-		const session: PawlSession = {
+		const session: BawltSession = {
 			id: "wrun_fixture",
 			async send() {
 				// The server rejected the send with 409: the session is over.

@@ -1,4 +1,4 @@
-import { useAgentcore } from "@pawl/agentcore";
+import { useAgentcore } from "@bawlt/agentcore";
 
 const agentcore = useAgentcore("agentcore-integ-test", {
 	agent: {

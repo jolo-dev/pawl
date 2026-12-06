@@ -19,7 +19,7 @@ import {
 	createStsIdentityClient,
 } from "../../src/pi-runtime/execution-context";
 
-const home = process.env.PAWL_FIXTURE_HOME;
+const home = process.env.BAWLT_FIXTURE_HOME;
 assert.ok(
 	home && process.env.HOME === home && process.env.USERPROFILE === home,
 );

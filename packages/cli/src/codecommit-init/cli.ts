@@ -30,7 +30,7 @@ const options = {
 	help: { type: "boolean" },
 } as const;
 
-/** Parse only the arguments belonging to `pawl init codecommit`. */
+/** Parse only the arguments belonging to `bawlt init codecommit`. */
 export function parseCodeCommitInitArgs(
 	argv: readonly string[],
 ): CodeCommitInitParseResult {
@@ -101,9 +101,9 @@ export function parseCodeCommitInitArgs(
 }
 
 export function formatCodeCommitInitHelp(): string {
-	return `Usage: pawl init codecommit [options]
+	return `Usage: bawlt init codecommit [options]
 
-Create a Pawl CDK project for an initially seeded CodeCommit repository.
+Create a Bawlt CDK project for an initially seeded CodeCommit repository.
 
 Options:
   --name <name>              CodeCommit repository name

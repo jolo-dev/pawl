@@ -7,7 +7,7 @@ import {
 	LocalStack,
 	Stack,
 	Template,
-} from "@pawl/cdk";
+} from "@bawlt/cdk";
 import { AwsSolutionsChecks } from "cdk-nag";
 
 function createApp(): App {
@@ -69,7 +69,7 @@ describe("Lambda Node.js 24 runtime", () => {
 				name: "Approval",
 				actions: [{ name: "Approve", type: "approval" }],
 			});
-		// Four Pawl functions plus the CDK-generated S3 cleanup provider.
+		// Four Bawlt functions plus the CDK-generated S3 cleanup provider.
 		Template.fromStack(stack).resourceCountIs("AWS::Lambda::Function", 5);
 		expectNode24(stack);
 	});

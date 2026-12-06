@@ -21,7 +21,7 @@ describe("eventbridge", () => {
 					"dynamodb-streams-test-handler.ts",
 				),
 				bundling: {
-					externalModules: ["@pawl/lambda"],
+					externalModules: ["@bawlt/lambda"],
 				},
 			});
 

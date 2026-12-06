@@ -1,4 +1,4 @@
-import { useSqsHandler } from "@pawl/lambda";
+import { useSqsHandler } from "@bawlt/lambda";
 
 export const handler = useSqsHandler("sqsTest", async (event, logger) => {
 	logger.info(event.Records[0].messageId);

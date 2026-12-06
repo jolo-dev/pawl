@@ -1,11 +1,11 @@
 import {
-	type PawlConversationEvent,
-	type PawlInputRequest,
+	type BawltConversationEvent,
+	type BawltInputRequest,
 	parseConversationEvent,
 } from "./conversation";
 
 /**
- * A pure reducer from Pawl-owned conversation events into renderable state.
+ * A pure reducer from Bawlt-owned conversation events into renderable state.
  * Modeled on the existing TUI reducer (tests/tui-reducer.test.ts) but without
  * importing any Eve or Pi type: unknown or malformed events degrade to
  * "ignored" rather than becoming approval requests or breaking the client.
@@ -15,7 +15,7 @@ import {
  * and late events for a settled run are dropped.
  */
 
-export type PawlTranscriptRole =
+export type BawltTranscriptRole =
 	| "user"
 	| "assistant"
 	| "reasoning"
@@ -23,45 +23,45 @@ export type PawlTranscriptRole =
 	| "alert"
 	| "notice";
 
-export interface PawlLine {
-	readonly role: PawlTranscriptRole;
+export interface BawltLine {
+	readonly role: BawltTranscriptRole;
 	readonly text: string;
 	/** True while more deltas may still arrive for this line. */
 	readonly open: boolean;
 }
 
-export interface PawlPendingRequest {
+export interface BawltPendingRequest {
 	readonly runId: string;
-	readonly request: PawlInputRequest;
+	readonly request: BawltInputRequest;
 }
 
-export interface PawlQueuedPrompt {
+export interface BawltQueuedPrompt {
 	readonly runId: string;
 	readonly text: string;
 }
 
-export interface PawlFailure {
+export interface BawltFailure {
 	readonly code: string;
 	readonly message: string;
 }
 
-export interface PawlConversationState {
-	readonly lines: readonly PawlLine[];
+export interface BawltConversationState {
+	readonly lines: readonly BawltLine[];
 	readonly status: string;
 	/** A run is active or prompts are queued — input-request is not idle. */
 	readonly busy: boolean;
 	readonly awaitingInput: boolean;
 	readonly activeRunIds: readonly string[];
-	readonly queuedPrompts: readonly PawlQueuedPrompt[];
-	readonly pendingRequests: readonly PawlPendingRequest[];
+	readonly queuedPrompts: readonly BawltQueuedPrompt[];
+	readonly pendingRequests: readonly BawltPendingRequest[];
 	/** Runs that produced a terminal event; their late events are dropped. */
 	readonly settledRunIds: readonly string[];
 	/** Tool calls whose result was already folded in; duplicates are ignored. */
 	readonly settledToolCallIds: readonly string[];
-	readonly failure: PawlFailure | null;
+	readonly failure: BawltFailure | null;
 }
 
-export const INITIAL_CONVERSATION_STATE: PawlConversationState = {
+export const INITIAL_CONVERSATION_STATE: BawltConversationState = {
 	lines: [],
 	status: "",
 	busy: false,
@@ -76,10 +76,10 @@ export const INITIAL_CONVERSATION_STATE: PawlConversationState = {
 
 /** Appends to the trailing line when it is open and has the same role. */
 function appendDelta(
-	lines: readonly PawlLine[],
-	role: PawlTranscriptRole,
+	lines: readonly BawltLine[],
+	role: BawltTranscriptRole,
 	delta: string,
-): PawlLine[] {
+): BawltLine[] {
 	const last = lines.at(-1);
 	if (last?.open && last.role === role) {
 		return [...lines.slice(0, -1), { ...last, text: last.text + delta }];
@@ -87,17 +87,17 @@ function appendDelta(
 	return [...lines, { role, text: delta, open: true }];
 }
 
-function closeOpen(lines: readonly PawlLine[]): PawlLine[] {
+function closeOpen(lines: readonly BawltLine[]): BawltLine[] {
 	const last = lines.at(-1);
 	if (!last?.open) return [...lines];
 	return [...lines.slice(0, -1), { ...last, open: false }];
 }
 
 function push(
-	lines: readonly PawlLine[],
-	role: PawlTranscriptRole,
+	lines: readonly BawltLine[],
+	role: BawltTranscriptRole,
 	text: string,
-): PawlLine[] {
+): BawltLine[] {
 	return [...closeOpen(lines), { role, text, open: false }];
 }
 
@@ -105,7 +105,7 @@ function withoutRun(runIds: readonly string[], runId: string): string[] {
 	return runIds.filter((id) => id !== runId);
 }
 
-function isBusy(state: PawlConversationState): boolean {
+function isBusy(state: BawltConversationState): boolean {
 	return state.activeRunIds.length > 0 || state.queuedPrompts.length > 0;
 }
 
@@ -115,16 +115,16 @@ function isBusy(state: PawlConversationState): boolean {
  * add closed lines with this helper.
  */
 export function pushNotice(
-	state: PawlConversationState,
+	state: BawltConversationState,
 	notice: { role: "notice" | "alert"; text: string },
-): PawlConversationState {
+): BawltConversationState {
 	return { ...state, lines: push(state.lines, notice.role, notice.text) };
 }
 
 export function reduceConversationEvent(
-	state: PawlConversationState,
+	state: BawltConversationState,
 	event: unknown,
-): PawlConversationState {
+): BawltConversationState {
 	const parsed = parseConversationEvent(event);
 	if (!parsed) return state;
 	const knownRun = state.activeRunIds.includes(parsed.runId);
@@ -297,7 +297,7 @@ export function reduceConversationEvent(
 				(entry) => entry.runId !== parsed.runId,
 			);
 			const activeRunIds = withoutRun(state.activeRunIds, parsed.runId);
-			const next: PawlConversationState = {
+			const next: BawltConversationState = {
 				...state,
 				activeRunIds,
 				settledRunIds: [...state.settledRunIds, parsed.runId],
@@ -327,8 +327,8 @@ export function reduceConversationEvent(
 
 /** Folds a batch of events, for a caller that is not rendering each one. */
 export function reduceConversationEvents(
-	state: PawlConversationState,
-	events: readonly PawlConversationEvent[],
-): PawlConversationState {
+	state: BawltConversationState,
+	events: readonly BawltConversationEvent[],
+): BawltConversationState {
 	return events.reduce(reduceConversationEvent, state);
 }

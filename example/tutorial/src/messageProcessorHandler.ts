@@ -1,5 +1,5 @@
 // in src/messageProcessorHandler.ts
-import { useSqsHandler } from "@pawl/lambda";
+import { useSqsHandler } from "@bawlt/lambda";
 
 export const handler = useSqsHandler(
 	"messageProcessorHandler",

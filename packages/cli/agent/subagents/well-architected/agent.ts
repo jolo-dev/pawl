@@ -1,6 +1,6 @@
 import { defineAgent } from "eve";
 import { z } from "zod";
-import { pawlModelConfig } from "../../lib/bedrock";
+import { bawltModelConfig } from "../../lib/bedrock";
 
 /**
  * Structured six-pillar review, replacing the Flue `agents/well-architected.ts`
@@ -10,7 +10,7 @@ import { pawlModelConfig } from "../../lib/bedrock";
 export default defineAgent({
 	description:
 		"Review a project against the six AWS Well-Architected pillars and report risks with priorities.",
-	...pawlModelConfig(),
+	...bawltModelConfig(),
 	outputSchema: z.object({
 		pillars: z.array(
 			z.object({

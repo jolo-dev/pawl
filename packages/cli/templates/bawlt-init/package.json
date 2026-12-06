@@ -1,0 +1,16 @@
+{
+	"name": "{{projectName}}",
+	"version": "1.0.0",
+	"type": "module",
+	"scripts": {
+		"deploy": "AWS_PROFILE={{awsProfile}} {{packageManagerExec}} cdk deploy --all",
+		"remove": "AWS_PROFILE={{awsProfile}} {{packageManagerExec}} cdk destroy --all",
+		{{devScript}},
+		"test": "{{packageManagerRun}} test"{{localstackScripts}}
+	},
+	"devDependencies": {
+		"@bawlt/cdk": "^0.0.1",
+		"@bawlt/lambda": "^0.0.1"{{tsxDevDependency}}{{localstackDevDeps}}
+	},
+	"description": "A bawlt scaffold project"
+}

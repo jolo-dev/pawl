@@ -1,4 +1,4 @@
-import { useAuthorizerHandler } from "@pawl/lambda";
+import { useAuthorizerHandler } from "@bawlt/lambda";
 // For demo purposes a simple true otherwise check in the DB for authentication
 export const handler = useAuthorizerHandler<"simple">(
 	"authorize-test",

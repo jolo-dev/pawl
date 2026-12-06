@@ -1,7 +1,7 @@
 ---
 applyTo: "packages/lambda/**/*.ts"
 ---
-This is the @pawl/lambda package — typed AWS Lambda handler wrappers.
+This is the @bawlt/lambda package — typed AWS Lambda handler wrappers.
 
 Rules:
 - Use the handlerFactory pattern from src/base/handler-factory.ts

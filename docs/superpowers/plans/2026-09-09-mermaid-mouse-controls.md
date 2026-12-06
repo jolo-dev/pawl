@@ -10,10 +10,10 @@
 
 ## User-approved reference and behavior
 
-The user supplied a Mermaid Live URL and explicitly asked to change the tools to match it, zoom in/out by scrolling and drag to move. The reference was inspected in the real browser. Screenshot: `/tmp/pawl-mermaid-live-reference.png`. Its controls are an icon-only group: Reset view (frame corners), Zoom out/in (magnifying-glass minus/plus), Full Screen (diagonal arrows). The source URL is in the conversation; no need to reconstruct or modify its compressed state. Do not reproduce its editor, advertising, branding or unrelated controls.
+The user supplied a Mermaid Live URL and explicitly asked to change the tools to match it, zoom in/out by scrolling and drag to move. The reference was inspected in the real browser. Screenshot: `/tmp/bawlt-mermaid-live-reference.png`. Its controls are an icon-only group: Reset view (frame corners), Zoom out/in (magnifying-glass minus/plus), Full Screen (diagonal arrows). The source URL is in the conversation; no need to reconstruct or modify its compressed state. Do not reproduce its editor, advertising, branding or unrelated controls.
 
 - Use a compact grouped icon toolbar with accessible names and native title hints. Retain 44px hit targets, all four actions and a screen-reader zoom status; remove visible word labels and percentage to match the reference's compact treatment. Use authored SVG icons, not new icon dependencies. Expand remains an in-page dialog, with a distinct restore icon/label while open.
-- Preserve the approved top-right hover/focus overlay for fine hover pointers. Touch controls stay available and clear of drawing content. Match the reference's grouped/rounded treatment within Pawl's existing charcoal/paper and redline palette; no unrelated design-system changes.
+- Preserve the approved top-right hover/focus overlay for fine hover pointers. Touch controls stay available and clear of drawing content. Match the reference's grouped/rounded treatment within Bawlt's existing charcoal/paper and redline palette; no unrelated design-system changes.
 - Unmodified vertical wheel input **over the drawing viewport** zooms smoothly around the pointer. Handle wheel delta modes sensibly and clamp to the existing 50–300% range. Do not require Ctrl. Keep Ctrl/Meta browser zoom gestures and wheel over the surrounding article/toolbar untouched. At a zoom limit, avoid trapping normal page scrolling when no zoom can occur.
 - Primary/left mouse drag pans freely, including at 100% fit; do not merely emulate bounded scrollbars. Use pointer capture so release outside the viewport, cancellation and lost capture cannot leave dragging stuck. Use grab/grabbing cursors and prevent text selection during dragging. Do not start drag on controls, links or non-primary buttons.
 - Camera transform changes display only, not SVG viewBox, paths, node geometry or labels. Use a dedicated stage/transform if needed, with clipped overflow and no page-width growth. Keep the toolbar stationary while the drawing moves.
@@ -26,7 +26,7 @@ This request intentionally supersedes the original viewport plan's prohibition o
 
 ## Scope and files
 
-Continue with one writer in the existing dirty workspace; a clean worktree would omit the approved implementation. Snapshot all existing state to `/tmp/pawl-mermaid-mouse-before.json` before edits. No source diagram, production package code, dependency/lockfile, unrelated configuration or global design changes.
+Continue with one writer in the existing dirty workspace; a clean worktree would omit the approved implementation. Snapshot all existing state to `/tmp/bawlt-mermaid-mouse-before.json` before edits. No source diagram, production package code, dependency/lockfile, unrelated configuration or global design changes.
 
 - `docs/mermaid-viewer.mjs`: small pure camera helpers and viewport controller/toolbar changes. Keep one cohesive module unless a split is genuinely needed; the fork currently inlines this exact module, so any split must also work in actual emitted browser code, not just test imports.
 - `docs/typedoc-plugin-mermaid.mjs`: only selector/serialization wiring required by a drawing stage; preserve pin/security and unrelated TypeDoc behavior.
@@ -57,7 +57,7 @@ Continue with one writer in the existing dirty workspace; a clean worktree would
 - [x] Test outside-viewport page scrolling and unchanged zoom; ignore wheel on toolbar and browser Ctrl/Meta gestures; no custom touch capture. Verify keyboard arrow pan/+/-/reset and normal button activation.
 - [x] Retain failure/source, repeated setup, geometry, article-width, theme/resize, Escape and restore-focus checks. Replace old native-scrollbar assertions with equivalent camera reachability/fit assertions, documenting why. Do not weaken unrelated tests.
 - [x] Test using actual pointer clicks on toolbar icons, not only HTMLElement.click(), to catch overlay hit-testing regressions.
-- [x] Capture real final controls and interaction states under `/tmp/pawl-mermaid-mouse-browser/`. One batched visual inspection, one correction batch, one confirmation maximum. No open-ended polish loop.
+- [x] Capture real final controls and interaction states under `/tmp/bawlt-mermaid-mouse-browser/`. One batched visual inspection, one correction batch, one confirmation maximum. No open-ended polish loop.
 - [x] Run existing 22-page/88-view connector-aware checks, adapting selectors only for the drawing stage and retaining raw SVG geometry checks.
 - [x] Run the mechanical detector once on changed UI paths; report pre-existing advisories without rewriting the design system.
 
@@ -65,13 +65,13 @@ Continue with one writer in the existing dirty workspace; a clean worktree would
 
 - [x] Independent review of task-only diff, model/input correctness, a11y, touch/page behavior, screenshots and preserved rendering/security behavior.
 - [x] Resolve material review findings in a bounded batch and get a verdict on the fixes. Not required: independent review found no issues.
-- [x] Parent final gates: lint, focused viewer/diagram tests, explicit browser suite and full serial LocalStack-enabled suite through `/tmp/pawl-run-tests-with-localstack.ts`. No real AWS deployments or token exposure.
+- [x] Parent final gates: lint, focused viewer/diagram tests, explicit browser suite and full serial LocalStack-enabled suite through `/tmp/bawlt-run-tests-with-localstack.ts`. No real AWS deployments or token exposure.
 - [x] Snapshot preservation: authored scope only; generated differences limited to emitted controller/style/wiring; all source diagrams unchanged. No staged files.
 
 ## Direction contract
 
 **THESIS:** The diagram behaves like a navigable canvas instead of a scrollable enlarged image.
-**OWN-WORLD:** Mermaid Live's compact grouped icons, translated to Pawl's existing paper/charcoal and redline interaction colors.
+**OWN-WORLD:** Mermaid Live's compact grouped icons, translated to Bawlt's existing paper/charcoal and redline interaction colors.
 **STORY:** Hover, scroll to the detail under the pointer, drag to inspect, reset to recover, expand when more space is needed.
 **FIRST VIEWPORT:** A fitted, centred drawing with a compact top-right hover toolbar; touch controls remain discoverable and do not obscure the drawing.
 **FORM:** User-pinned local component reference; no new page or visual-world redesign.
@@ -94,19 +94,19 @@ Implemented and independently approved without findings. Parent reran focused te
 
 Worker verification ran serially; no install, staging, commit or deployment was performed. The full integration suite was reserved for the parent's final acceptance run below.
 
-- `rtk bun test docs/tests/mermaid-viewer.test.ts`: initial red 3 pass / 3 fail (missing helper assertions), followed by inert-model red 3 pass / 3 fail on **numeric transform, clamped zoom and wheel response**, not import errors. Logs: `/tmp/pawl-mermaid-mouse-red-unit.log`, `/tmp/pawl-mermaid-mouse-red-arithmetic.log`.
-- `rtk proxy sh -c 'PAWL_BROWSER_DIR=/tmp/pawl-mermaid-mouse-browser/red bun docs/tests/mermaid-viewer.browser.mjs > /tmp/pawl-mermaid-mouse-red-browser.log 2>&1'`: red on real wheel over the existing delivered drawing (100% remained unchanged); bounded diagnostics, no document HTML dump.
+- `rtk bun test docs/tests/mermaid-viewer.test.ts`: initial red 3 pass / 3 fail (missing helper assertions), followed by inert-model red 3 pass / 3 fail on **numeric transform, clamped zoom and wheel response**, not import errors. Logs: `/tmp/bawlt-mermaid-mouse-red-unit.log`, `/tmp/bawlt-mermaid-mouse-red-arithmetic.log`.
+- `rtk proxy sh -c 'BAWLT_BROWSER_DIR=/tmp/bawlt-mermaid-mouse-browser/red bun docs/tests/mermaid-viewer.browser.mjs > /tmp/bawlt-mermaid-mouse-red-browser.log 2>&1'`: red on real wheel over the existing delivered drawing (100% remained unchanged); bounded diagnostics, no document HTML dump.
 - `rtk bunx biome check --write docs/mermaid-viewer.mjs docs/tests/mermaid-viewer.test.ts docs/tests/mermaid-viewer.browser.mjs`: scoped formatting only. Initial lint correctly caught new unformatted code; corrected with scoped formatter.
-- `rtk bun test docs/tests/mermaid-viewer.test.ts packages/cdk/tests/documentation-diagrams.test.ts`: **68 pass, 0 fail, 886 assertions**. `/tmp/pawl-mermaid-mouse-green-unit.log`.
-- `rtk bun lint`: **300 files, no errors**. `/tmp/pawl-mermaid-mouse-lint.log`.
-- `rtk bun run --cwd docs build`: **183 pages built**. `/tmp/pawl-mermaid-mouse-build.log`. Existing missing-site sitemap advisory remains; no build error.
-- `rtk proxy sh -c 'PAWL_BROWSER_DIR=/tmp/pawl-mermaid-mouse-browser bun docs/tests/mermaid-viewer.browser.mjs > /tmp/pawl-mermaid-mouse-browser.log 2>&1'`: **287 assertions, 0 failures**, actual delivered routes, real wheel/drag/click/key/touch input, 3 diagrams × desktop/mobile × both themes. Includes pointer-anchor invariance, pan at fit/zoom, stationary toolbar, release outside, injected cancellation/lost-capture recovery, centre preservation through theme/resize/expand/restore, hidden zoom names, boundaries, native article/toolbar/modified wheel, native touch swipe, fallback and modal focus. `/tmp/pawl-mermaid-mouse-browser/results.json`; `/tmp/pawl-mermaid-mouse-browser/console-errors.json` is empty.
-- `rtk proxy sh -c 'PAWL_BROWSER_DIR=/tmp/pawl-mermaid-mouse-browser/geometry bun /tmp/pawl-mermaid-viewer-geometry.mjs > /tmp/pawl-mermaid-mouse-geometry.log 2>&1'`: **22 pages, 88 views, 0 failures, 0 page overflow**. Raw connector sampling, overlap and SVG size checks preserved; only `.mermaid-viewport > .mermaid` → `.mermaid-stage > .mermaid` selectors changed. Original harness: `/tmp/pawl-mermaid-mouse-geometry-before.mjs`; evidence: `/tmp/pawl-mermaid-mouse-browser/geometry/results.json`, `failures.json`, SVGs and PNGs.
-- `rtk proxy /Users/jolo/.pi/agent/skills/impeccable/scripts/impeccable detect docs/mermaid-viewer.mjs docs/src/styles/custom.css docs/typedoc-plugin-mermaid.mjs`: exactly **one scan, 0 anti-patterns**. `/tmp/pawl-mermaid-mouse-detector.log`. Two advisories are pre-existing unchanged CSS: drafting grid at line 99 and toolbar `font-size: 1rem` now at line 671. No unrelated design rewrite.
+- `rtk bun test docs/tests/mermaid-viewer.test.ts packages/cdk/tests/documentation-diagrams.test.ts`: **68 pass, 0 fail, 886 assertions**. `/tmp/bawlt-mermaid-mouse-green-unit.log`.
+- `rtk bun lint`: **300 files, no errors**. `/tmp/bawlt-mermaid-mouse-lint.log`.
+- `rtk bun run --cwd docs build`: **183 pages built**. `/tmp/bawlt-mermaid-mouse-build.log`. Existing missing-site sitemap advisory remains; no build error.
+- `rtk proxy sh -c 'BAWLT_BROWSER_DIR=/tmp/bawlt-mermaid-mouse-browser bun docs/tests/mermaid-viewer.browser.mjs > /tmp/bawlt-mermaid-mouse-browser.log 2>&1'`: **287 assertions, 0 failures**, actual delivered routes, real wheel/drag/click/key/touch input, 3 diagrams × desktop/mobile × both themes. Includes pointer-anchor invariance, pan at fit/zoom, stationary toolbar, release outside, injected cancellation/lost-capture recovery, centre preservation through theme/resize/expand/restore, hidden zoom names, boundaries, native article/toolbar/modified wheel, native touch swipe, fallback and modal focus. `/tmp/bawlt-mermaid-mouse-browser/results.json`; `/tmp/bawlt-mermaid-mouse-browser/console-errors.json` is empty.
+- `rtk proxy sh -c 'BAWLT_BROWSER_DIR=/tmp/bawlt-mermaid-mouse-browser/geometry bun /tmp/bawlt-mermaid-viewer-geometry.mjs > /tmp/bawlt-mermaid-mouse-geometry.log 2>&1'`: **22 pages, 88 views, 0 failures, 0 page overflow**. Raw connector sampling, overlap and SVG size checks preserved; only `.mermaid-viewport > .mermaid` → `.mermaid-stage > .mermaid` selectors changed. Original harness: `/tmp/bawlt-mermaid-mouse-geometry-before.mjs`; evidence: `/tmp/bawlt-mermaid-mouse-browser/geometry/results.json`, `failures.json`, SVGs and PNGs.
+- `rtk proxy /Users/jolo/.pi/agent/skills/impeccable/scripts/impeccable detect docs/mermaid-viewer.mjs docs/src/styles/custom.css docs/typedoc-plugin-mermaid.mjs`: exactly **one scan, 0 anti-patterns**. `/tmp/bawlt-mermaid-mouse-detector.log`. Two advisories are pre-existing unchanged CSS: drafting grid at line 99 and toolbar `font-size: 1rem` now at line 671. No unrelated design rewrite.
 
 ### Screenshot evidence / bounded visual QA
 
-One batched inspection of these exact files under `/tmp/pawl-mermaid-mouse-browser/`:
+One batched inspection of these exact files under `/tmp/bawlt-mermaid-mouse-browser/`:
 
 - `ApiGateway-desktop-dark-hover.png`
 - `ApiGateway-desktop-light-hover.png`
@@ -116,12 +116,12 @@ One batched inspection of these exact files under `/tmp/pawl-mermaid-mouse-brows
 - `CodePipeline-desktop-dark-inline.png`
 - `AuthoritativeRevisionArbitrationExhaustedError-desktop-dark-inline.png`
 
-Observed compact grouped icons in both palettes, stationary overlay after pan, centred mobile expansion, and touch controls clear of drawing content. Dense diagrams retain the approved hover overlay trade-off; reset and drag recover covered detail. Additional captured rest/focus/zoom/dialog states are enumerated in `/tmp/pawl-mermaid-mouse-browser/screenshots.json`. No correction or second visual inspection was needed.
+Observed compact grouped icons in both palettes, stationary overlay after pan, centred mobile expansion, and touch controls clear of drawing content. Dense diagrams retain the approved hover overlay trade-off; reset and drag recover covered detail. Additional captured rest/focus/zoom/dialog states are enumerated in `/tmp/bawlt-mermaid-mouse-browser/screenshots.json`. No correction or second visual inspection was needed.
 
 ### Preservation and review handoff
 
-- Baseline before edits: `/tmp/pawl-mermaid-mouse-before.json` (Git-visible existing file bytes/hashes and dirty status; generated `public/` remains build output).
-- Task-only authored diff: `/tmp/pawl-mermaid-mouse-task-only.diff`. Generated-only diff: `/tmp/pawl-mermaid-mouse-generated.diff`. Full changed-path manifest and preservation checks: `/tmp/pawl-mermaid-mouse-preservation.json`.
+- Baseline before edits: `/tmp/bawlt-mermaid-mouse-before.json` (Git-visible existing file bytes/hashes and dirty status; generated `public/` remains build output).
+- Task-only authored diff: `/tmp/bawlt-mermaid-mouse-task-only.diff`. Generated-only diff: `/tmp/bawlt-mermaid-mouse-generated.diff`. Full changed-path manifest and preservation checks: `/tmp/bawlt-mermaid-mouse-preservation.json`.
 - Authored scope: viewer module, scoped CSS, selector-only fork change, the two viewer test files and this plan. Exactly 22 generated TypeDoc references changed through the docs build. After replacing the exact old/new serialized viewer module and normalizing the stage selectors, all 22 references are byte-identical to baseline. No generated diagram source changes.
 - All existing production/package/example files, dependencies/lockfiles, DESIGN.md and PRODUCT.md remain byte-identical to snapshot. `git diff --cached --name-only` is empty.
 - Residual risks: Chromium headless plus touch emulation, not physical-device or assistive-technology testing; cancellation events are injected after real captured drags. CDN access remains an existing runtime dependency with verified readable-source fallback. Independent review and parent acceptance are now complete, as recorded below.
@@ -130,11 +130,11 @@ Observed compact grouped icons in both palettes, stationary overlay after pan, c
 
 - Reviewer `a5768aae-1d82-44b8-a4b4-eeefdd979424` approved with no findings; workflow `5b12b3ba-f50d-4f1d-9759-2747c7e25864`, artifact `mermaid-mouse/review.md`. Its scope included the task-only code diff, delivered script, reference screenshot, seven final screenshots and saved behavior/geometry evidence. It did not claim independent test execution or a full baseline hash recomputation.
 - Parent inspected the controller, delivery selectors and representative final screenshots, then ran all final checks serially:
-  - `rtk bun lint`: **300 files clean** — `/tmp/pawl-mermaid-mouse-final-lint.log`.
-  - `rtk bun test docs/tests/mermaid-viewer.test.ts packages/cdk/tests/documentation-diagrams.test.ts`: **68 pass, 0 fail** — `/tmp/pawl-mermaid-mouse-final-focused.log`.
-  - `rtk proxy env PAWL_BROWSER_DIR=/tmp/pawl-mermaid-mouse-final-browser bun docs/tests/mermaid-viewer.browser.mjs`: **287 assertions, 0 failures** — `/tmp/pawl-mermaid-mouse-final-browser.log` and the named output directory. This is a repeat of the fixed behavioral suite, not another visual-polish round.
-  - `rtk bun /tmp/pawl-run-tests-with-localstack.ts`: **1,098 pass, 8 existing skips, 0 fail**, 1,106 tests across 107 files in 157.02 seconds — `/tmp/pawl-mermaid-mouse-final-full-tests.log`.
-- Independent preservation checker `/tmp/pawl-verify-mermaid-mouse.py` recomputed **659 baseline file hashes**. Exactly **28 expected changed files**, no new files, no unexpected changes. For all **22 generated references**, replacing only the exact serialized controller and three stage selectors produces the final bytes exactly. Evidence: `/tmp/pawl-mermaid-mouse-final-preservation.json`.
+  - `rtk bun lint`: **300 files clean** — `/tmp/bawlt-mermaid-mouse-final-lint.log`.
+  - `rtk bun test docs/tests/mermaid-viewer.test.ts packages/cdk/tests/documentation-diagrams.test.ts`: **68 pass, 0 fail** — `/tmp/bawlt-mermaid-mouse-final-focused.log`.
+  - `rtk proxy env BAWLT_BROWSER_DIR=/tmp/bawlt-mermaid-mouse-final-browser bun docs/tests/mermaid-viewer.browser.mjs`: **287 assertions, 0 failures** — `/tmp/bawlt-mermaid-mouse-final-browser.log` and the named output directory. This is a repeat of the fixed behavioral suite, not another visual-polish round.
+  - `rtk bun /tmp/bawlt-run-tests-with-localstack.ts`: **1,098 pass, 8 existing skips, 0 fail**, 1,106 tests across 107 files in 157.02 seconds — `/tmp/bawlt-mermaid-mouse-final-full-tests.log`.
+- Independent preservation checker `/tmp/bawlt-verify-mermaid-mouse.py` recomputed **659 baseline file hashes**. Exactly **28 expected changed files**, no new files, no unexpected changes. For all **22 generated references**, replacing only the exact serialized controller and three stage selectors produces the final bytes exactly. Evidence: `/tmp/bawlt-mermaid-mouse-final-preservation.json`.
 - Scoped raw whitespace check passed. Git index and running test-container list were empty. No installs, dependency changes, source-diagram changes, commits or real AWS deployments.
 
 

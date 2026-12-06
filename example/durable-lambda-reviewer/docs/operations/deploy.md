@@ -7,7 +7,7 @@ pull-request reviewer stack.
 
 - An AWS account and a configured profile (default: `jolo`).
 - A deployment region (e.g. `eu-central-1`).
-- **Docker** — the Pawl `LambdaFunction` construct bundles handlers with
+- **Docker** — the Bawlt `LambdaFunction` construct bundles handlers with
   esbuild via Docker (`NodejsFunction`). Ensure Docker is running before
   `cdk synth` / `cdk deploy`.
 - A CodeCommit repository (or several) you want reviewed.
@@ -47,10 +47,10 @@ shared across all repositories.
 1. Ensure the repository exists in CodeCommit.
 2. Add its name to the `repositories` array in `cdk.json`.
 3. Re-run `bun run deploy`.
-4. Commit a `.pawl/reviewer.json` to the repository's mainline (see
+4. Commit a `.bawlt/reviewer.json` to the repository's mainline (see
    [repository-config.md](./repository-config.md)).
 
-The reviewer reads `.pawl/reviewer.json` from the **destination commit** at
+The reviewer reads `.bawlt/reviewer.json` from the **destination commit** at
 review time; a PR cannot weaken its own review policy.
 
 ## Remove

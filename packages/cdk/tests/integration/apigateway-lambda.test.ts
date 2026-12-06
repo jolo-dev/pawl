@@ -1,5 +1,5 @@
 import path from "node:path";
-import { ApiGateway, LambdaFunction, stacks } from "@pawl/cdk";
+import { ApiGateway, LambdaFunction, stacks } from "@bawlt/cdk";
 import { createLocalStackSetup } from "./localstack.setup";
 
 const foo = function ApiGatewayLambdaStack() {

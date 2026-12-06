@@ -22,16 +22,16 @@ import {
 import { z } from "zod";
 import {
 	type AuthorizerFactory,
-	createPawlRuntimeConversation,
+	createBawltRuntimeConversation,
 	type RuntimeAgentStreamFn,
 } from "../src/pi-runtime/agent";
 import type { ApprovalBinding } from "../src/pi-runtime/approval";
-import type { PawlConversation } from "../src/pi-runtime/conversation";
+import type { BawltConversation } from "../src/pi-runtime/conversation";
 import { createMutationCoordinator } from "../src/pi-runtime/mutation";
-import type { PawlConversationState } from "../src/pi-runtime/reducer";
+import type { BawltConversationState } from "../src/pi-runtime/reducer";
 import {
+	type BawltSessionDriver,
 	createSessionDriver,
-	type PawlSessionDriver,
 } from "../src/pi-runtime/session-driver";
 import {
 	parseSessionLog,
@@ -42,13 +42,13 @@ import {
 	type SessionMetadata,
 	type SessionStore,
 } from "../src/pi-runtime/session-store";
-import { definePawlTool } from "../src/pi-runtime/tool-schema";
+import { defineBawltTool } from "../src/pi-runtime/tool-schema";
 import {
+	type BawltTuiView,
 	createTuiView,
-	type PawlTuiView,
 	type RestoredLine,
 } from "../src/pi-runtime/tui-view";
-import { createPawlApp, type PawlApp } from "../src/tui/app";
+import { type BawltApp, createBawltApp } from "../src/tui/app";
 import {
 	abortedStreamFactory,
 	barrierTextStream,
@@ -157,7 +157,7 @@ function reasoningToolCallStream(
  * Task 13: the full proof chain through the NATIVE OpenTUI test renderer —
  * real installed Pi Agent with deterministic fake provider streams → the
  * Task 10 conversation → the Task 5 session driver/reducer → the new narrow
- * tui-view sink adapter → the existing clean-baseline `createPawlApp`.
+ * tui-view sink adapter → the existing clean-baseline `createBawltApp`.
  * Keyboard input is injected through the test renderer's mock input. Owned
  * state is never cast to an Eve type and never fed to the renderer directly:
  * the view is driven only by reduced conversation state.
@@ -186,7 +186,7 @@ function toolCall(id: string, input: Record<string, unknown>, name = "echo") {
 }
 
 function echoTool(timeline: Timeline, executions: Executions) {
-	return definePawlTool({
+	return defineBawltTool({
 		name: "echo",
 		label: "Echo",
 		description: "Echoes its text input back to the model",
@@ -205,7 +205,7 @@ function echoTool(timeline: Timeline, executions: Executions) {
 }
 
 function mutatorTool(timeline: Timeline, executions: Executions) {
-	return definePawlTool({
+	return defineBawltTool({
 		name: "mutator",
 		label: "Mutator",
 		description: "Performs the fake mutation once approved",
@@ -278,10 +278,10 @@ interface BusyEntry {
 
 interface Harness {
 	readonly setup: TestRendererSetup;
-	readonly app: PawlApp;
-	readonly view: PawlTuiView;
-	readonly driver: PawlSessionDriver;
-	readonly conversation: PawlConversation;
+	readonly app: BawltApp;
+	readonly view: BawltTuiView;
+	readonly driver: BawltSessionDriver;
+	readonly conversation: BawltConversation;
 	readonly requests: FixtureRequest[];
 	readonly executions: Executions;
 	readonly timeline: Timeline;
@@ -314,7 +314,7 @@ const cleanupDirs: string[] = [];
 let active: Harness | undefined;
 
 async function mount(options: MountOptions = {}): Promise<Harness> {
-	const projectDir = await mkdtemp(join(tmpdir(), "pawl-tui-proof-"));
+	const projectDir = await mkdtemp(join(tmpdir(), "bawlt-tui-proof-"));
 	cleanupDirs.push(projectDir);
 	const store = await createSessionStore(metadata("tui1", projectDir), {});
 	const timeline: Timeline = [];
@@ -326,9 +326,9 @@ async function mount(options: MountOptions = {}): Promise<Harness> {
 	const scripted = scriptedStreamFn(
 		options.script ?? [() => textStream("fixture reply")],
 	);
-	const conversation = createPawlRuntimeConversation({
+	const conversation = createBawltRuntimeConversation({
 		id: "tui_proof",
-		systemPrompt: "Pawl TUI proof system prompt",
+		systemPrompt: "Bawlt TUI proof system prompt",
 		model: FIXTURE_MODEL,
 		tools: [
 			...(options.toolsFor?.(timeline, executions) ?? [
@@ -349,8 +349,8 @@ async function mount(options: MountOptions = {}): Promise<Harness> {
 		height: options.height ?? 26,
 	});
 	const busyLog: BusyEntry[] = [];
-	const driverRef: { current?: PawlSessionDriver } = {};
-	const app = createPawlApp({
+	const driverRef: { current?: BawltSessionDriver } = {};
+	const app = createBawltApp({
 		renderer: setup.renderer,
 		onSubmit: (text) => {
 			void driverRef.current?.submit(text);
@@ -441,7 +441,7 @@ function countLine(h: Harness, text: string): number {
 async function until(
 	h: Harness,
 	what: string,
-	predicate: (state: PawlConversationState) => boolean,
+	predicate: (state: BawltConversationState) => boolean,
 ): Promise<void> {
 	for (let attempt = 0; attempt < 2_000; attempt += 1) {
 		if (predicate(h.driver.state)) return;
@@ -748,7 +748,7 @@ describe("pi conversation through the native opentui renderer", () => {
 	});
 
 	test("restored scrollback shows the interruption, replays nothing and needs new input", async () => {
-		const priorDir = await mkdtemp(join(tmpdir(), "pawl-tui-prior-"));
+		const priorDir = await mkdtemp(join(tmpdir(), "bawlt-tui-prior-"));
 		cleanupDirs.push(priorDir);
 		const prior = await createSessionStore(metadata("tui0", priorDir), {});
 		await prior.recordMessage({

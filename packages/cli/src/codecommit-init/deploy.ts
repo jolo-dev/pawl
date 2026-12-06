@@ -96,7 +96,7 @@ export async function deployCodeCommitProject(
 	}
 
 	// Create outputs file outside the source tree
-	const tempDir = mkdtempSync(join(tmpdir(), "pawl-deploy-"));
+	const tempDir = mkdtempSync(join(tmpdir(), "bawlt-deploy-"));
 	const outputsFile = join(tempDir, "outputs.json");
 	try {
 		const env: Record<string, string> = {

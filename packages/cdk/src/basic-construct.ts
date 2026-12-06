@@ -29,7 +29,7 @@ export interface BasicConstructProps {
 }
 
 /**
- * An abstract class to define pawl constructs.
+ * An abstract class to define bawlt constructs.
  * It contains default behaviour such as tagging (see [BasicTags](./basic-tags.ts)), CFN outputting and monitoring.
  */
 export abstract class BasicConstruct extends Construct {

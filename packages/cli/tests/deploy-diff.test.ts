@@ -8,7 +8,7 @@ import {
 import type { ExecFn } from "../src/harness";
 
 const SAMPLE_DIFF = [
-	"Stack PawlStack",
+	"Stack BawltStack",
 	"Resources",
 	"[+] AWS::Lambda::Function MyApiLambda MyApiLambda1234",
 	"[+] AWS::SQS::Queue Orders OrdersABC",
@@ -23,7 +23,7 @@ const SAMPLE_DIFF = [
 describe("buildDeployDecision", () => {
 	test("counts added, changed and removed resources", () => {
 		const decision = buildDeployDecision({
-			stack: "PawlStack",
+			stack: "BawltStack",
 			diff: SAMPLE_DIFF,
 		});
 
@@ -36,8 +36,8 @@ describe("buildDeployDecision", () => {
 
 	test("recognises cdk's explicit no-differences output", () => {
 		const decision = buildDeployDecision({
-			stack: "PawlStack",
-			diff: "Stack PawlStack\nThere were no differences\n",
+			stack: "BawltStack",
+			diff: "Stack BawltStack\nThere were no differences\n",
 		});
 
 		expect(decision.changed).toBe(false);
@@ -51,7 +51,7 @@ describe("buildDeployDecision", () => {
 
 	test("reports counts as unknown rather than zero when output has no markers", () => {
 		const decision = buildDeployDecision({
-			stack: "PawlStack",
+			stack: "BawltStack",
 			diff: "some unexpected output shape\n",
 		});
 
@@ -72,10 +72,10 @@ describe("buildDeployDecision", () => {
 describe("describeDeployDecision", () => {
 	test("includes the diff text so it can be shown before approving", () => {
 		const text = describeDeployDecision(
-			buildDeployDecision({ stack: "PawlStack", diff: SAMPLE_DIFF }),
+			buildDeployDecision({ stack: "BawltStack", diff: SAMPLE_DIFF }),
 		);
 
-		expect(text).toContain("PawlStack");
+		expect(text).toContain("BawltStack");
 		expect(text).toContain(
 			"[+] AWS::Lambda::Function MyApiLambda MyApiLambda1234",
 		);
@@ -85,7 +85,7 @@ describe("describeDeployDecision", () => {
 	test("says nothing is pending when there is no difference", () => {
 		const text = describeDeployDecision(
 			buildDeployDecision({
-				stack: "PawlStack",
+				stack: "BawltStack",
 				diff: "There were no differences",
 			}),
 		);
@@ -102,10 +102,10 @@ describe("cdk runners", () => {
 			return { stdout: SAMPLE_DIFF };
 		};
 
-		await runCdkDiff({ cwd: "/app", exec, stack: "PawlStack" });
+		await runCdkDiff({ cwd: "/app", exec, stack: "BawltStack" });
 
 		expect(calls[0]?.cmd).toBe("npx");
-		expect(calls[0]?.args).toEqual(["cdk", "diff", "PawlStack"]);
+		expect(calls[0]?.args).toEqual(["cdk", "diff", "BawltStack"]);
 	});
 
 	test("diff covers every stack when none is named", async () => {
@@ -127,12 +127,12 @@ describe("cdk runners", () => {
 			return { stdout: "" };
 		};
 
-		await runCdkDeploy({ cwd: "/app", exec, stack: "PawlStack" });
+		await runCdkDeploy({ cwd: "/app", exec, stack: "BawltStack" });
 
 		// The exec has no TTY, so cdk's own approval prompt would hang forever.
 		// Approval is eve's job; this is asserted so nobody removes the flag.
 		expect(calls[0]?.args).toContain("--require-approval");
 		expect(calls[0]?.args).toContain("never");
-		expect(calls[0]?.args).toContain("PawlStack");
+		expect(calls[0]?.args).toContain("BawltStack");
 	});
 });

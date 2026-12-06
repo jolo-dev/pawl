@@ -11,13 +11,13 @@ Generalize the single-repository stack to the master plan's multi-repository des
 ## 2. Confirmed decisions
 
 - **Context shape.** Replace `repositoryName: string` with `repositories: array<string>` (non-empty, each `[A-Za-z0-9._-]+`, unique). One `CodeBuildProject` + one `CodeCommitReviewEvents` per entry. Shared reviewer/router/table.
-- **Per-repo CodeBuild project env vars.** `codeBuild.projectName` is a CDK Token (Pawl's `Project.projectName` is lazy), so it **cannot** be serialized into a single JSON map env var at synthesis time. Instead, emit **one env var per repo**: `CODEBUILD_PROJECT_<SAFE>` where `<SAFE> = repo.toUpperCase().replace(/[^A-Z0-9]/g, "_")`. Each env var independently resolves its token at deploy time. Total Lambda env is bounded to 4 KB; this supports ~50 repos comfortably. Documented as a known limit; SSM/DynamoDB config is a follow-up if exceeded.
+- **Per-repo CodeBuild project env vars.** `codeBuild.projectName` is a CDK Token (Bawlt's `Project.projectName` is lazy), so it **cannot** be serialized into a single JSON map env var at synthesis time. Instead, emit **one env var per repo**: `CODEBUILD_PROJECT_<SAFE>` where `<SAFE> = repo.toUpperCase().replace(/[^A-Z0-9]/g, "_")`. Each env var independently resolves its token at deploy time. Total Lambda env is bounded to 4 KB; this supports ~50 repos comfortably. Documented as a known limit; SSM/DynamoDB config is a follow-up if exceeded.
 - **Reviewer resolves the project at runtime.** The `CodeBuildCheckRunner` constructor changes from `projectName: string` to `projectNames: Readonly<Record<string, string>>` (repo → project). In `run()`, it looks up `input.request.repository`; if absent, returns `infrastructure-failure` with code `UNKNOWN_REPOSITORY`. The handler builds this record from `process.env` by scanning `CODEBUILD_PROJECT_*` env vars.
 - **`REPOSITORY_NAME` env var is dropped** from both handlers. It was dead — the router derives the repo from the event; the reviewer derives it from the review request; `CodeCommitProvider` takes only `reviewerArn`. The `REPOSITORY_NAME` validation in `buildEventRouter`/`buildReviewerWorkflow` is removed.
 - **`botArnPatterns`, `reviewerModelId`, `reviewerCodeBuildRegistryEndpoint` stay global** (shared across repos). Per-repo overrides are a follow-up.
-- **No new IAM.** Per-repo `grantRunAndRead(reviewer)`, `events.grantRead/grantConfigRead/grantComment(reviewer)`, `events.grantRead/grantConfigRead(router)` are called in the per-repo loop. Pawl scopes each to the repo's resources.
+- **No new IAM.** Per-repo `grantRunAndRead(reviewer)`, `events.grantRead/grantConfigRead/grantComment(reviewer)`, `events.grantRead/grantConfigRead(router)` are called in the per-repo loop. Bawlt scopes each to the repo's resources.
 - **Router needs no per-repo config.** `CodeCommitReviewEvents` per repo targets the shared router. The router derives the repository from each event's detail — no env change beyond dropping `REPOSITORY_NAME`.
-- **No raw CDK imports in `stacks/`.** The stack already imports only from `@pawl/cdk` (+ `aws-cdk-lib/aws-iam` for the Bedrock PolicyStatement, which the master plan's "allowed imports" permits as an application-level IAM grant — this was already reviewed and accepted in the Bedrock milestone).
+- **No raw CDK imports in `stacks/`.** The stack already imports only from `@bawlt/cdk` (+ `aws-cdk-lib/aws-iam` for the Bedrock PolicyStatement, which the master plan's "allowed imports" permits as an application-level IAM grant — this was already reviewed and accepted in the Bedrock milestone).
 
 ## 3. Scope
 
@@ -166,7 +166,7 @@ With `repositories: ["repo-a", "repo-b"]`:
 2. Reviewer env carries one `CODEBUILD_PROJECT_<SAFE>` per repo + `CODEBUILD_REPOSITORIES`; no single `REPOSITORY_NAME`/`CODEBUILD_PROJECT_NAME`.
 3. `CodeBuildCheckRunner` resolves the project by `input.request.repository`; unknown repo → `infrastructure-failure`.
 4. Router handler no longer requires `REPOSITORY_NAME`.
-5. `cdk synth` clean; construct + unit tests green; no Pawl changes; no live AWS.
+5. `cdk synth` clean; construct + unit tests green; no Bawlt changes; no live AWS.
 6. No raw CDK imports in `stacks/` beyond the accepted `aws-cdk-lib/aws-iam` PolicyStatement.
 
 ## 8. Decisions (approved by user — use judgment on all 4)

@@ -16,14 +16,14 @@ import { dirname, join, relative, sep } from "node:path";
 import type { AgentMessage, AgentTool } from "@earendil-works/pi-agent-core";
 import type { Tool } from "@earendil-works/pi-ai";
 import {
-	createPawlRuntimeConversation,
+	createBawltRuntimeConversation,
 	type PolicyLimits,
 	type RuntimeAgentStreamFn,
 } from "../src/pi-runtime/agent";
 import { ApprovalBroker } from "../src/pi-runtime/approval";
 import type {
-	PawlConversation,
-	PawlConversationEvent,
+	BawltConversation,
+	BawltConversationEvent,
 } from "../src/pi-runtime/conversation";
 import {
 	type ArtifactExec,
@@ -50,11 +50,11 @@ import {
 	type SessionStore,
 } from "../src/pi-runtime/session-store";
 import {
-	createPawlToolset,
-	type PawlDeploymentDependency,
-	type PawlGenerateDependency,
-	type PawlScanDependency,
-	type PawlToolset,
+	type BawltDeploymentDependency,
+	type BawltGenerateDependency,
+	type BawltScanDependency,
+	type BawltToolset,
+	createBawltToolset,
 } from "../src/pi-runtime/tools";
 import {
 	FIXTURE_MODEL,
@@ -65,7 +65,7 @@ import {
 } from "./fixtures/pi-runtime-stream";
 
 /**
- * Task 11 tests: the representative Pawl tools (ask_question, scan_resources,
+ * Task 11 tests: the representative Bawlt tools (ask_question, scan_resources,
  * approval-gated generate, deploy_preview/deploy_infra) run through the real
  * Pi Agent and the real Task 6/9 policy machinery. Only the domain seams are
  * offline fakes (scan dependency, proof writer, artifact synthesis, preview and
@@ -97,17 +97,17 @@ const metadata = (sessionId: string, projectPath: string): SessionMetadata => ({
 // ---- collector (same contract as the agent tests) ----------------------- //
 
 interface Collector {
-	readonly events: PawlConversationEvent[];
+	readonly events: BawltConversationEvent[];
 	waitFor(
-		predicate: (event: PawlConversationEvent) => boolean,
-	): Promise<PawlConversationEvent>;
+		predicate: (event: BawltConversationEvent) => boolean,
+	): Promise<BawltConversationEvent>;
 }
 
-function collectEvents(conversation: PawlConversation): Collector {
-	const events: PawlConversationEvent[] = [];
+function collectEvents(conversation: BawltConversation): Collector {
+	const events: BawltConversationEvent[] = [];
 	const waiters: Array<{
-		predicate: (event: PawlConversationEvent) => boolean;
-		resolve: (event: PawlConversationEvent) => void;
+		predicate: (event: BawltConversationEvent) => boolean;
+		resolve: (event: BawltConversationEvent) => void;
 	}> = [];
 	void (async () => {
 		try {
@@ -131,7 +131,7 @@ function collectEvents(conversation: PawlConversation): Collector {
 			// Waits only for FUTURE events: an already-observed event must never
 			// satisfy a later wait.
 			const cursor = events.length;
-			return new Promise<PawlConversationEvent>((resolve) => {
+			return new Promise<BawltConversationEvent>((resolve) => {
 				waiters.push({
 					predicate: (event) =>
 						events.indexOf(event) >= cursor && predicate(event),
@@ -159,17 +159,17 @@ const toolCall = (id: string, input: unknown, name: string) => ({
 
 const directories: string[] = [];
 const scratch = () => {
-	const path = mkdtempSync(join(tmpdir(), "pawl-tools-proof-"));
+	const path = mkdtempSync(join(tmpdir(), "bawlt-tools-proof-"));
 	directories.push(path);
 	return path;
 };
 
 interface Harness {
-	conversation: PawlConversation;
+	conversation: BawltConversation;
 	projectDir: string;
 	store: SessionStore;
 	mutations: ReturnType<typeof createMutationCoordinator>;
-	toolset: PawlToolset;
+	toolset: BawltToolset;
 	collected: Collector;
 	generate: ReturnType<typeof fakeGenerate>;
 	exec: FakeDeployExec;
@@ -189,7 +189,7 @@ afterEach(async () => {
 
 function writeProjectAssembly(
 	assemblyDir: string,
-	stacks: readonly string[] = ["PawlStack"],
+	stacks: readonly string[] = ["BawltStack"],
 ) {
 	const artifacts: Record<string, unknown> = {};
 	for (const stack of stacks) {
@@ -313,7 +313,7 @@ const makeDeployExec = (
 				if (args[1] === "diff") {
 					diffCalls.push(request);
 					return fakeResult(request, {
-						stdout: "Stack PawlStack\n[+] AWS::SQS::Queue Orders OrdersABC\n",
+						stdout: "Stack BawltStack\n[+] AWS::SQS::Queue Orders OrdersABC\n",
 						...options.diffOverrides,
 					});
 				}
@@ -321,7 +321,7 @@ const makeDeployExec = (
 					deployCalls.push(request);
 					observed.push(observedAssemblyDigests(request));
 					return fakeResult(request, {
-						stdout: "PawlStack: creating changeset... done",
+						stdout: "BawltStack: creating changeset... done",
 						...options.deployOverrides,
 					});
 				}
@@ -341,14 +341,14 @@ interface ScanCall {
 
 const fakeScan = (
 	outcome: Record<string, unknown>,
-): PawlScanDependency & { readonly calls: ScanCall[] } => {
+): BawltScanDependency & { readonly calls: ScanCall[] } => {
 	const calls: ScanCall[] = [];
 	return {
 		calls,
 		scan: async (request) => {
 			calls.push(request);
 			return outcome as unknown as Awaited<
-				ReturnType<PawlScanDependency["scan"]>
+				ReturnType<BawltScanDependency["scan"]>
 			>;
 		},
 	};
@@ -384,14 +384,14 @@ const scanOutcome = (overrides: Record<string, unknown> = {}) => ({
 	suggestions: [],
 	suggestionSummary: [],
 	suggestionsTruncated: 0,
-	stacks: ["PawlStack"],
+	stacks: ["BawltStack"],
 	notScanned: ["cloudfront", "cognito"],
 	...overrides,
 });
 
 const fakeGenerate = (
 	projectDir: string,
-): PawlGenerateDependency & {
+): BawltGenerateDependency & {
 	readonly writes: Array<{
 		files: readonly { path: string; content: string }[];
 		signal?: AbortSignal;
@@ -424,7 +424,7 @@ const fakeGenerate = (
 const deploymentWith = (
 	projectDir: string,
 	exec: ArtifactExec,
-): PawlDeploymentDependency & {
+): BawltDeploymentDependency & {
 	setIdentity: (target: DeployTarget) => void;
 } => {
 	let current: DeployTarget = { ...TARGET };
@@ -443,7 +443,7 @@ const deploymentWith = (
 				synthesize: async (assemblyDir) => {
 					writeProjectAssembly(
 						assemblyDir,
-						stacks === undefined ? ["PawlStack"] : stacks,
+						stacks === undefined ? ["BawltStack"] : stacks,
 					);
 				},
 			});
@@ -463,14 +463,14 @@ interface HarnessOptions {
 	policyDependencies?: Partial<PolicyDependencies>;
 	initialMessages?: readonly AgentMessage[];
 	sessionId?: string;
-	scan?: PawlScanDependency;
+	scan?: BawltScanDependency;
 	exec?: FakeDeployExec;
 }
 
 async function makeHarness(options: HarnessOptions = {}): Promise<Harness> {
 	const projectDir =
 		options.projectDir ??
-		(await mkdtemp(join(tmpdir(), "pawl-tools-project-")));
+		(await mkdtemp(join(tmpdir(), "bawlt-tools-project-")));
 	directories.push(projectDir);
 	const store = await createSessionStore(
 		metadata(options.sessionId ?? "s1", projectDir),
@@ -481,7 +481,7 @@ async function makeHarness(options: HarnessOptions = {}): Promise<Harness> {
 	const generate = fakeGenerate(projectDir);
 	const exec = options.exec ?? makeDeployExec();
 	const deployment = deploymentWith(projectDir, exec.exec);
-	const toolset = createPawlToolset({
+	const toolset = createBawltToolset({
 		projectDir,
 		mutations,
 		scan,
@@ -491,9 +491,9 @@ async function makeHarness(options: HarnessOptions = {}): Promise<Harness> {
 	const scripted = scriptedStreamFn(
 		options.script ?? [() => textStream("fixture reply")],
 	);
-	const conversation = createPawlRuntimeConversation({
+	const conversation = createBawltRuntimeConversation({
 		id: "conv_tools_proof",
-		systemPrompt: "Pawl tools proof system prompt",
+		systemPrompt: "Bawlt tools proof system prompt",
 		model: FIXTURE_MODEL,
 		tools: [...toolset.tools],
 		streamFn: scripted.streamFn as RuntimeAgentStreamFn,
@@ -528,7 +528,7 @@ async function makeHarness(options: HarnessOptions = {}): Promise<Harness> {
 }
 
 const toolOf = (
-	toolset: PawlToolset,
+	toolset: BawltToolset,
 	name: string,
 ): AgentTool<Tool["parameters"], unknown> => {
 	const tool = toolset.tools.find((entry) => entry.name === name);
@@ -537,7 +537,7 @@ const toolOf = (
 };
 
 const answerOption = async (
-	conversation: PawlConversation,
+	conversation: BawltConversation,
 	requestId: string,
 	value: string,
 ): Promise<void> => {
@@ -548,7 +548,7 @@ const answerOption = async (
 };
 
 const answerText = async (
-	conversation: PawlConversation,
+	conversation: BawltConversation,
 	requestId: string,
 	text: string,
 ): Promise<void> => {
@@ -722,7 +722,7 @@ describe("scan_resources", () => {
 		// Coverage/drift limitations are preserved, never silently dropped.
 		const parsed = JSON.parse(result.text ?? "{}") as Record<string, unknown>;
 		expect(parsed.notScanned).toEqual(["cloudfront", "cognito"]);
-		expect(parsed.stacks).toEqual(["PawlStack"]);
+		expect(parsed.stacks).toEqual(["BawltStack"]);
 		expect(parsed.report).toBeTruthy();
 	});
 
@@ -746,7 +746,7 @@ describe("scan_resources", () => {
 		const result = await waitToolResult(harness.collected);
 		expect(result.status).toBe("completed");
 		expect(scan.calls).toHaveLength(1);
-		expect(result.text ?? "").toContain("[pawl: truncated");
+		expect(result.text ?? "").toContain("[bawlt: truncated");
 	});
 });
 
@@ -902,7 +902,7 @@ describe("generate", () => {
 	});
 
 	test("the preflight authorizer never issues a grant for the gated tools", async () => {
-		const toolset = createPawlToolset({
+		const toolset = createBawltToolset({
 			projectDir: scratch(),
 			mutations: createMutationCoordinator(),
 			scan: fakeScan(scanOutcome()),
@@ -964,7 +964,7 @@ describe("generate", () => {
 	});
 
 	test("restored context never replays a generate tool call", async () => {
-		const priorDir = await mkdtemp(join(tmpdir(), "pawl-tools-prior-"));
+		const priorDir = await mkdtemp(join(tmpdir(), "bawlt-tools-prior-"));
 		directories.push(priorDir);
 		const prior = await createSessionStore(metadata("s0", priorDir), {});
 		await prior.recordMessage({
@@ -1074,7 +1074,7 @@ describe("deploy_preview and deploy_infra", () => {
 		expect(terminal.outcome).toBe("completed");
 
 		// Executor evidence: read-only diff, then deploy against the SAME frozen
-		// assembly under .pawl/artifacts — never a fresh synthesis or cdk.out.
+		// assembly under .bawlt/artifacts — never a fresh synthesis or cdk.out.
 		expect(harness.exec.diffCalls).toHaveLength(1);
 		const diffArgs = harness.exec.diffCalls[0]?.args ?? [];
 		expect(diffArgs.slice(0, 6)).toEqual([
@@ -1087,7 +1087,7 @@ describe("deploy_preview and deploy_infra", () => {
 		]);
 		const assemblyDir = diffArgs[3] as string;
 		expect(diffArgs[3]).toBeDefined();
-		expect(assemblyDir).toContain(join(".pawl", "artifacts"));
+		expect(assemblyDir).toContain(join(".bawlt", "artifacts"));
 		expect(harness.exec.deployCalls).toHaveLength(1);
 		expect(harness.exec.deployCalls[0]?.args?.slice(0, 6)).toEqual([
 			"cdk",
@@ -1097,13 +1097,13 @@ describe("deploy_preview and deploy_infra", () => {
 			"--require-approval",
 			"never",
 		]);
-		expect(harness.exec.deployCalls[0]?.args ?? []).toContain("PawlStack");
+		expect(harness.exec.deployCalls[0]?.args ?? []).toContain("BawltStack");
 		// The deployed bytes are exactly the frozen material, observed unchanged
 		// at deploy time inside the same assembly the preview pointed at.
 		expect(harness.exec.observed[0]).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({ path: "manifest.json" }),
-				expect.objectContaining({ path: "PawlStack.template.json" }),
+				expect.objectContaining({ path: "BawltStack.template.json" }),
 				expect.objectContaining({ path: "assets/handler.js" }),
 			]),
 		);

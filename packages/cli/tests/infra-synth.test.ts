@@ -18,9 +18,9 @@ describe("parseTemplate", () => {
 			},
 		};
 
-		expect(parseTemplate("PawlStack", template)).toEqual([
+		expect(parseTemplate("BawltStack", template)).toEqual([
 			{
-				stackName: "PawlStack",
+				stackName: "BawltStack",
 				logicalId: "MyApiLambdaFunction1A2B3C",
 				resourceKind: "AWS::Lambda::Function",
 				physicalName: "platform-dev-myapi-lambda",
@@ -43,7 +43,7 @@ describe("parseTemplate", () => {
 			},
 		};
 
-		const resources = parseTemplate("PawlStack", template);
+		const resources = parseTemplate("BawltStack", template);
 
 		expect(resources).toHaveLength(2);
 		expect(resources.every((r) => r.physicalName === undefined)).toBe(true);
@@ -57,7 +57,7 @@ describe("parseTemplate", () => {
 		};
 
 		expect(
-			parseTemplate("PawlStack", template)[0]?.physicalName,
+			parseTemplate("BawltStack", template)[0]?.physicalName,
 		).toBeUndefined();
 	});
 
@@ -66,11 +66,11 @@ describe("parseTemplate", () => {
 			Resources: { Broken: { Properties: {} } },
 		};
 
-		expect(parseTemplate("PawlStack", template)).toEqual([]);
+		expect(parseTemplate("BawltStack", template)).toEqual([]);
 	});
 
 	test("handles a template with no resources at all", () => {
-		expect(parseTemplate("PawlStack", {})).toEqual([]);
+		expect(parseTemplate("BawltStack", {})).toEqual([]);
 	});
 });
 
@@ -78,18 +78,18 @@ describe("parseManifest", () => {
 	test("finds stack artifacts and their templates", () => {
 		const manifest: CdkManifest = {
 			artifacts: {
-				PawlStack: {
+				BawltStack: {
 					type: "aws:cloudformation:stack",
 					properties: {
-						stackName: "PawlStack",
-						templateFile: "PawlStack.template.json",
+						stackName: "BawltStack",
+						templateFile: "BawltStack.template.json",
 					},
 				},
 			},
 		};
 
 		expect(parseManifest(manifest)).toEqual([
-			{ stackName: "PawlStack", templateFile: "PawlStack.template.json" },
+			{ stackName: "BawltStack", templateFile: "BawltStack.template.json" },
 		]);
 	});
 
@@ -107,15 +107,15 @@ describe("parseManifest", () => {
 	test("falls back to the artifact key when no stack name is recorded", () => {
 		const manifest: CdkManifest = {
 			artifacts: {
-				PawlStack: {
+				BawltStack: {
 					type: "aws:cloudformation:stack",
-					properties: { templateFile: "PawlStack.template.json" },
+					properties: { templateFile: "BawltStack.template.json" },
 				},
 			},
 		};
 
 		expect(parseManifest(manifest)).toEqual([
-			{ stackName: "PawlStack", templateFile: "PawlStack.template.json" },
+			{ stackName: "BawltStack", templateFile: "BawltStack.template.json" },
 		]);
 	});
 });

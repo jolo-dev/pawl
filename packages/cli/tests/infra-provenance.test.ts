@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import {
-	PAWL_NAME_SUFFIXES,
-	parsePawlName,
-	parsePawlTagProvenance,
+	BAWLT_NAME_SUFFIXES,
+	parseBawltName,
+	parseBawltTagProvenance,
 } from "../src/infra/provenance";
 
-describe("parsePawlName", () => {
+describe("parseBawltName", () => {
 	test("recovers team, stage, construct id and construct kind", () => {
-		expect(parsePawlName("platform-dev-myapi-lambda")).toEqual({
+		expect(parseBawltName("platform-dev-myapi-lambda")).toEqual({
 			team: "platform",
 			stage: "dev",
 			constructId: "myapi",
@@ -16,7 +16,7 @@ describe("parsePawlName", () => {
 	});
 
 	test("handles a hyphenated construct id", () => {
-		expect(parsePawlName("platform-prod-order-worker-sqs")).toEqual({
+		expect(parseBawltName("platform-prod-order-worker-sqs")).toEqual({
 			team: "platform",
 			stage: "prod",
 			constructId: "order-worker",
@@ -26,7 +26,7 @@ describe("parsePawlName", () => {
 
 	test("handles the AgentCore underscore-sanitised form", () => {
 		// AgentCore replaces every [^a-zA-Z0-9_] with "_" before truncating.
-		expect(parsePawlName("platform_dev_myid_agentcore")).toEqual({
+		expect(parseBawltName("platform_dev_myid_agentcore")).toEqual({
 			team: "platform",
 			stage: "dev",
 			constructId: "myid",
@@ -37,7 +37,7 @@ describe("parsePawlName", () => {
 	test("parses the ApiGateway log-group path form", () => {
 		// BasicConstruct's prefix keeps its trailing hyphen, so the real name
 		// contains "-/" at the boundary.
-		expect(parsePawlName("/aws/pawl/platform-dev-/myapi/logs")).toEqual({
+		expect(parseBawltName("/aws/bawlt/platform-dev-/myapi/logs")).toEqual({
 			team: "platform",
 			stage: "dev",
 			constructId: "myapi",
@@ -46,7 +46,7 @@ describe("parsePawlName", () => {
 	});
 
 	test("parses the ApiGatewayV1 log-group path form", () => {
-		expect(parsePawlName("/aws/vendedlogs/platform-dev-/myapi/logs")).toEqual({
+		expect(parseBawltName("/aws/vendedlogs/platform-dev-/myapi/logs")).toEqual({
 			team: "platform",
 			stage: "dev",
 			constructId: "myapi",
@@ -55,60 +55,62 @@ describe("parsePawlName", () => {
 	});
 
 	test("strips a fifo suffix before matching", () => {
-		expect(parsePawlName("platform-dev-orders-sqs.fifo")?.constructId).toBe(
+		expect(parseBawltName("platform-dev-orders-sqs.fifo")?.constructId).toBe(
 			"orders",
 		);
 	});
 
 	test("marks -dlq as ambiguous rather than guessing", () => {
-		expect(parsePawlName("platform-dev-orders-dlq")?.kind).toBe("AmbiguousDlq");
+		expect(parseBawltName("platform-dev-orders-dlq")?.kind).toBe(
+			"AmbiguousDlq",
+		);
 	});
 
-	test("rejects a name with no pawl suffix", () => {
-		expect(parsePawlName("my-random-bucket")).toBeNull();
+	test("rejects a name with no bawlt suffix", () => {
+		expect(parseBawltName("my-random-bucket")).toBeNull();
 	});
 
 	test("rejects a name with an unknown stage", () => {
-		expect(parsePawlName("platform-staging-myapi-lambda")).toBeNull();
+		expect(parseBawltName("platform-staging-myapi-lambda")).toBeNull();
 	});
 
 	test("rejects a name with no construct id", () => {
-		expect(parsePawlName("platform-dev-lambda")).toBeNull();
+		expect(parseBawltName("platform-dev-lambda")).toBeNull();
 	});
 
 	test("does not treat a bare prefix as a match", () => {
-		expect(parsePawlName("platform-dev")).toBeNull();
+		expect(parseBawltName("platform-dev")).toBeNull();
 	});
 });
 
-describe("parsePawlTagProvenance", () => {
+describe("parseBawltTagProvenance", () => {
 	test("reads team and stage from tags when the name carries no convention", () => {
-		expect(parsePawlTagProvenance({ team: "platform", stage: "qa" })).toEqual({
+		expect(parseBawltTagProvenance({ team: "platform", stage: "qa" })).toEqual({
 			team: "platform",
 			stage: "qa",
 		});
 	});
 
 	test("returns null when a tag is missing", () => {
-		expect(parsePawlTagProvenance({ team: "platform" })).toBeNull();
+		expect(parseBawltTagProvenance({ team: "platform" })).toBeNull();
 	});
 
 	test("returns null for an unknown stage", () => {
 		expect(
-			parsePawlTagProvenance({ team: "platform", stage: "staging" }),
+			parseBawltTagProvenance({ team: "platform", stage: "staging" }),
 		).toBeNull();
 	});
 
 	test("is case-insensitive about tag keys", () => {
-		expect(parsePawlTagProvenance({ Team: "platform", Stage: "prod" })).toEqual(
-			{ team: "platform", stage: "prod" },
-		);
+		expect(
+			parseBawltTagProvenance({ Team: "platform", Stage: "prod" }),
+		).toEqual({ team: "platform", stage: "prod" });
 	});
 });
 
-describe("PAWL_NAME_SUFFIXES", () => {
+describe("BAWLT_NAME_SUFFIXES", () => {
 	test("every suffix maps to a construct name and a resource kind", () => {
-		for (const [suffix, entry] of Object.entries(PAWL_NAME_SUFFIXES)) {
+		for (const [suffix, entry] of Object.entries(BAWLT_NAME_SUFFIXES)) {
 			expect(suffix.startsWith("-")).toBe(true);
 			expect(entry.construct.length).toBeGreaterThan(0);
 			expect(entry.resourceKind.length).toBeGreaterThan(0);
@@ -117,7 +119,7 @@ describe("PAWL_NAME_SUFFIXES", () => {
 
 	test("matches the longest suffix first", () => {
 		// -appsync-event-api must not be claimed by a shorter -api style suffix.
-		expect(parsePawlName("platform-dev-events-appsync-event-api")?.kind).toBe(
+		expect(parseBawltName("platform-dev-events-appsync-event-api")?.kind).toBe(
 			"Websocket",
 		);
 	});

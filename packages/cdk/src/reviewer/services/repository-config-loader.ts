@@ -6,7 +6,7 @@ import type { RequestRef } from "../domain/review-request";
 import type { SourceControlProvider } from "../ports/source-control-provider";
 
 /** Path to the per-repository reviewer configuration file. */
-export const REPOSITORY_CONFIG_PATH = ".pawl/reviewer.json";
+export const REPOSITORY_CONFIG_PATH = ".bawlt/reviewer.json";
 
 /** Safe defaults used when the config is absent or malformed. */
 export const DEFAULT_REPOSITORY_CONFIG: RepositoryConfig =
@@ -29,7 +29,7 @@ export interface ProviderRepositoryConfigLoaderOptions {
 }
 
 /**
- * Loads `.pawl/reviewer.json` from the reviewed repository at the immutable
+ * Loads `.bawlt/reviewer.json` from the reviewed repository at the immutable
  * destination commit. A PR cannot weaken its own review policy because the
  * config is read from the protected mainline, not the PR source.
  *

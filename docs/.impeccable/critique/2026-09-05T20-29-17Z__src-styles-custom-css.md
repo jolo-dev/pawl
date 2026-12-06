@@ -1,22 +1,22 @@
 ---
-target: pawl docs site (Sketch Edition)
+target: bawlt docs site (Sketch Edition)
 total_score: 31
 max_score: 40
 na_heuristics: 
 p0_count: 0
 p1_count: 2
-target_identity: "file:/Users/jolo/Development/pawl/docs/src/styles/custom.css"
+target_identity: "file:/Users/jolo/Development/bawlt/docs/src/styles/custom.css"
 target_fingerprint: "sha256:7edf15d75ef2471cd7945e4637edf3dfe3d55f93e1ded0c103325295d2e89a93"
-target_path: /Users/jolo/Development/pawl/docs/src/styles/custom.css
+target_path: /Users/jolo/Development/bawlt/docs/src/styles/custom.css
 timestamp: 2026-09-05T20-29-17Z
 slug: src-styles-custom-css
 closed: true
 ---
-# Impeccable Critique — pawl docs, Sketch Edition
+# Impeccable Critique — bawlt docs, Sketch Edition
 
 ⚠️ DEGRADED: single-context (subagent runtime broken: every spawn attempt — worker, scout, any agent — fails with "Agent 'claude-code-writer' external-cli runner has unsupported fields: adapter"; harness/extension version mismatch. Assessments A and B were run sequentially inline in the parent context; A was composed before B's findings were read into synthesis. Anchoring bias is possible; treat scores as one reviewer's honest judgment.)
 
-Target: /Users/jolo/Development/pawl/docs (docs site, Sketch Edition — committed rough/excalidraw world: charcoal paper #1a1a1a, pencil grid, Kalam, JetBrains Mono, dashed ink, wavy underlines, rough radii, E.ON red #ea1b0a). Surface mode: Read.
+Target: /Users/jolo/Development/bawlt/docs (docs site, Sketch Edition — committed rough/excalidraw world: charcoal paper #1a1a1a, pencil grid, Kalam, JetBrains Mono, dashed ink, wavy underlines, rough radii, E.ON red #ea1b0a). Surface mode: Read.
 
 ## Design Health Score (Nielsen heuristics, 0–4)
 
@@ -40,12 +40,12 @@ Emotional journey: peak = splash home (big doodle logo, hand-lettered hero, tilt
 
 ## Design Specificity Verdict
 
-High. This does not read as category-interchangeable: the E.ON red is brand-true, the pawl doodle logo is the page anchor, and the site's own excalidraw diagrams sit on matching paper — the site finally looks like its own diagrams. The rough-radii/dashed/wavy vocabulary is applied to every piece of Starlight chrome, which makes it feel authored rather than skinned. Missed opportunity: the "hand" that draws the UI does not finish the job inside generated API content (tables, mermaid boxes, bare pre blocks) — those read stock.
+High. This does not read as category-interchangeable: the E.ON red is brand-true, the bawlt doodle logo is the page anchor, and the site's own excalidraw diagrams sit on matching paper — the site finally looks like its own diagrams. The rough-radii/dashed/wavy vocabulary is applied to every piece of Starlight chrome, which makes it feel authored rather than skinned. Missed opportunity: the "hand" that draws the UI does not finish the job inside generated API content (tables, mermaid boxes, bare pre blocks) — those read stock.
 
 ## Deterministic Scan (Assessment B)
 
 - CLI: 1 finding total — `advisory` `codex-grid-background` at src/styles/custom.css:96 ("two-axis grid-line gradient background"). Exit code 0.
-- Browser overlay: injection preflight passed; detect.js injected on home (/pawl/) and /pawl/lib/intro/; both report the same single finding. Overlays are visible in the [Human] browser tab.
+- Browser overlay: injection preflight passed; detect.js injected on home (/bawlt/) and /bawlt/lib/intro/; both report the same single finding. Overlays are visible in the [Human] browser tab.
 - False positive: the grid background IS the committed brief (the user's reference design ships `.sketchy-bg` grid). Recommend recording it in an ignore rule or DESIGN.md so future runs stop flagging it.
 - Detector caught nothing the manual review missed; no real defects found by the mechanical scan.
 

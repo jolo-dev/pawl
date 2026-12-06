@@ -343,7 +343,7 @@ describe("ReviewerWorkflow", () => {
 			): Promise<T> => {
 				if (name !== "load-snapshot") return operation();
 				return {
-					__pawlReviewerStepFailure: {
+					__bawltReviewerStepFailure: {
 						request,
 						generation: 1,
 						sourceRevision: fakeReviewRequest.sourceRevision,
@@ -577,7 +577,7 @@ describe("ReviewerWorkflow", () => {
 			readonly cycle: number;
 		}>("load-snapshot");
 		expect(loadOperation.getStepDetails()?.result).toEqual({
-			__pawlReviewerStepFailure: {
+			__bawltReviewerStepFailure: {
 				request,
 				generation: 1,
 				sourceRevision: fakeReviewRequest.sourceRevision,
@@ -670,7 +670,7 @@ describe("ReviewerWorkflow", () => {
 		).toEqual(["load-snapshot"]);
 		expect(runner.getOperation("load-snapshot").getStepDetails()).toMatchObject(
 			{
-				result: { __pawlReviewerStepFailure: null },
+				result: { __bawltReviewerStepFailure: null },
 				error: undefined,
 			},
 		);
@@ -741,7 +741,7 @@ describe("ReviewerWorkflow", () => {
 			"record-cycle-failure",
 		]);
 		const expectedMarker = {
-			__pawlReviewerStepFailure: {
+			__bawltReviewerStepFailure: {
 				request,
 				generation: 1,
 				sourceRevision: fakeReviewRequest.sourceRevision,
@@ -920,7 +920,7 @@ describe("ReviewerWorkflow", () => {
 
 		expect(providerLoadCalls).toBe(0);
 		expect(persistedResults.get("begin-cycle")).toEqual({
-			__pawlReviewerStepFailure: {
+			__bawltReviewerStepFailure: {
 				request,
 				generation: 1,
 				sourceRevision: cachedRevision,
@@ -1015,7 +1015,7 @@ describe("ReviewerWorkflow", () => {
 			runner.getOperation("record-cycle-failure").getStepDetails(),
 		).toMatchObject({
 			result: {
-				__pawlReviewerStepFailure: {
+				__bawltReviewerStepFailure: {
 					request,
 					generation: 1,
 					sourceRevision: fakeReviewRequest.sourceRevision,

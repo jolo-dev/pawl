@@ -6,7 +6,7 @@ import { writeScaffoldProject } from "../src/scaffold";
 
 describe("writeScaffoldProject", () => {
 	test("writes rendered files for localstack mode", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-write-localstack-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-write-localstack-"));
 		await writeScaffoldProject({
 			cwd: dir,
 			projectDir: path.join(dir, "my-app"),
@@ -42,7 +42,7 @@ describe("writeScaffoldProject", () => {
 	});
 
 	test("keeps tsx for pnpm package.json", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-write-pnpm-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-write-pnpm-"));
 		await writeScaffoldProject({
 			cwd: dir,
 			projectDir: path.join(dir, "my-app"),
@@ -63,7 +63,7 @@ describe("writeScaffoldProject", () => {
 	});
 
 	test("omits LocalStack-only files in none mode", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-write-none-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-write-none-"));
 		await writeScaffoldProject({
 			cwd: dir,
 			projectDir: path.join(dir, "my-app"),

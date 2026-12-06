@@ -26,17 +26,17 @@ const common = {
 export default defineConfig({
 	outDir: "../public",
 	// publicDir: "public",
-	base: process.env.NODE_ENV === "production" ? "/pawl/" : ".",
+	base: process.env.NODE_ENV === "production" ? "/bawlt/" : ".",
 	integrations: [
 		starlight({
-			title: "pawl",
+			title: "bawlt",
 			components: {
 				ThemeProvider: "./src/overrides/ThemeProvider.astro",
 				ThemeSelect: "./src/overrides/ThemeSelect.astro",
 			},
 			logo: {
-				dark: "./src/assets/pawl-logo-no-text.png",
-				light: "./src/assets/pawl-logo-no-text.png",
+				dark: "./src/assets/bawlt-logo-no-text.png",
+				light: "./src/assets/bawlt-logo-no-text.png",
 			},
 			customCss: ["./src/fonts/font-face.css", "./src/styles/custom.css"],
 			sidebar: [

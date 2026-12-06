@@ -91,7 +91,7 @@ export function resolveSelection(
 /**
  * The smallest part of the shell the pre-flight needs.
  *
- * Declared here rather than reusing `PawlApp` because the prompter writes to the
+ * Declared here rather than reusing `BawltApp` because the prompter writes to the
  * transcript and never uses what `append` returns — demanding a renderable back
  * would force every caller and every test to manufacture one.
  */

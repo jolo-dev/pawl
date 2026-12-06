@@ -1,5 +1,5 @@
 import { defineAgent } from "eve";
-import { pawlModelConfig } from "./lib/bedrock";
+import { bawltModelConfig } from "./lib/bedrock";
 
 /**
  * AWS clients the scanners use, kept out of the authored bundle.
@@ -21,11 +21,11 @@ const EXTERNAL_AWS_DEPENDENCIES = [
 ];
 
 /**
- * pawl runs on AWS Bedrock through a direct AI SDK provider instance rather
+ * bawlt runs on AWS Bedrock through a direct AI SDK provider instance rather
  * than an AI Gateway model id. See `lib/bedrock.ts` for the credential wiring,
  * the reasoning configuration, and the context-window resolution.
  */
 export default defineAgent({
-	...pawlModelConfig(),
+	...bawltModelConfig(),
 	build: { externalDependencies: EXTERNAL_AWS_DEPENDENCIES },
 });

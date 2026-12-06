@@ -41,8 +41,8 @@ function importedNames(statement: ts.ImportDeclaration) {
 	return names;
 }
 
-// Pawl classes are classes declared in the file plus classes exported by relative imports.
-async function pawlClasses(file: string) {
+// Bawlt classes are classes declared in the file plus classes exported by relative imports.
+async function bawltClasses(file: string) {
 	const url = cdkSource(file);
 	const source = await readCdkSource(file);
 	const names = declaredClasses(source);
@@ -242,7 +242,7 @@ describe("ApiGateway supported target metadata", () => {
 				{ name: "EventBridge", href: "../eventbridge/" },
 			],
 		};
-		for (const base of ["/pawl", ""]) {
+		for (const base of ["/bawlt", ""]) {
 			const url = `https://docs.example${base}/cdk/classes/apigateway/`;
 			for (const count of [0, 1, 2]) {
 				const entry = model.parseTargetEntry(
@@ -346,7 +346,7 @@ describe("supported target link registry", () => {
 				targets: row.targets,
 				...(row.unlinked && { unlinked: row.unlinked }),
 			});
-			for (const base of ["/pawl", ""]) {
+			for (const base of ["/bawlt", ""]) {
 				const entry = parseTargetEntry(
 					serialized,
 					`https://docs.example${base}${row.pagePath}`,
@@ -377,7 +377,7 @@ describe("supported target link registry", () => {
 		expect(parseTargetEntry).toBeFunction();
 		expect(targetLinkRegistry).toBeObject();
 		const eventBridge = targetLinkRegistry.EventBridge;
-		const url = "https://docs.example/pawl/cdk/classes/eventbridge/";
+		const url = "https://docs.example/bawlt/cdk/classes/eventbridge/";
 		const row = (targets: unknown[], unlinked?: unknown[]) =>
 			JSON.stringify({
 				owner: "EventBridge",
@@ -414,7 +414,7 @@ describe("supported target link registry", () => {
 		expect(targetLinkRegistry).toBeObject();
 		for (const owner of owners) {
 			const row = targetLinkRegistry[owner];
-			const url = `https://docs.example/pawl${row.pagePath}`;
+			const url = `https://docs.example/bawlt${row.pagePath}`;
 			const serialized = (unlinked?: unknown) =>
 				JSON.stringify({
 					owner,
@@ -476,7 +476,7 @@ describe("supported target link registry", () => {
 			);
 			const entry = parseTargetEntry(
 				attribute.replaceAll("&quot;", '"'),
-				`https://docs.example/pawl${row.pagePath}`,
+				`https://docs.example/bawlt${row.pagePath}`,
 			);
 			expect(entry?.targets.map((t) => t.name)).toEqual(
 				row.targets.map((t) => t.name),
@@ -490,7 +490,7 @@ describe("supported target link registry", () => {
 			for (const target of targetLinkRegistry[owner].targets)
 				expect(existsSync(classPage(target.name))).toBe(true);
 	});
-	test("registry rows match the declared Pawl receiver unions in the real CDK source", async () => {
+	test("registry rows match the declared Bawlt receiver unions in the real CDK source", async () => {
 		const { targetLinkRegistry } = await import("../mermaid-viewer.mjs");
 		expect(targetLinkRegistry).toBeObject();
 		const roots = new Map<string, { file: string; roots: ts.Node[] }>();
@@ -552,9 +552,9 @@ describe("supported target link registry", () => {
 			else expect(file).toBe(row.source.replace("packages/cdk/src/", ""));
 			if (!typeNodes) throw new Error(`Missing extraction for ${owner}`);
 			const source = await readCdkSource(file);
-			const pawl = await pawlClasses(file);
+			const bawlt = await bawltClasses(file);
 			const referenced = referencedTypes(source, typeNodes);
-			const declared = [...referenced].filter((name) => pawl.has(name)).sort();
+			const declared = [...referenced].filter((name) => bawlt.has(name)).sort();
 			expect(declared).toEqual(row.targets.map((t) => t.name).sort());
 			if (owner === "EventBridge")
 				expect(

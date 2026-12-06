@@ -9,13 +9,13 @@ import {
 } from "@aws-sdk/client-codepipeline";
 import type { RequestKey } from "../domain/review-request";
 
-export const PAWL_PIPELINE_VARIABLES = {
-	provider: "PAWL_PROVIDER",
-	repository: "PAWL_REPOSITORY",
-	requestId: "PAWL_REQUEST_ID",
-	generation: "PAWL_GENERATION",
-	sourceRevision: "PAWL_SOURCE_REVISION",
-	destinationRevision: "PAWL_DESTINATION_REVISION",
+export const BAWLT_PIPELINE_VARIABLES = {
+	provider: "BAWLT_PROVIDER",
+	repository: "BAWLT_REPOSITORY",
+	requestId: "BAWLT_REQUEST_ID",
+	generation: "BAWLT_GENERATION",
+	sourceRevision: "BAWLT_SOURCE_REVISION",
+	destinationRevision: "BAWLT_DESTINATION_REVISION",
 } as const;
 
 export interface StartReviewPipelineExecution {
@@ -80,13 +80,22 @@ export const pipelineClientRequestToken = (
 		.digest("hex");
 
 const pipelineVariables = (input: StartReviewPipelineExecution) => [
-	{ name: PAWL_PIPELINE_VARIABLES.provider, value: input.request.provider },
-	{ name: PAWL_PIPELINE_VARIABLES.repository, value: input.request.repository },
-	{ name: PAWL_PIPELINE_VARIABLES.requestId, value: input.request.requestId },
-	{ name: PAWL_PIPELINE_VARIABLES.generation, value: String(input.generation) },
-	{ name: PAWL_PIPELINE_VARIABLES.sourceRevision, value: input.sourceRevision },
+	{ name: BAWLT_PIPELINE_VARIABLES.provider, value: input.request.provider },
 	{
-		name: PAWL_PIPELINE_VARIABLES.destinationRevision,
+		name: BAWLT_PIPELINE_VARIABLES.repository,
+		value: input.request.repository,
+	},
+	{ name: BAWLT_PIPELINE_VARIABLES.requestId, value: input.request.requestId },
+	{
+		name: BAWLT_PIPELINE_VARIABLES.generation,
+		value: String(input.generation),
+	},
+	{
+		name: BAWLT_PIPELINE_VARIABLES.sourceRevision,
+		value: input.sourceRevision,
+	},
+	{
+		name: BAWLT_PIPELINE_VARIABLES.destinationRevision,
 		value: input.destinationRevision,
 	},
 ];

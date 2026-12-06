@@ -1,6 +1,6 @@
 <div align="center">
 
-# @pawl/cdk
+# @bawlt/cdk
 
 Opinionated AWS CDK constructs with built-in compliance, IAM, alarms, and tags.
 
@@ -8,7 +8,7 @@ Opinionated AWS CDK constructs with built-in compliance, IAM, alarms, and tags.
 
 ## About
 
-`@pawl/cdk` provides high-level CDK constructs that enforce best practices out of the box. Each construct includes proper IAM permissions, CloudWatch alarms, tagging, and passes cdk-nag compliance checks.
+`@bawlt/cdk` provides high-level CDK constructs that enforce best practices out of the box. Each construct includes proper IAM permissions, CloudWatch alarms, tagging, and passes cdk-nag compliance checks.
 
 This should be the only CDK dependency in your project — no need to import `aws-cdk-lib`, `aws-cdk`, or `constructs` directly.
 
@@ -36,7 +36,7 @@ This should be the only CDK dependency in your project — no need to import `aw
 ### Installation
 
 ```bash
-bun add @pawl/cdk
+bun add @bawlt/cdk
 ```
 
 ### Context
@@ -52,7 +52,7 @@ Set context via:
 ## Usage
 
 ```typescript
-import { ApiGateway, LambdaFunction, defineStacks } from "@pawl/cdk";
+import { ApiGateway, LambdaFunction, defineStacks } from "@bawlt/cdk";
 
 defineStacks((app) => {
   const stack = new Stack(app, "MyStack");
@@ -79,7 +79,7 @@ After upgrading, re-synthesize and deploy existing stacks. Rebuild native depend
 ### Static SPA hosting
 
 ```typescript
-import { StaticSite } from "@pawl/cdk";
+import { StaticSite } from "@bawlt/cdk";
 
 const site = new StaticSite(stack, "Frontend", {
   indexDocument: "index.html",
@@ -111,7 +111,7 @@ npx cdk deploy --app "npx tsx index.ts" --require-approval never
 Use the `Local` helper for hot-reloading Lambda functions during development:
 
 ```typescript
-import { Local } from "@pawl/cdk";
+import { Local } from "@bawlt/cdk";
 
 Local({ lambdaDir: "./src" });
 ```

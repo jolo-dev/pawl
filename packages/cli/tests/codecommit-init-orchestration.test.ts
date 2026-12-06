@@ -42,7 +42,7 @@ const fullNonTTYArgs = [
 
 describe("runCodeCommitInit — non-TTY", () => {
 	test("fully flagged non-TTY never prompts and generates the project", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-orch-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-orch-"));
 		try {
 			const result = await runCodeCommitInit({
 				argv: fullNonTTYArgs,
@@ -70,7 +70,7 @@ describe("runCodeCommitInit — non-TTY", () => {
 	});
 
 	test("incomplete non-TTY fails before filesystem writes", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-orch-fail-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-orch-fail-"));
 		try {
 			try {
 				await runCodeCommitInit({
@@ -92,7 +92,7 @@ describe("runCodeCommitInit — non-TTY", () => {
 	});
 
 	test("sync mode generates infra child and runs preflight", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-orch-sync-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-orch-sync-"));
 		try {
 			// Create a source file in the sync root
 			writeFileSync(path.join(dir, "README.md"), "# Existing project\n");
@@ -131,7 +131,7 @@ describe("runCodeCommitInit — non-TTY", () => {
 
 describe("runCodeCommitInit — TTY", () => {
 	test("prompts in order, validates core, confirms, then generates", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-orch-tty-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-orch-tty-"));
 		try {
 			const order: string[] = [];
 			const prompts: CodeCommitInitPromptDeps = {

@@ -1,5 +1,5 @@
 {
-	"name": "@pawl/cdk",
+	"name": "@bawlt/cdk",
 	"version": "0.1.0",
 	"type": "module",
 	"main": "./index.ts",
@@ -26,7 +26,7 @@
 		"@aws-cdk/aws-pipes-alpha": "^2.257.0-alpha.0",
 		"@aws-cdk/aws-pipes-sources-alpha": "^2.257.0-alpha.0",
 		"@aws-cdk/aws-pipes-targets-alpha": "^2.257.0-alpha.0",
-		"@pawl/lambda": "workspace:*",
+		"@bawlt/lambda": "workspace:*",
 		"aws-cdk-lib": "^2.274.0",
 		"cdk-monitoring-constructs": "^10.3.2",
 		"constructs": "10.6.0",

@@ -25,7 +25,7 @@ import {
 	validateScaffoldConfig,
 } from "./types";
 
-export interface PawlInitDeps {
+export interface BawltInitDeps {
 	listProfiles: () => Promise<string[]>;
 	promptProjectName: () => Promise<string>;
 	promptPackageManager: () => Promise<ScaffoldPackageManager>;
@@ -43,7 +43,7 @@ export interface ScaffoldInstallDeps {
 	exec: (command: string, args: string[], cwd: string) => Promise<void>;
 }
 
-const defaultDeps: PawlInitDeps = {
+const defaultDeps: BawltInitDeps = {
 	listProfiles,
 	promptProjectName,
 	promptPackageManager,
@@ -61,12 +61,12 @@ const defaultInstallDeps: ScaffoldInstallDeps = {
 	exec: runCommand,
 };
 
-export async function runPawlInit(options: {
+export async function runBawltInit(options: {
 	cwd: string;
 	overrides?: ScaffoldInitOverrides;
-	deps?: Partial<PawlInitDeps>;
+	deps?: Partial<BawltInitDeps>;
 }): Promise<ScaffoldInitResult> {
-	const deps = { ...defaultDeps, ...options.deps } satisfies PawlInitDeps;
+	const deps = { ...defaultDeps, ...options.deps } satisfies BawltInitDeps;
 
 	const projectName =
 		options.overrides?.projectName ?? (await deps.promptProjectName());

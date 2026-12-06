@@ -1,12 +1,12 @@
 import path from "node:path";
-import type { Construct } from "@pawl/cdk";
+import type { Construct } from "@bawlt/cdk";
 import {
 	BuildSpec,
 	CodeBuildProject,
 	CodeCommit,
 	CodePipeline,
 	Stack,
-} from "@pawl/cdk";
+} from "@bawlt/cdk";
 
 /**
  * Example stack showcasing `CodePipeline` with a CodeCommit repository

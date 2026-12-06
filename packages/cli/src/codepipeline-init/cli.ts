@@ -110,9 +110,9 @@ export function parseCodePipelineInitArgs(
 }
 
 export function formatCodePipelineInitHelp(): string {
-	return `Usage: pawl init codepipeline [options]
+	return `Usage: bawlt init codepipeline [options]
 
-Create a Pawl CDK project with a CodePipeline CI/CD pipeline.
+Create a Bawlt CDK project with a CodePipeline CI/CD pipeline.
 
 Options:
   --source <type>              Source type: codecommit (required)

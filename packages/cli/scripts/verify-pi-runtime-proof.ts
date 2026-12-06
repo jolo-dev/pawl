@@ -10,15 +10,15 @@
  *   explicitly created temporary directory (for example `mktemp -d`) for a
  *   new session — the proof never writes into a working project. With
  *   `--resume-session <id>` the directory must instead already contain that
- *   proof session under `.pawl/sessions/`.
+ *   proof session under `.bawlt/sessions/`.
  * - Offline mode is the default (`--offline` makes it explicit) and is
  *   mutually exclusive with `--live`. Offline mode never resolves AWS
  *   credentials; AWS selection flags are refused there.
  * - `--tui` runs the proof through the native OpenTUI terminal shell
- *   (`createPawlApp` + the Task 13 `createTuiView` sink).
+ *   (`createBawltApp` + the Task 13 `createTuiView` sink).
  * - `--resume-session <id>` loads persisted history without an automatic
  *   opening prompt; nothing runs until a new prompt is submitted.
- * - Live mode additionally requires the environment gate `PAWL_PI_PROOF_LIVE=1`
+ * - Live mode additionally requires the environment gate `BAWLT_PI_PROOF_LIVE=1`
  *   AND the explicit `--confirm-live-bedrock` flag, plus `--profile`,
  *   `--region`, `--model-id` and `--second-model-id` (two DIFFERENT models:
  *   each live model proves its own reasoning behavior in its own session, so
@@ -51,7 +51,7 @@ import { createCliRenderer } from "@opentui/core";
 import { z } from "zod";
 import {
 	type AuthorizerFactory,
-	createPawlRuntimeConversation,
+	createBawltRuntimeConversation,
 	type RuntimeAgentStreamFn,
 	type RuntimeRunContext,
 } from "../src/pi-runtime/agent";
@@ -61,14 +61,14 @@ import {
 	resolveApprovedBedrockModel,
 } from "../src/pi-runtime/bedrock";
 import type {
-	PawlConversation,
-	PawlConversationEvent,
+	BawltConversation,
+	BawltConversationEvent,
 } from "../src/pi-runtime/conversation";
 import { createExecutionContext } from "../src/pi-runtime/execution-context";
 import { createMutationCoordinator } from "../src/pi-runtime/mutation";
 import {
+	type BawltSessionDriver,
 	createSessionDriver,
-	type PawlSessionDriver,
 } from "../src/pi-runtime/session-driver";
 import {
 	type RecoveredHistoryEntry,
@@ -82,9 +82,9 @@ import {
 	type SessionMetadata,
 	type SessionStore,
 } from "../src/pi-runtime/session-store";
-import { definePawlTool } from "../src/pi-runtime/tool-schema";
+import { defineBawltTool } from "../src/pi-runtime/tool-schema";
 import { createTuiView, type RestoredLine } from "../src/pi-runtime/tui-view";
-import { createPawlApp } from "../src/tui/app";
+import { createBawltApp } from "../src/tui/app";
 import type { PreflightPrompter } from "../src/tui/preflight";
 import { defaultPreflightDeps } from "../src/tui/preflight-deps";
 import {
@@ -218,11 +218,11 @@ export function parseProofArgs(
 			};
 		}
 	} else {
-		if (env.PAWL_PI_PROOF_LIVE !== "1") {
+		if (env.BAWLT_PI_PROOF_LIVE !== "1") {
 			return {
 				ok: false,
 				error:
-					"Live Bedrock proof calls require PAWL_PI_PROOF_LIVE=1 in the environment as an explicit gate; set it only when you intend to make paid model calls",
+					"Live Bedrock proof calls require BAWLT_PI_PROOF_LIVE=1 in the environment as an explicit gate; set it only when you intend to make paid model calls",
 			};
 		}
 		if (!confirmLive) {
@@ -312,10 +312,10 @@ export const PROOF_TOOL_NAMES = {
 	fakeWrite: "proof_fake_write",
 } as const;
 
-const PROOF_PLAN_DIGEST = "pawl-pi-proof-plan";
+const PROOF_PLAN_DIGEST = "bawlt-pi-proof-plan";
 
 const PROOF_SYSTEM_PROMPT =
-	"You are the pawl local runtime proof agent. Answer briefly. " +
+	"You are the bawlt local runtime proof agent. Answer briefly. " +
 	"Use tools only when the proof prompt asks for them. " +
 	"The proof_fake_write tool never writes anything; it only exercises the human approval flow.";
 
@@ -359,7 +359,7 @@ function createProofToolset(
 		return activeRun;
 	};
 
-	const echoTool = definePawlTool({
+	const echoTool = defineBawltTool({
 		name: PROOF_TOOL_NAMES.echo,
 		label: "Proof echo (read-only)",
 		description:
@@ -373,7 +373,7 @@ function createProofToolset(
 			),
 	});
 
-	const askQuestionTool = definePawlTool({
+	const askQuestionTool = defineBawltTool({
 		name: PROOF_TOOL_NAMES.askQuestion,
 		label: "Ask the proof user",
 		description:
@@ -391,7 +391,7 @@ function createProofToolset(
 		},
 	});
 
-	const fakeWriteTool = definePawlTool({
+	const fakeWriteTool = defineBawltTool({
 		name: PROOF_TOOL_NAMES.fakeWrite,
 		label: "Fake approved write",
 		description:
@@ -510,10 +510,10 @@ interface SessionPlan {
 	readonly sessionId: string;
 	readonly modelId: string;
 	readonly store: SessionStore;
-	readonly conversation: PawlConversation;
-	readonly driver: PawlSessionDriver;
+	readonly conversation: BawltConversation;
+	readonly driver: BawltSessionDriver;
 	/** Teed event copy for redacted tallies; the driver keeps the single owned subscription. */
-	readonly tapEvents: () => AsyncIterable<PawlConversationEvent>;
+	readonly tapEvents: () => AsyncIterable<BawltConversationEvent>;
 	readonly tallies: SessionTallies;
 	readonly requestCounter: { count: number };
 	readonly resumed: boolean;
@@ -528,7 +528,7 @@ const OFFLINE_IDENTITY: ProofIdentity & {
 } = {
 	accountId: "000000000000",
 	region: "offline-fixture",
-	principalArn: "arn:aws:iam::000000000000:user/pawl-pi-proof-fixture",
+	principalArn: "arn:aws:iam::000000000000:user/bawlt-pi-proof-fixture",
 };
 
 const OFFLINE_MODEL_META = {
@@ -559,16 +559,16 @@ function countModelRequests(
  * proxy conversation whose events() also copies every event into an unbounded
  * queue consumed by the tap (the same pattern as scripts/verify-live-session.ts).
  */
-function teeConversation(conversation: PawlConversation): {
-	forDriver: PawlConversation;
-	tapEvents: () => AsyncIterable<PawlConversationEvent>;
+function teeConversation(conversation: BawltConversation): {
+	forDriver: BawltConversation;
+	tapEvents: () => AsyncIterable<BawltConversationEvent>;
 } {
-	const buffered: PawlConversationEvent[] = [];
+	const buffered: BawltConversationEvent[] = [];
 	let waiter:
-		| ((result: IteratorResult<PawlConversationEvent>) => void)
+		| ((result: IteratorResult<BawltConversationEvent>) => void)
 		| undefined;
 	let finished = false;
-	const push = (event: PawlConversationEvent): void => {
+	const push = (event: BawltConversationEvent): void => {
 		const wake = waiter;
 		if (wake) {
 			waiter = undefined;
@@ -577,7 +577,7 @@ function teeConversation(conversation: PawlConversation): {
 		}
 		buffered.push(event);
 	};
-	const forDriver: PawlConversation = {
+	const forDriver: BawltConversation = {
 		...conversation,
 		events: () =>
 			(async function* () {
@@ -588,10 +588,10 @@ function teeConversation(conversation: PawlConversation): {
 				finished = true;
 				const wake = waiter;
 				waiter = undefined;
-				wake?.({ done: true } as IteratorResult<PawlConversationEvent>);
+				wake?.({ done: true } as IteratorResult<BawltConversationEvent>);
 			})(),
 	};
-	const tapEvents = (): AsyncIterable<PawlConversationEvent> =>
+	const tapEvents = (): AsyncIterable<BawltConversationEvent> =>
 		(async function* () {
 			while (true) {
 				const next = buffered.shift();
@@ -600,11 +600,11 @@ function teeConversation(conversation: PawlConversation): {
 					continue;
 				}
 				if (finished) return;
-				const result = await new Promise<IteratorResult<PawlConversationEvent>>(
-					(resolveWait) => {
-						waiter = resolveWait;
-					},
-				);
+				const result = await new Promise<
+					IteratorResult<BawltConversationEvent>
+				>((resolveWait) => {
+					waiter = resolveWait;
+				});
 				if (result.done) return;
 				yield result.value;
 			}
@@ -617,7 +617,7 @@ function teeConversation(conversation: PawlConversation): {
  * resolves on the next run_terminal event.
  */
 function pumpConversationEvents(
-	events: AsyncIterable<PawlConversationEvent>,
+	events: AsyncIterable<BawltConversationEvent>,
 	tallies: SessionTallies,
 ): { waitTerminal(): Promise<void>; done(): Promise<void> } {
 	const terminalWaiters: Array<() => void> = [];
@@ -640,7 +640,7 @@ function pumpConversationEvents(
 }
 
 function tallyEvent(
-	event: PawlConversationEvent,
+	event: BawltConversationEvent,
 	tallies: SessionTallies,
 ): void {
 	switch (event.type) {
@@ -717,16 +717,16 @@ async function recoveredSessionState(store: SessionStore): Promise<{
 
 function buildConversation(options: {
 	id: string;
-	model: Parameters<typeof createPawlRuntimeConversation>[0]["model"];
+	model: Parameters<typeof createBawltRuntimeConversation>[0]["model"];
 	streamFn: RuntimeAgentStreamFn;
 	store: SessionStore;
 	projectDir: string;
 	identity: ProofIdentity;
 	initialMessages: readonly AgentMessage[];
 }): {
-	conversation: PawlConversation;
-	driver: PawlSessionDriver;
-	tapEvents: () => AsyncIterable<PawlConversationEvent>;
+	conversation: BawltConversation;
+	driver: BawltSessionDriver;
+	tapEvents: () => AsyncIterable<BawltConversationEvent>;
 	requestCounter: { count: number };
 } {
 	const mutations = createMutationCoordinator();
@@ -736,7 +736,7 @@ function buildConversation(options: {
 		mutations,
 	);
 	const requestCounter = { count: 0 };
-	const conversation = createPawlRuntimeConversation({
+	const conversation = createBawltRuntimeConversation({
 		id: options.id,
 		systemPrompt: PROOF_SYSTEM_PROMPT,
 		model: options.model,
@@ -782,7 +782,7 @@ async function prepareOfflineSession(
 			: offlineScript();
 		const { conversation, driver, requestCounter, tapEvents } =
 			buildConversation({
-				id: `pawl-proof-offline-${sessionId}`,
+				id: `bawlt-proof-offline-${sessionId}`,
 				model: FIXTURE_MODEL,
 				streamFn: scripted.streamFn as unknown as RuntimeAgentStreamFn,
 				store,
@@ -839,7 +839,7 @@ async function runTuiSession(plan: SessionPlan): Promise<void> {
 		backgroundColor: THEME.background,
 	});
 	try {
-		const app = createPawlApp({
+		const app = createBawltApp({
 			renderer,
 			onSubmit: (text) => {
 				void plan.driver.submit(text);
@@ -950,13 +950,13 @@ async function assertProofProject(config: ProofConfig): Promise<string> {
 		}
 		const sessionPath = join(
 			resolved,
-			".pawl",
+			".bawlt",
 			"sessions",
 			`${config.resumeSessionId}.jsonl`,
 		);
 		if (!existsSync(sessionPath)) {
 			throw new ProofRefusedError(
-				`Session "${config.resumeSessionId}" does not exist under ${resolved}/.pawl/sessions; nothing was loaded and no provider or credential was touched`,
+				`Session "${config.resumeSessionId}" does not exist under ${resolved}/.bawlt/sessions; nothing was loaded and no provider or credential was touched`,
 			);
 		}
 		return resolved;
@@ -1152,7 +1152,7 @@ async function prepareLiveSession(
 		}) as unknown as RuntimeAgentStreamFn;
 		const { conversation, driver, requestCounter, tapEvents } =
 			buildConversation({
-				id: `pawl-proof-live-${sessionId}`,
+				id: `bawlt-proof-live-${sessionId}`,
 				model,
 				streamFn: bedrockStream,
 				store,
@@ -1301,9 +1301,9 @@ async function runLiveProof(config: ProofConfig): Promise<ProofEvidence> {
 export async function runProof(config: ProofConfig): Promise<ProofEvidence> {
 	// Defense in depth: even a directly constructed live config is refused
 	// before anything (filesystem validation included) happens.
-	if (config.mode === "live" && process.env.PAWL_PI_PROOF_LIVE !== "1") {
+	if (config.mode === "live" && process.env.BAWLT_PI_PROOF_LIVE !== "1") {
 		throw new ProofRefusedError(
-			"Live Bedrock proof calls require PAWL_PI_PROOF_LIVE=1 in the environment and --confirm-live-bedrock on the command line; refusing to touch AWS",
+			"Live Bedrock proof calls require BAWLT_PI_PROOF_LIVE=1 in the environment and --confirm-live-bedrock on the command line; refusing to touch AWS",
 		);
 	}
 	if (config.mode === "offline") {
@@ -1319,7 +1319,7 @@ function redactAccount(accountId: string): string {
 }
 
 export function printEvidence(evidence: ProofEvidence): void {
-	console.log(`pawl pi proof — mode: ${evidence.mode}`);
+	console.log(`bawlt pi proof — mode: ${evidence.mode}`);
 	console.log(`project: ${evidence.projectDir}`);
 	if (evidence.identity) {
 		console.log(
@@ -1355,7 +1355,7 @@ export function printEvidence(evidence: ProofEvidence): void {
 async function main(): Promise<void> {
 	const parsed = parseProofArgs(process.argv.slice(2));
 	if (!parsed.ok) {
-		console.error(`pawl-pi-proof: ${parsed.error}`);
+		console.error(`bawlt-pi-proof: ${parsed.error}`);
 		process.exit(2);
 	}
 	try {
@@ -1367,7 +1367,7 @@ async function main(): Promise<void> {
 		if (failed) process.exit(1);
 	} catch (error) {
 		console.error(
-			`pawl-pi-proof: ${error instanceof Error ? error.message : String(error)}`,
+			`bawlt-pi-proof: ${error instanceof Error ? error.message : String(error)}`,
 		);
 		process.exit(1);
 	}

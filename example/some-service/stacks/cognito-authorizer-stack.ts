@@ -6,7 +6,7 @@
 //   LambdaFunction,
 //   Stack,
 //   UserPool,
-// } from "@pawl/cdk";
+// } from "@bawlt/cdk";
 // import { lambdaSrc } from "../src/utils";
 
 // export class CognitoAuthorizerStack extends Stack {

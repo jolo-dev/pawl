@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a Pawl-based AWS Lambda Durable Function that reviews CodeCommit pull requests, posts only high-confidence actionable comments, and waits for a human comment or fixing commit before reviewing again.
+**Goal:** Build a Bawlt-based AWS Lambda Durable Function that reviews CodeCommit pull requests, posts only high-confidence actionable comments, and waits for a human comment or fixing commit before reviewing again.
 
-**Architecture:** EventBridge routes CodeCommit lifecycle and comment events to a normal router Lambda. The router persists every event in DynamoDB, starts or wakes one named durable execution per pull-request generation, and the durable workflow runs CodeBuild checks, Bedrock review, finding reconciliation, and callback waits. Provider-neutral ports isolate the review domain; raw CodeCommit SDK usage lives only in the app-local `CodeCommitReviewClient` under `src/adapters/`, while all application infrastructure uses reusable `@pawl/cdk` constructs.
+**Architecture:** EventBridge routes CodeCommit lifecycle and comment events to a normal router Lambda. The router persists every event in DynamoDB, starts or wakes one named durable execution per pull-request generation, and the durable workflow runs CodeBuild checks, Bedrock review, finding reconciliation, and callback waits. Provider-neutral ports isolate the review domain; raw CodeCommit SDK usage lives only in the app-local `CodeCommitReviewClient` under `src/adapters/`, while all application infrastructure uses reusable `@bawlt/cdk` constructs.
 
-**Tech Stack:** Bun, TypeScript 6, AWS CDK, local `@pawl/cdk`, local `@pawl/lambda`, app-local `src/adapters/codecommit-review-client.ts` with direct `@aws-sdk/client-codecommit`, `@aws/durable-execution-sdk-js` 2.1.x, AWS SDK v3, DynamoDB, CodeBuild, EventBridge, CodeCommit, Amazon Bedrock Converse, Zod, AWS Lambda Powertools, Bun test, CDK assertions, cdk-nag.
+**Tech Stack:** Bun, TypeScript 6, AWS CDK, local `@bawlt/cdk`, local `@bawlt/lambda`, app-local `src/adapters/codecommit-review-client.ts` with direct `@aws-sdk/client-codecommit`, `@aws/durable-execution-sdk-js` 2.1.x, AWS SDK v3, DynamoDB, CodeBuild, EventBridge, CodeCommit, Amazon Bedrock Converse, Zod, AWS Lambda Powertools, Bun test, CDK assertions, cdk-nag.
 
 ---
 
@@ -15,25 +15,25 @@
 This plan spans two working directories:
 
 - Application: `/Users/jolo/Development/durable-lambda-reviewer`
-- Pawl library: `/Users/jolo/Development/pawl`
+- Bawlt library: `/Users/jolo/Development/bawlt`
 
-At planning time, the application is not a Git repository, and Pawl has substantial pre-existing unstaged/untracked work, including files this plan must modify (`package.json`, `bun.lock`, `packages/cdk/index.ts`). Do not start implementation until Task 0 is complete. Never stash, discard, overwrite, or commit the existing Pawl work without the user choosing how it is preserved. All later commands intentionally use `../pawl`; Task 0 must leave that exact checkout clean on the assigned implementation branch. A clean worktree at a different path is not sufficient unless this plan and the application's workspace paths are first updated consistently.
+At planning time, the application is not a Git repository, and Bawlt has substantial pre-existing unstaged/untracked work, including files this plan must modify (`package.json`, `bun.lock`, `packages/cdk/index.ts`). Do not start implementation until Task 0 is complete. Never stash, discard, overwrite, or commit the existing Bawlt work without the user choosing how it is preserved. All later commands intentionally use `../bawlt`; Task 0 must leave that exact checkout clean on the assigned implementation branch. A clean worktree at a different path is not sufficient unless this plan and the application's workspace paths are first updated consistently.
 
 All shell commands in this plan use the `rtk` extension, per user requirement.
 
 ## File and responsibility map
 
-### Pawl library
+### Bawlt library
 
 | File                                                   | Responsibility                                                                        |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `../pawl/packages/cdk/src/durable-lambda-function.ts`  | Durable Lambda configuration, alias/version, callback/start/status grants, monitoring |
-| `../pawl/packages/cdk/src/dynamodb-table.ts`           | General encrypted/PITR/TTL state table and Lambda grants                              |
-| `../pawl/packages/cdk/src/codebuild-project.ts`        | Restricted CodeBuild project and start/status/log grants                              |
-| `../pawl/packages/cdk/src/codecommit-review-events.ts` | Imported CodeCommit repository, default-bus PR/comment rules, DLQ, grants             |
-| `../pawl/packages/lambda/src/durable-handler.ts`       | Typed `withDurableExecution` wrapper with replay-aware Powertools logging/metrics     |
+| `../bawlt/packages/cdk/src/durable-lambda-function.ts`  | Durable Lambda configuration, alias/version, callback/start/status grants, monitoring |
+| `../bawlt/packages/cdk/src/dynamodb-table.ts`           | General encrypted/PITR/TTL state table and Lambda grants                              |
+| `../bawlt/packages/cdk/src/codebuild-project.ts`        | Restricted CodeBuild project and start/status/log grants                              |
+| `../bawlt/packages/cdk/src/codecommit-review-events.ts` | Imported CodeCommit repository, default-bus PR/comment rules, DLQ, grants             |
+| `../bawlt/packages/lambda/src/durable-handler.ts`       | Typed `withDurableExecution` wrapper with replay-aware Powertools logging/metrics     |
 
-Each new Pawl source file gets one focused test file under its package's `tests/` directory and is exported through that package's `index.ts`.
+Each new Bawlt source file gets one focused test file under its package's `tests/` directory and is exported through that package's `index.ts`.
 
 ### Application domain and ports
 
@@ -42,7 +42,7 @@ Each new Pawl source file gets one focused test file under its package's `tests/
 | `src/domain/review-event.ts`           | Normalized event schema and event identity                                      |
 | `src/domain/review-request.ts`         | Provider-neutral request/revision snapshot                                      |
 | `src/domain/finding.ts`                | Candidate, accepted, posted, and resolved finding schemas                       |
-| `src/domain/repository-config.ts`      | Versioned `.pawl/reviewer.json` schema and service-limit merge                  |
+| `src/domain/repository-config.ts`      | Versioned `.bawlt/reviewer.json` schema and service-limit merge                  |
 | `src/domain/review-policy.ts`          | Allowed categories, confidence/scope filtering, linked-comment dismissal policy |
 | `src/domain/fingerprint.ts`            | Stable issue identity independent of line movement                              |
 | `src/ports/source-control-provider.ts` | Provider operations used by the application                                     |
@@ -69,7 +69,7 @@ Each new Pawl source file gets one focused test file under its package's `tests/
 | `src/workflows/reviewer-workflow.ts`        | Replay-safe durable lifecycle loop and waits                                  |
 | `src/handlers/event-router-handler.ts`      | `useEventbridgeHandler` composition root                                      |
 | `src/handlers/durable-reviewer-handler.ts`  | `useDurableHandler` composition root                                          |
-| `stacks/reviewer-stack.ts`                  | Pawl-only infrastructure assembly for multiple repositories                   |
+| `stacks/reviewer-stack.ts`                  | Bawlt-only infrastructure assembly for multiple repositories                   |
 
 Tests mirror these boundaries under `tests/unit/`, `tests/workflow/`, `tests/construct/`, `tests/security/`, and opt-in `tests/aws/`.
 
@@ -79,7 +79,7 @@ Tests mirror these boundaries under `tests/unit/`, `tests/workflow/`, `tests/con
 
 **Files:**
 
-- Preserve: `/Users/jolo/Development/pawl/**` existing changes
+- Preserve: `/Users/jolo/Development/bawlt/**` existing changes
 - Create first: `.gitignore`
 - Track: `/Users/jolo/Development/durable-lambda-reviewer/**`
 
@@ -88,18 +88,18 @@ Tests mirror these boundaries under `tests/unit/`, `tests/workflow/`, `tests/con
 Run:
 
 ```bash
-rtk git -C ../pawl status --short
-rtk git -C ../pawl worktree list
+rtk git -C ../bawlt status --short
+rtk git -C ../bawlt worktree list
 rtk git status --short
 ```
 
-Expected: Pawl reports existing changes; application reports `Not a git repository`.
+Expected: Bawlt reports existing changes; application reports `Not a git repository`.
 
-- [ ] **Step 2: Stop for the Pawl preservation decision**
+- [ ] **Step 2: Stop for the Bawlt preservation decision**
 
-Ask the user to choose one of: commit the existing Pawl work, preserve it on a named WIP branch and switch the current checkout safely, or otherwise make the current `/Users/jolo/Development/pawl` checkout clean without losing changes. Do not run `stash`, `reset`, `clean`, or checkout over files automatically.
+Ask the user to choose one of: commit the existing Bawlt work, preserve it on a named WIP branch and switch the current checkout safely, or otherwise make the current `/Users/jolo/Development/bawlt` checkout clean without losing changes. Do not run `stash`, `reset`, `clean`, or checkout over files automatically.
 
-Expected: the exact `../pawl` checkout used by every later command is clean and on the assigned implementation branch.
+Expected: the exact `../bawlt` checkout used by every later command is clean and on the assigned implementation branch.
 
 - [ ] **Step 3: Initialize application version control after approval**
 
@@ -133,10 +133,10 @@ Run:
 
 ```bash
 rtk git status --short
-rtk git -C ../pawl status --short
+rtk git -C ../bawlt status --short
 ```
 
-Expected: both outputs empty. If `../pawl` is not the selected clean checkout, stop and update every Pawl path plus the application workspace paths before continuing.
+Expected: both outputs empty. If `../bawlt` is not the selected clean checkout, stop and update every Bawlt path plus the application workspace paths before continuing.
 
 ---
 
@@ -149,9 +149,9 @@ Expected: both outputs empty. If `../pawl` is not the selected clean checkout, s
 - Delete: `src/messageProcessorHandler.ts`
 - Delete: `src/sendWelcomeMessageHandler.ts`
 - Replace: `tests/integration.test.ts`
-- Modify: `../pawl/tsconfig.json`
-- Modify: `../pawl/packages/lambda/src/dynamodb-streams-handler.ts`
-- Modify: `../pawl/packages/lambda/tests/dynamodb-streams.test.ts`
+- Modify: `../bawlt/tsconfig.json`
+- Modify: `../bawlt/packages/lambda/src/dynamodb-streams-handler.ts`
+- Modify: `../bawlt/packages/lambda/tests/dynamodb-streams.test.ts`
 
 - [ ] **Step 1: Capture the failing baseline**
 
@@ -159,14 +159,14 @@ Run:
 
 ```bash
 rtk tsc --noEmit
-cd ../pawl && rtk tsc -p packages/lambda/tsconfig.build.json --noEmit
+cd ../bawlt && rtk tsc -p packages/lambda/tsconfig.build.json --noEmit
 ```
 
-Expected application failures include numeric `durableConfig.executionTimeout`, undefined `sendWelcomeMessageHandler`, and the Pawl DynamoDB stream return type. Pawl may additionally report the TypeScript 6 `baseUrl` deprecation.
+Expected application failures include numeric `durableConfig.executionTimeout`, undefined `sendWelcomeMessageHandler`, and the Bawlt DynamoDB stream return type. Bawlt may additionally report the TypeScript 6 `baseUrl` deprecation.
 
 - [ ] **Step 2: Add a regression test for void DynamoDB stream callbacks**
 
-Extend `../pawl/packages/lambda/tests/dynamodb-streams.test.ts`:
+Extend `../bawlt/packages/lambda/tests/dynamodb-streams.test.ts`:
 
 ```ts
 it("accepts callbacks that return void", async () => {
@@ -185,13 +185,13 @@ it("accepts callbacks that return void", async () => {
 Run:
 
 ```bash
-cd ../pawl && rtk test bun test packages/lambda/tests/dynamodb-streams.test.ts
-cd ../pawl && rtk tsc -p packages/lambda/tsconfig.build.json --noEmit
+cd ../bawlt && rtk test bun test packages/lambda/tests/dynamodb-streams.test.ts
+cd ../bawlt && rtk tsc -p packages/lambda/tsconfig.build.json --noEmit
 ```
 
 Expected: runtime test may pass, but type-check fails on the obsolete `@ts-expect-error` and incompatible callback result.
 
-- [ ] **Step 4: Fix the Pawl handler type minimally**
+- [ ] **Step 4: Fix the Bawlt handler type minimally**
 
 Change the factory result to `void | DynamoDBBatchResponse`, remove `@ts-expect-error`, and return:
 
@@ -202,14 +202,14 @@ return handlerFactory<DynamoDBStreamEvent, void | DynamoDBBatchResponse>(
 );
 ```
 
-Update the declared `HandlerWithHooks` result type to the same union. In `../pawl/tsconfig.json`, replace incorrect package paths with `packages/.../index.ts` entries and remove `baseUrl` by using relative `paths` supported by the selected TypeScript configuration, or set the minimum documented TS6 migration option proven by the type-check. Do not silence unrelated errors globally.
+Update the declared `HandlerWithHooks` result type to the same union. In `../bawlt/tsconfig.json`, replace incorrect package paths with `packages/.../index.ts` entries and remove `baseUrl` by using relative `paths` supported by the selected TypeScript configuration, or set the minimum documented TS6 migration option proven by the type-check. Do not silence unrelated errors globally.
 
 - [ ] **Step 5: Replace the broken application scaffold with a compiling empty stack**
 
 Rename `stacks/stack.ts` to `stacks/reviewer-stack.ts` and use:
 
 ```ts
-import { type Construct, Stack } from "@pawl/cdk";
+import { type Construct, Stack } from "@bawlt/cdk";
 
 export class DurableLambdaReviewerStack extends Stack {
   constructor(scope: Construct, id: string) {
@@ -240,8 +240,8 @@ Delete `tests/integration.test.ts`.
 Run:
 
 ```bash
-cd ../pawl && rtk test bun test packages/lambda/tests/dynamodb-streams.test.ts
-cd ../pawl && rtk tsc -p packages/lambda/tsconfig.build.json --noEmit
+cd ../bawlt && rtk test bun test packages/lambda/tests/dynamodb-streams.test.ts
+cd ../bawlt && rtk tsc -p packages/lambda/tsconfig.build.json --noEmit
 rtk tsc --noEmit
 rtk test bun test
 ```
@@ -251,8 +251,8 @@ Expected: all focused commands pass.
 - [ ] **Step 8: Commit each repository separately**
 
 ```bash
-rtk git -C ../pawl add tsconfig.json packages/lambda/src/dynamodb-streams-handler.ts packages/lambda/tests/dynamodb-streams.test.ts
-rtk git -C ../pawl commit -m "fix(lambda): restore strict stream handler types"
+rtk git -C ../bawlt add tsconfig.json packages/lambda/src/dynamodb-streams-handler.ts packages/lambda/tests/dynamodb-streams.test.ts
+rtk git -C ../bawlt commit -m "fix(lambda): restore strict stream handler types"
 rtk git add -A package.json stacks src tests
 rtk git commit -m "fix: replace broken reviewer scaffold baseline"
 ```
@@ -263,13 +263,13 @@ rtk git commit -m "fix: replace broken reviewer scaffold baseline"
 
 **Files:**
 
-- Modify: `../pawl/packages/lambda/package.json`
-- Modify: `../pawl/package.json`
-- Create: `../pawl/packages/lambda/tests/durable-sdk-contract.test.ts`
+- Modify: `../bawlt/packages/lambda/package.json`
+- Modify: `../bawlt/package.json`
+- Create: `../bawlt/packages/lambda/tests/durable-sdk-contract.test.ts`
 - Create: `docs/spikes/aws-durable-contract.md`
-- Modify: `../pawl/bun.lock`
+- Modify: `../bawlt/bun.lock`
 
-- [ ] **Step 1: Pin supported SDK versions in the Pawl catalog**
+- [ ] **Step 1: Pin supported SDK versions in the Bawlt catalog**
 
 Add catalog entries for:
 
@@ -281,7 +281,7 @@ Add catalog entries for:
 
 Runtime 2.1.0 is intentional because testing SDK 1.1.3 declares support for runtime versions `>=1.0.1 <=2.1.0`; runtime 2.2.0 must wait for a compatible testing release.
 
-Add the runtime SDK to `@pawl/lambda` dependencies and the testing SDK to dev dependencies.
+Add the runtime SDK to `@bawlt/lambda` dependencies and the testing SDK to dev dependencies.
 
 - [ ] **Step 2: Install and write the failing contract test**
 
@@ -325,7 +325,7 @@ test("supports replay-safe steps, timers, and callbacks", async () => {
 - [ ] **Step 3: Run RED, correct only verified API mismatches, then run GREEN**
 
 ```bash
-cd ../pawl && rtk test bun test packages/lambda/tests/durable-sdk-contract.test.ts
+cd ../bawlt && rtk test bun test packages/lambda/tests/durable-sdk-contract.test.ts
 ```
 
 Expected: initial failure before dependencies are installed; then PASS using the exact installed APIs. Do not invent compatibility wrappers for APIs not exposed by the pinned version.
@@ -345,21 +345,21 @@ Also record that durable execution names must be unique within a function and pr
 - [ ] **Step 5: Commit**
 
 ```bash
-rtk git -C ../pawl add package.json packages/lambda/package.json packages/lambda/tests/durable-sdk-contract.test.ts bun.lock
-rtk git -C ../pawl commit -m "test(lambda): pin durable execution SDK contract"
+rtk git -C ../bawlt add package.json packages/lambda/package.json packages/lambda/tests/durable-sdk-contract.test.ts bun.lock
+rtk git -C ../bawlt commit -m "test(lambda): pin durable execution SDK contract"
 rtk git add docs/spikes/aws-durable-contract.md
 rtk git commit -m "docs: record durable execution API contract"
 ```
 
 ---
 
-### Task 3: Add the Pawl durable Lambda construct
+### Task 3: Add the Bawlt durable Lambda construct
 
 **Files:**
 
-- Create: `../pawl/packages/cdk/src/durable-lambda-function.ts`
-- Create: `../pawl/packages/cdk/tests/durable-lambda-function.test.ts`
-- Modify: `../pawl/packages/cdk/index.ts`
+- Create: `../bawlt/packages/cdk/src/durable-lambda-function.ts`
+- Create: `../bawlt/packages/cdk/tests/durable-lambda-function.test.ts`
+- Modify: `../bawlt/packages/cdk/index.ts`
 
 - [ ] **Step 1: Write failing CDK assertions**
 
@@ -368,14 +368,14 @@ Assert `AWS::Lambda::Function.DurableConfig` contains `ExecutionTimeout: 2592000
 - [ ] **Step 2: Run RED**
 
 ```bash
-cd ../pawl && rtk test bun test packages/cdk/tests/durable-lambda-function.test.ts
+cd ../bawlt && rtk test bun test packages/cdk/tests/durable-lambda-function.test.ts
 ```
 
 Expected: FAIL because `DurableLambdaFunction` is not exported.
 
 - [ ] **Step 3: Implement the minimal construct**
 
-Use an interface based on Pawl-owned values rather than leaking raw CDK props:
+Use an interface based on Bawlt-owned values rather than leaking raw CDK props:
 
 ```ts
 export const DurableLambdaConfigSchema = z.object({
@@ -396,13 +396,13 @@ export class DurableLambdaFunction extends LambdaFunction {
 }
 ```
 
-Grant helpers must cover invoking a named execution, reading/listing execution status, signaling callbacks, and stopping an execution. They accept Pawl `LambdaFunction` targets and attach policies internally.
+Grant helpers must cover invoking a named execution, reading/listing execution status, signaling callbacks, and stopping an execution. They accept Bawlt `LambdaFunction` targets and attach policies internally.
 
 - [ ] **Step 4: Export and verify GREEN**
 
 ```bash
-cd ../pawl && rtk test bun test packages/cdk/tests/durable-lambda-function.test.ts
-cd ../pawl && rtk tsc -p packages/cdk/tsconfig.build.json --noEmit
+cd ../bawlt && rtk test bun test packages/cdk/tests/durable-lambda-function.test.ts
+cd ../bawlt && rtk tsc -p packages/cdk/tsconfig.build.json --noEmit
 ```
 
 Expected: PASS.
@@ -410,35 +410,35 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-rtk git -C ../pawl add packages/cdk/src/durable-lambda-function.ts packages/cdk/tests/durable-lambda-function.test.ts packages/cdk/index.ts
-rtk git -C ../pawl commit -m "feat(cdk): add durable Lambda construct"
+rtk git -C ../bawlt add packages/cdk/src/durable-lambda-function.ts packages/cdk/tests/durable-lambda-function.test.ts packages/cdk/index.ts
+rtk git -C ../bawlt commit -m "feat(cdk): add durable Lambda construct"
 ```
 
 ---
 
-### Task 4: Add the Pawl general DynamoDB state-table construct
+### Task 4: Add the Bawlt general DynamoDB state-table construct
 
 **Files:**
 
-- Create: `../pawl/packages/cdk/src/dynamodb-table.ts`
-- Create: `../pawl/packages/cdk/tests/dynamodb-table.test.ts`
-- Modify: `../pawl/packages/cdk/index.ts`
+- Create: `../bawlt/packages/cdk/src/dynamodb-table.ts`
+- Create: `../bawlt/packages/cdk/tests/dynamodb-table.test.ts`
+- Modify: `../bawlt/packages/cdk/index.ts`
 
 - [ ] **Step 1: Write failing construct tests**
 
-Assert an on-demand table with string `pk`/`sk`, AWS-owned encryption, point-in-time recovery, TTL attribute `expiresAt`, deletion protection/removal policy controlled by stage, tags, alarms, and generated read/write IAM for supplied Pawl Lambdas. Assert invalid duplicate keys/empty TTL fail Zod validation.
+Assert an on-demand table with string `pk`/`sk`, AWS-owned encryption, point-in-time recovery, TTL attribute `expiresAt`, deletion protection/removal policy controlled by stage, tags, alarms, and generated read/write IAM for supplied Bawlt Lambdas. Assert invalid duplicate keys/empty TTL fail Zod validation.
 
 - [ ] **Step 2: Run RED**
 
 ```bash
-cd ../pawl && rtk test bun test packages/cdk/tests/dynamodb-table.test.ts
+cd ../bawlt && rtk test bun test packages/cdk/tests/dynamodb-table.test.ts
 ```
 
 Expected: FAIL because the construct is missing.
 
 - [ ] **Step 3: Implement `DynamoDbTable`**
 
-Expose Pawl-owned props:
+Expose Bawlt-owned props:
 
 ```ts
 const KeySchema = z.object({
@@ -455,12 +455,12 @@ const DynamoDbTablePropsSchema = z.object({
 });
 ```
 
-Create the CDK table only inside this Pawl construct. Implement `grantRead`, `grantWrite`, and `grantReadWrite` against Pawl Lambda constructs; do not copy the stream construct's placeholder permission method.
+Create the CDK table only inside this Bawlt construct. Implement `grantRead`, `grantWrite`, and `grantReadWrite` against Bawlt Lambda constructs; do not copy the stream construct's placeholder permission method.
 
 - [ ] **Step 4: Verify GREEN**
 
 ```bash
-cd ../pawl && rtk test bun test packages/cdk/tests/dynamodb-table.test.ts
+cd ../bawlt && rtk test bun test packages/cdk/tests/dynamodb-table.test.ts
 ```
 
 Expected: PASS with no unsuppressed cdk-nag errors.
@@ -468,25 +468,25 @@ Expected: PASS with no unsuppressed cdk-nag errors.
 - [ ] **Step 5: Commit**
 
 ```bash
-rtk git -C ../pawl add packages/cdk/src/dynamodb-table.ts packages/cdk/tests/dynamodb-table.test.ts packages/cdk/index.ts
-rtk git -C ../pawl commit -m "feat(cdk): add durable state table construct"
+rtk git -C ../bawlt add packages/cdk/src/dynamodb-table.ts packages/cdk/tests/dynamodb-table.test.ts packages/cdk/index.ts
+rtk git -C ../bawlt commit -m "feat(cdk): add durable state table construct"
 ```
 
 ---
 
-### Task 5: Add Pawl CodeBuild and CodeCommit event constructs
+### Task 5: Add Bawlt CodeBuild and CodeCommit event constructs
 
 **Files:**
 
-- Create: `../pawl/packages/cdk/src/codebuild-project.ts`
-- Create: `../pawl/packages/cdk/tests/codebuild-project.test.ts`
-- Create: `../pawl/packages/cdk/src/codecommit-review-events.ts`
-- Create: `../pawl/packages/cdk/tests/codecommit-review-events.test.ts`
-- Modify: `../pawl/packages/cdk/index.ts`
+- Create: `../bawlt/packages/cdk/src/codebuild-project.ts`
+- Create: `../bawlt/packages/cdk/tests/codebuild-project.test.ts`
+- Create: `../bawlt/packages/cdk/src/codecommit-review-events.ts`
+- Create: `../bawlt/packages/cdk/tests/codecommit-review-events.test.ts`
+- Modify: `../bawlt/packages/cdk/index.ts`
 
 - [ ] **Step 1: Write the failing CodeBuild test**
 
-Assert one project per repository with CodeCommit source, no privileged Docker, no secrets, bounded compute/timeout, encrypted CloudWatch logs, no broad managed policy, and grants limited to `StartBuild`, `BatchGetBuilds`, and bounded log reads for the durable reviewer. Assert private-subnet placement, a Pawl-created security group with `allowAllOutbound: false`, no `0.0.0.0/0` or `::/0` egress, and package access only through configured CodeArtifact/VPC endpoints or an explicitly deployment-approved registry endpoint.
+Assert one project per repository with CodeCommit source, no privileged Docker, no secrets, bounded compute/timeout, encrypted CloudWatch logs, no broad managed policy, and grants limited to `StartBuild`, `BatchGetBuilds`, and bounded log reads for the durable reviewer. Assert private-subnet placement, a Bawlt-created security group with `allowAllOutbound: false`, no `0.0.0.0/0` or `::/0` egress, and package access only through configured CodeArtifact/VPC endpoints or an explicitly deployment-approved registry endpoint.
 
 - [ ] **Step 2: Write the failing CodeCommit event test**
 
@@ -495,22 +495,22 @@ Assert rules on the default bus for `onPullRequestStateChange` and `onCommentOnP
 - [ ] **Step 3: Run RED**
 
 ```bash
-cd ../pawl && rtk test bun test packages/cdk/tests/codebuild-project.test.ts packages/cdk/tests/codecommit-review-events.test.ts
+cd ../bawlt && rtk test bun test packages/cdk/tests/codebuild-project.test.ts packages/cdk/tests/codecommit-review-events.test.ts
 ```
 
 Expected: FAIL because both exports are missing.
 
 - [ ] **Step 4: Implement both constructs**
 
-`CodeBuildProject` accepts repository name, timeout, compute-size enum, log retention, and a required production network/package policy. The network policy identifies an existing VPC and private subnets; Pawl creates a dedicated security group with `allowAllOutbound: false` and adds only configured VPC endpoint/prefix-list egress. Package registry configuration is deployment-owned (prefer CodeArtifact with an approved upstream), never supplied by pull-request content or base-branch commands. A deliberately public test mode must be explicit and rejected for `stage=prod`. The construct exposes `projectName`, `projectArn`, `logGroupName`, and `grantRunAndRead(reviewer)`.
+`CodeBuildProject` accepts repository name, timeout, compute-size enum, log retention, and a required production network/package policy. The network policy identifies an existing VPC and private subnets; Bawlt creates a dedicated security group with `allowAllOutbound: false` and adds only configured VPC endpoint/prefix-list egress. Package registry configuration is deployment-owned (prefer CodeArtifact with an approved upstream), never supplied by pull-request content or base-branch commands. A deliberately public test mode must be explicit and rejected for `stage=prod`. The construct exposes `projectName`, `projectArn`, `logGroupName`, and `grantRunAndRead(reviewer)`.
 
 `CodeCommitReviewEvents` imports a repository by name, wires native repository rules to the router Lambda, filters no identities at infrastructure level, and exposes `grantRead`, `grantComment`, and `grantConfigRead` methods. Application runtime performs authoritative author filtering.
 
 - [ ] **Step 5: Verify GREEN**
 
 ```bash
-cd ../pawl && rtk test bun test packages/cdk/tests/codebuild-project.test.ts packages/cdk/tests/codecommit-review-events.test.ts
-cd ../pawl && rtk tsc -p packages/cdk/tsconfig.build.json --noEmit
+cd ../bawlt && rtk test bun test packages/cdk/tests/codebuild-project.test.ts packages/cdk/tests/codecommit-review-events.test.ts
+cd ../bawlt && rtk tsc -p packages/cdk/tsconfig.build.json --noEmit
 ```
 
 Expected: PASS.
@@ -518,22 +518,22 @@ Expected: PASS.
 - [ ] **Step 6: Commit**
 
 ```bash
-rtk git -C ../pawl add packages/cdk/src packages/cdk/tests packages/cdk/index.ts
-rtk git -C ../pawl commit -m "feat(cdk): add review event and check runner constructs"
+rtk git -C ../bawlt add packages/cdk/src packages/cdk/tests packages/cdk/index.ts
+rtk git -C ../bawlt commit -m "feat(cdk): add review event and check runner constructs"
 ```
 
 ---
 
-### Task 6: Add the Pawl durable handler wrapper
+### Task 6: Add the Bawlt durable handler wrapper
 
 **Files:**
 
-- Create: `../pawl/packages/lambda/src/durable-handler.ts`
-- Create: `../pawl/packages/lambda/tests/durable-handler.test.ts`
-- Modify: `../pawl/packages/lambda/src/base/handler-factory.ts`
-- Modify: `../pawl/packages/lambda/src/eventbridge-handler.ts`
-- Modify: `../pawl/packages/lambda/tests/eventbridge-handler.test.ts`
-- Modify: `../pawl/packages/lambda/index.ts`
+- Create: `../bawlt/packages/lambda/src/durable-handler.ts`
+- Create: `../bawlt/packages/lambda/tests/durable-handler.test.ts`
+- Modify: `../bawlt/packages/lambda/src/base/handler-factory.ts`
+- Modify: `../bawlt/packages/lambda/src/eventbridge-handler.ts`
+- Modify: `../bawlt/packages/lambda/tests/eventbridge-handler.test.ts`
+- Modify: `../bawlt/packages/lambda/index.ts`
 
 - [ ] **Step 1: Write the failing wrapper test**
 
@@ -542,7 +542,7 @@ Use `LocalDurableTestRunner` to assert typed input/output, one named step, one c
 - [ ] **Step 2: Run RED**
 
 ```bash
-cd ../pawl && rtk test bun test packages/lambda/tests/durable-handler.test.ts
+cd ../bawlt && rtk test bun test packages/lambda/tests/durable-handler.test.ts
 ```
 
 Expected: FAIL because `useDurableHandler` is missing.
@@ -571,8 +571,8 @@ Add a typed `logging` option to `handlerFactory`/`useEventbridgeHandler`: `"full
 - [ ] **Step 4: Export and verify GREEN**
 
 ```bash
-cd ../pawl && rtk test bun test packages/lambda/tests/durable-handler.test.ts
-cd ../pawl && rtk tsc -p packages/lambda/tsconfig.build.json --noEmit
+cd ../bawlt && rtk test bun test packages/lambda/tests/durable-handler.test.ts
+cd ../bawlt && rtk tsc -p packages/lambda/tsconfig.build.json --noEmit
 ```
 
 Expected: PASS.
@@ -580,15 +580,15 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-rtk git -C ../pawl add packages/lambda/src/durable-handler.ts packages/lambda/src/base/handler-factory.ts packages/lambda/src/eventbridge-handler.ts packages/lambda/tests/durable-handler.test.ts packages/lambda/tests/eventbridge-handler.test.ts packages/lambda/index.ts
-rtk git -C ../pawl commit -m "feat(lambda): add durable execution handler wrapper"
+rtk git -C ../bawlt add packages/lambda/src/durable-handler.ts packages/lambda/src/base/handler-factory.ts packages/lambda/src/eventbridge-handler.ts packages/lambda/tests/durable-handler.test.ts packages/lambda/tests/eventbridge-handler.test.ts packages/lambda/index.ts
+rtk git -C ../bawlt commit -m "feat(lambda): add durable execution handler wrapper"
 ```
 
 ---
 
 ### Task 7: Add the app-local CodeCommit runtime client
 
-**Important:** Do NOT create a `@pawl/codecommit` Pawl package. CodeCommit runtime SDK usage lives only in the application under `src/adapters/`. Pawl contributes CodeCommit infrastructure only through the existing `@pawl/cdk` `CodeCommitReviewEvents` construct; no runtime client is exported through `@pawl/cdk`. The full migration that removed the obsolete package is documented in `docs/superpowers/plans/2026-07-18-codecommit-runtime-boundary.md`; this task states the post-migration app-local shape so later tasks can rely on it.
+**Important:** Do NOT create a `@bawlt/codecommit` Bawlt package. CodeCommit runtime SDK usage lives only in the application under `src/adapters/`. Bawlt contributes CodeCommit infrastructure only through the existing `@bawlt/cdk` `CodeCommitReviewEvents` construct; no runtime client is exported through `@bawlt/cdk`. The full migration that removed the obsolete package is documented in `docs/superpowers/plans/2026-07-18-codecommit-runtime-boundary.md`; this task states the post-migration app-local shape so later tasks can rely on it.
 
 **Files:**
 
@@ -598,7 +598,7 @@ rtk git -C ../pawl commit -m "feat(lambda): add durable execution handler wrappe
 - Create: `tests/fixtures/codecommit/*.json`
 - Modify: `package.json` (add direct `@aws-sdk/client-codecommit` dependency)
 - Modify: `bun.lock`
-- Do NOT modify `../pawl` for this task
+- Do NOT modify `../bawlt` for this task
 
 - [ ] **Step 1: Add the direct runtime dependency**
 
@@ -666,7 +666,7 @@ rtk test bun test tests/unit/codecommit-review-client.test.ts
 rtk tsc --noEmit
 ```
 
-Expected: PASS, and the contract tests do not import `@pawl/codecommit`.
+Expected: PASS, and the contract tests do not import `@bawlt/codecommit`.
 
 - [ ] **Step 7: Commit**
 
@@ -743,7 +743,7 @@ Expected: no account IDs, ARNs, source contents, credentials, or personal commen
 
 - [ ] **Step 1: Add runtime dependencies**
 
-Add runtime dependencies `zod`, `@aws-sdk/client-codecommit`, `@aws/durable-execution-sdk-js`, `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`, `@aws-sdk/client-lambda`, `@aws-sdk/client-codebuild`, `@aws-sdk/client-cloudwatch-logs`, `@aws-sdk/client-bedrock-runtime`, and a pinned line-diff library. Add dev dependency `@aws/durable-execution-sdk-js-testing`. Do not add any `../pawl/packages/codecommit` workspace, then run:
+Add runtime dependencies `zod`, `@aws-sdk/client-codecommit`, `@aws/durable-execution-sdk-js`, `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`, `@aws-sdk/client-lambda`, `@aws-sdk/client-codebuild`, `@aws-sdk/client-cloudwatch-logs`, `@aws-sdk/client-bedrock-runtime`, and a pinned line-diff library. Add dev dependency `@aws/durable-execution-sdk-js-testing`. Do not add any `../bawlt/packages/codecommit` workspace, then run:
 
 ```bash
 rtk run 'bun install'
@@ -1138,7 +1138,7 @@ rtk git commit -m "feat: orchestrate durable pull request reviews"
 
 ---
 
-### Task 16: Assemble Pawl-only infrastructure and router handler
+### Task 16: Assemble Bawlt-only infrastructure and router handler
 
 **Files:**
 
@@ -1175,7 +1175,7 @@ Expected: FAIL because final stack and handler are absent.
 
 Validate EventBridge input with captured fixture schemas, normalize it, and call the injected router service. Use `useEventbridgeHandler(..., { logging: "metadata" })`, whose payload-safety regression test and implementation were added in Task 6. Add an application handler test proving CloudTrail fallback comment content never appears in logger arguments.
 
-- [ ] **Step 4: Compose the stack using Pawl only**
+- [ ] **Step 4: Compose the stack using Bawlt only**
 
 Allowed application imports include:
 
@@ -1187,7 +1187,7 @@ import {
   DynamoDbTable,
   LambdaFunction,
   Stack,
-} from "@pawl/cdk";
+} from "@bawlt/cdk";
 ```
 
 Do not import `aws-cdk-lib`, `constructs`, or raw CDK resource classes in application stack code. Repository list, model ARN, reviewer/bot identities, timeout, and limits come from validated CDK context/configuration.
@@ -1206,7 +1206,7 @@ Expected: PASS; synth requires Docker for NodejsFunction bundling and writes onl
 
 ```bash
 rtk git add src/handlers/event-router-handler.ts stacks/reviewer-stack.ts tests/construct cdk.json package.json bun.lock
-rtk git commit -m "feat: deploy Pawl durable reviewer infrastructure"
+rtk git commit -m "feat: deploy Bawlt durable reviewer infrastructure"
 ```
 
 ---
@@ -1244,9 +1244,9 @@ rtk run 'RUN_AWS_INTEGRATION=1 AWS_PROFILE=jolo bun test tests/aws'
 
 Expected: all acceptance scenarios pass, no success comment is posted, and resolved findings update existing comments.
 
-- [ ] **Step 4: Verify Pawl globally**
+- [ ] **Step 4: Verify Bawlt globally**
 
-From the clean Pawl worktree:
+From the clean Bawlt worktree:
 
 ```bash
 PATH="$PWD/node_modules/.bin:$PATH" rtk test bun test packages/cdk/tests packages/lambda/tests
@@ -1255,7 +1255,7 @@ rtk format packages/cdk packages/lambda
 rtk git diff --check
 ```
 
-Expected: targeted packages pass. Run broader Pawl suites only with their documented Docker/LocalStack/AgentCore prerequisites; report unrelated failures separately rather than hiding them.
+Expected: targeted packages pass. Run broader Bawlt suites only with their documented Docker/LocalStack/AgentCore prerequisites; report unrelated failures separately rather than hiding them.
 
 - [ ] **Step 5: Verify application security and deployment**
 
@@ -1270,7 +1270,7 @@ Inspect synthesized IAM for wildcard resources, source/comment logging, secrets 
 
 - [ ] **Step 6: Document operation and repository onboarding**
 
-Document `.pawl/reviewer.json`, model allowlist, repository registration, bot identities, default 30-day timeout, hard-limit behavior, replay/callback alarms, DLQ replay, execution stop procedure, cost metrics, test repository cleanup, and CodeCommit-to-GitHub adapter boundary.
+Document `.bawlt/reviewer.json`, model allowlist, repository registration, bot identities, default 30-day timeout, hard-limit behavior, replay/callback alarms, DLQ replay, execution stop procedure, cost metrics, test repository cleanup, and CodeCommit-to-GitHub adapter boundary.
 
 - [ ] **Step 7: Commit**
 
@@ -1299,11 +1299,11 @@ rtk git status --short
 rtk test bun test
 rtk tsc --noEmit
 rtk run 'bunx cdk synth'
-rtk git -C ../pawl status --short
-cd ../pawl && PATH="$PWD/node_modules/.bin:$PATH" rtk test bun test packages/lambda/tests packages/cdk/tests
-cd ../pawl && rtk run 'bun run build'
+rtk git -C ../bawlt status --short
+cd ../bawlt && PATH="$PWD/node_modules/.bin:$PATH" rtk test bun test packages/lambda/tests packages/cdk/tests
+cd ../bawlt && rtk run 'bun run build'
 rtk git diff --cached --check
-rtk git -C ../pawl diff --cached --check
+rtk git -C ../bawlt diff --cached --check
 ```
 
 Expected: tests/type-check/build/synth pass, both cached diffs are clean, and no unexpected staged/untracked artifacts exist.
@@ -1319,12 +1319,12 @@ rtk git commit -m "docs: record durable reviewer implementation evidence"
 
 - [ ] **Step 4: Present integration options**
 
-Use the `finishing-a-development-branch` skill separately for Pawl and the application. Do not merge either repository until the user chooses merge/PR/keep/cleanup and confirms the Pawl/app dependency order.
+Use the `finishing-a-development-branch` skill separately for Bawlt and the application. Do not merge either repository until the user chooses merge/PR/keep/cleanup and confirms the Bawlt/app dependency order.
 
 ## Implementation notes
 
-- The application directory must become versioned before implementation; the Pawl dirty checkout must be preserved before any writer starts.
-- Use a single writer for both repositories in dependency order: Pawl task/commit first, application task/commit second.
+- The application directory must become versioned before implementation; the Bawlt dirty checkout must be preserved before any writer starts.
+- Use a single writer for both repositories in dependency order: Bawlt task/commit first, application task/commit second.
 - Every shell command, including Git and AWS CLI, must run through `rtk`.
 - Do not replace native Lambda Durable Functions with Step Functions or a stateless event loop without a new user-approved design.
 - Do not add GitHub implementation in this plan.
@@ -1337,7 +1337,7 @@ Final clean-room run in worktree `durable-lambda-reviewer-acceptance` (branch
 `chore/final-acceptance`, HEAD `3dd7d10`): `bun test` 245 pass / 0 fail across
 29 files; `bunx tsc --noEmit` clean; `cdk synth --quiet` clean; `oxlint` clean;
 `oxfmt --check` clean; `bun install --frozen-lockfile` clean; `git diff --check`
-clean. Pawl worktree unchanged at `794e286` (only an untracked `.pi-subagents/`
+clean. Bawlt worktree unchanged at `794e286` (only an untracked `.pi-subagents/`
 session artifact).
 
 Evidence against the 17 acceptance criteria (spec §15). Criteria requiring live
@@ -1382,7 +1382,7 @@ been run in this environment.
    **[live-pending]** end-to-end merge/close.
 9. **Infrastructure failures emit alerts but no review comments.** Unit:
    `CodeBuildCheckRunner` maps FAULT/STOPPED/UNKNOWN_REPOSITORY to
-   `infrastructure-failure` (no comment path); Pawl emits CloudBuild/CodeBuild
+   `infrastructure-failure` (no comment path); Bawlt emits CloudBuild/CodeBuild
    alarms (asserted in `tests/security/synth-security.test.ts`).
    `tests/unit/codebuild-check-runner.test.ts`.
 10. **Event racing callback registration is processed exactly once.** Unit:
@@ -1409,14 +1409,14 @@ been run in this environment.
     `destinationRevision` inside `load-snapshot` step (replay-safe).
     `tests/unit/repository-config-loader.test.ts`,
     `tests/unit/workflows/reviewer-workflow.test.ts`.
-16. **Application infrastructure uses local Pawl constructs; raw CDK confined
-    to Pawl packages.** `stacks/reviewer-stack.ts` imports only `@pawl/cdk` +
+16. **Application infrastructure uses local Bawlt constructs; raw CDK confined
+    to Bawlt packages.** `stacks/reviewer-stack.ts` imports only `@bawlt/cdk` +
     `aws-cdk-lib/aws-iam` (application-level Bedrock PolicyStatement); no raw
     CDK resource classes. `grep` confirms no other `aws-cdk-lib` imports in
     `stacks/` or `src/`.
 17. **CodeCommit runtime SDK confined to app-local `CodeCommitReviewClient`.**
     `src/adapters/codecommit-review-client.ts` owns the SDK; infrastructure
-    remains in `@pawl/cdk`. `tests/unit/codecommit-review-client.test.ts`.
+    remains in `@bawlt/cdk`. `tests/unit/codecommit-review-client.test.ts`.
 
 ### Residual risks
 
@@ -1433,12 +1433,12 @@ been run in this environment.
   same review/reconcile path). The `[live-pending]` markers above are now
   satisfied for AC1/3/5/8/12/15 and partially for AC4/10; AC2/13 remain
   unit-evidenced (AC13 timeout would need a shortened-timeout stack override).
-- **Pawl fix (Task 17 live-validation finding):** `CodeBuildProject` created a
+- **Bawlt fix (Task 17 live-validation finding):** `CodeBuildProject` created a
   customer-managed KMS key for its log group but never granted the CloudWatch
   Logs service principal, so `CreateLogGroup` failed at deploy time. Fixed in
-  Pawl (`feat/durable-code-reviewer`) by adding the standard logs key-policy
+  Bawlt (`feat/durable-code-reviewer`) by adding the standard logs key-policy
   statement. The app stack deployed cleanly after the fix.
-- **Model allowlist (AC-adjacent):** `.pawl/reviewer.json`'s `review.modelId`
+- **Model allowlist (AC-adjacent):** `.bawlt/reviewer.json`'s `review.modelId`
   is loaded but not used; the Bedrock model comes from the stack env var.
   Per-repo model selection within an allowlist is deferred.
 - **Prod network policy:** the default `public-test` CodeBuild policy is

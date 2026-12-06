@@ -1,8 +1,8 @@
-import type { PawlApp, TranscriptRole } from "../tui/app";
-import type { PawlConversationState, PawlLine } from "./reducer";
+import type { BawltApp, TranscriptRole } from "../tui/app";
+import type { BawltConversationState, BawltLine } from "./reducer";
 
 /**
- * The narrow sink adapter between the Pawl-owned reduced conversation state
+ * The narrow sink adapter between the Bawlt-owned reduced conversation state
  * (Task 5) and the existing OpenTUI shell (`src/tui/app.ts`, clean baseline).
  *
  * It owns only translation: reduced lines are diffed into app append/update
@@ -19,21 +19,21 @@ export interface RestoredLine {
 }
 
 export interface TuiViewOptions {
-	readonly app: PawlApp;
+	readonly app: BawltApp;
 	/** Called with the owned busy state whenever it changes. */
 	readonly onBusy?: (busy: boolean) => void;
 }
 
-export interface PawlTuiView {
+export interface BawltTuiView {
 	/** Applies one reduced conversation state to the app. */
-	apply(state: PawlConversationState): void;
+	apply(state: BawltConversationState): void;
 	/** Renders recovered history (closed lines) before any live event. */
 	restore(lines: readonly RestoredLine[]): void;
 }
 
-const lineRole = (line: PawlLine): TranscriptRole => line.role;
+const lineRole = (line: BawltLine): TranscriptRole => line.role;
 
-export function createTuiView(options: TuiViewOptions): PawlTuiView {
+export function createTuiView(options: TuiViewOptions): BawltTuiView {
 	const { app, onBusy } = options;
 	/** Number of state-driven lines materialized in the transcript. */
 	let rendered = 0;
@@ -45,7 +45,7 @@ export function createTuiView(options: TuiViewOptions): PawlTuiView {
 	/** Last busy value forwarded, so the callback fires on change only. */
 	let lastBusy: boolean = false;
 
-	const apply = (state: PawlConversationState): void => {
+	const apply = (state: BawltConversationState): void => {
 		const lines = state.lines;
 		for (let index = rendered; index < lines.length; index += 1) {
 			const line = lines[index];

@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { type Construct, Stack, WebFunction } from "@pawl/cdk";
+import { type Construct, Stack, WebFunction } from "@bawlt/cdk";
 
 export class LambdaWebFunctionStack extends Stack {
 	constructor(scope: Construct, id: string) {

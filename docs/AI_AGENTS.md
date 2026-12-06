@@ -1,10 +1,10 @@
-# Using AI Coding Agents with pawl
+# Using AI Coding Agents with bawlt
 
 This guide explains how to use AI coding agents effectively in this repository. The instructions are tool-agnostic — they work with any AI coding assistant.
 
 ## Supported Tools & Configuration
 
-pawl provides configuration files that major AI coding tools read automatically:
+bawlt provides configuration files that major AI coding tools read automatically:
 
 | File | Read by |
 |------|---------|
@@ -59,7 +59,7 @@ What the agent should do:
 
 ### Running a Well-Architected Review
 
-Using the pawl CLI:
+Using the bawlt CLI:
 ```bash
 cd packages/cli
 bun run index.ts

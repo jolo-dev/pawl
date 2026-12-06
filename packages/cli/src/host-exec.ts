@@ -1,13 +1,13 @@
 import { spawn } from "node:child_process";
-import { type ExecFn, PawlHarness } from "./harness";
+import { BawltHarness, type ExecFn } from "./harness";
 import { projectDir } from "./project-dir";
 
 /**
  * Build an {@link ExecFn} that runs commands on the host in `cwd`.
  *
  * Authored eve tools run in the app runtime — not the sandbox — so a
- * `PawlHarness` constructed inside a tool operates on the user's real project
- * directory. Commands that exit nonzero reject, which `PawlHarness` already
+ * `BawltHarness` constructed inside a tool operates on the user's real project
+ * directory. Commands that exit nonzero reject, which `BawltHarness` already
  * treats as "file absent / directory unreadable".
  *
  * Built on `node:child_process` rather than `Bun.spawn` because eve bundles
@@ -42,11 +42,11 @@ export function createHostExec(cwd: string): ExecFn {
 }
 
 /**
- * A `PawlHarness` bound to the project the agent is operating on.
+ * A `BawltHarness` bound to the project the agent is operating on.
  *
- * Every pawl tool needs the same wiring; centralising it keeps the tools to a
+ * Every bawlt tool needs the same wiring; centralising it keeps the tools to a
  * single line and gives tests one seam to substitute.
  */
-export function createPawlHarness(cwd: string = projectDir()): PawlHarness {
-	return new PawlHarness({ cwd, exec: createHostExec(cwd) });
+export function createBawltHarness(cwd: string = projectDir()): BawltHarness {
+	return new BawltHarness({ cwd, exec: createHostExec(cwd) });
 }

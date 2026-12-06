@@ -67,7 +67,7 @@ export const defaultCodeCommitInitDeps: CodeCommitInitDeps = {
 };
 
 /**
- * Orchestrate the full `pawl init codecommit` pipeline.
+ * Orchestrate the full `bawlt init codecommit` pipeline.
  *
  * TTY pipeline:
  * 1. parse flags

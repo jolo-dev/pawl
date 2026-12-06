@@ -41,7 +41,7 @@ export class BedrockStreamError extends Error {
 }
 
 /**
- * Cross-region inference-profile scopes Pawl recognises. Mirrors
+ * Cross-region inference-profile scopes Bawlt recognises. Mirrors
  * `SCOPES` in `src/bedrock-models.ts`, which is not imported here to keep the
  * runtime import graph free of the Bedrock control-plane client.
  */
@@ -88,7 +88,7 @@ export function assertCompleteModelMetadata(
 }
 
 /**
- * Resolve the exact selected model id against the live-approved Pawl chat
+ * Resolve the exact selected model id against the live-approved Bawlt chat
  * catalog and the installed pi-ai Bedrock provider catalog. Catalog base
  * metadata may be cloned with the exact selected inference-profile id, but
  * invocation must never substitute the base id.
@@ -116,7 +116,7 @@ export function resolveApprovedBedrockModel(
 	if (BEDROCK_CHAT_CATALOG[baseId] === undefined) {
 		throw new BedrockStreamError(
 			"unsupported-model",
-			`Model ${id} is not in the Pawl approved chat catalog`,
+			`Model ${id} is not in the Bawlt approved chat catalog`,
 		);
 	}
 	const catalog = amazonBedrockProvider().getModels();

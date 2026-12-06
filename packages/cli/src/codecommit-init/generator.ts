@@ -73,7 +73,7 @@ export function renderCodeCommitTemplateFiles(
 		: "";
 
 	const autoReviewSection = config.autoReviewer
-		? "\n## Auto-review\n\nThis project deploys the Pawl durable auto-reviewer for pull requests.\n"
+		? "\n## Auto-review\n\nThis project deploys the Bawlt durable auto-reviewer for pull requests.\n"
 		: "";
 
 	const variables: Record<string, string> = {
@@ -136,7 +136,7 @@ import {
   CodeCommit,
   type Construct,
   Stack,
-} from "@pawl/cdk";
+} from "@bawlt/cdk";
 
 export class CodeCommitStack extends Stack {
   constructor(scope: Construct, id: string) {
@@ -159,7 +159,7 @@ export class CodeCommitStack extends Stack {
 function renderTestTemplate(variables: Record<string, string>): string {
 	const repoName = variables.repositoryName ?? "my-repo";
 	return `import { describe, expect, test } from "bun:test";
-import { App, Template } from "@pawl/cdk";
+import { App, Template } from "@bawlt/cdk";
 import { CodeCommitStack } from "../stacks/codecommit-stack";
 
 describe("CodeCommitStack", () => {
@@ -181,7 +181,7 @@ describe("CodeCommitStack", () => {
 }
 
 /**
- * Generate a Pawl CodeCommit project atomically.
+ * Generate a Bawlt CodeCommit project atomically.
  *
  * Writes all template files into a temporary sibling directory and renames it
  * to the final destination only after every write succeeds. On failure the

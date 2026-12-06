@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { RGBA, TextRenderable } from "@opentui/core";
 import { createTestRenderer } from "@opentui/core/testing";
-import { createPawlApp, type PawlApp } from "../src/tui/app";
-import { PAWL_ASCII_LOGO } from "../src/tui/ascii-logo";
+import { type BawltApp, createBawltApp } from "../src/tui/app";
+import { BAWLT_ASCII_LOGO } from "../src/tui/ascii-logo";
 import { createInputQueue, createTuiPrompter } from "../src/tui/prompter";
-import { PAWL_TAGLINE, PAWL_WORDMARK } from "../src/tui/theme";
+import { BAWLT_TAGLINE, BAWLT_WORDMARK } from "../src/tui/theme";
 
 /**
  * OpenTUI's test renderer runs the real CliRenderer against native in-memory
@@ -14,11 +14,11 @@ import { PAWL_TAGLINE, PAWL_WORDMARK } from "../src/tui/theme";
 type Setup = Awaited<ReturnType<typeof createTestRenderer>>;
 
 let setup: Setup | undefined;
-let app: PawlApp | undefined;
+let app: BawltApp | undefined;
 
 async function mount(options?: { onSubmit?: (text: string) => void }) {
 	setup = await createTestRenderer({ width: 60, height: 18 });
-	app = createPawlApp({
+	app = createBawltApp({
 		renderer: setup.renderer,
 		onSubmit: options?.onSubmit,
 	});
@@ -37,24 +37,24 @@ afterEach(() => {
 	app = undefined;
 });
 
-describe("pawl terminal shell", () => {
+describe("bawlt terminal shell", () => {
 	test("uses a compact text-only header instead of an image", async () => {
 		const { app: shell } = await mount();
 		const header = shell.root
 			.getChildren()
-			.find((child) => child.id === "pawl-header");
+			.find((child) => child.id === "bawlt-header");
 		expect(header?.height).toBe(1);
 		expect(header?.getChildren().map((child) => child.id)).toEqual([
-			"pawl-wordmark",
-			"pawl-tagline",
+			"bawlt-wordmark",
+			"bawlt-tagline",
 		]);
 	});
 
 	test("shows the wordmark and tagline in the header", async () => {
 		await mount();
 
-		expect(frame()).toContain(PAWL_WORDMARK);
-		expect(frame()).toContain(PAWL_TAGLINE);
+		expect(frame()).toContain(BAWLT_WORDMARK);
+		expect(frame()).toContain(BAWLT_TAGLINE);
 	});
 
 	test("starts with an empty transcript and the prompt visible", async () => {
@@ -114,7 +114,7 @@ describe("pawl terminal shell", () => {
 describe("chat output and composer", () => {
 	test("pulses gently only while busy, without restarting on streamed updates", async () => {
 		const { setup: mounted, app: shell } = await mount();
-		const watermark = shell.root.findDescendantById("pawl-watermark");
+		const watermark = shell.root.findDescendantById("bawlt-watermark");
 		if (!(watermark instanceof TextRenderable))
 			throw new Error("missing watermark");
 		// Keep native rendering manual and advance the registered callback deterministically.
@@ -199,7 +199,7 @@ describe("chat output and composer", () => {
 			expect(removeFrame).toHaveBeenCalledTimes(1);
 			shell.setBusy(true);
 			expect(mounted.renderer.liveRequestCount).toBe(0);
-			const replacement = createPawlApp({ renderer: mounted.renderer });
+			const replacement = createBawltApp({ renderer: mounted.renderer });
 			mounted.renderer.root.add(replacement.root);
 			replacement.setBusy(true);
 			mounted.renderer.destroy();
@@ -213,13 +213,13 @@ describe("chat output and composer", () => {
 	test("anchors the wine-coloured ASCII art bottom-right, cropping it inside the output viewport", async () => {
 		const { setup: mounted, app: shell } = await mount();
 		const watermark =
-			shell.transcript.parent?.findDescendantById("pawl-watermark");
+			shell.transcript.parent?.findDescendantById("bawlt-watermark");
 		expect(watermark).toBeInstanceOf(TextRenderable);
 		if (!(watermark instanceof TextRenderable))
 			throw new Error("missing watermark");
 		expect(watermark.selectable).toBe(false);
 		expect(watermark.fg).toEqual(RGBA.fromHex("#722F37"));
-		const artwork = PAWL_ASCII_LOGO.split("\n");
+		const artwork = BAWLT_ASCII_LOGO.split("\n");
 		for (const [width, height] of [
 			[200, 60],
 			[60, 18],
@@ -286,11 +286,11 @@ describe("chat output and composer", () => {
 		const { setup: mounted, app: shell } = await mount();
 		const body = shell.root
 			.getChildren()
-			.find((child) => child.id === "pawl-body");
+			.find((child) => child.id === "bawlt-body");
 		const resources = body
 			?.getChildren()
-			.find((child) => child.id === "pawl-resources");
-		const chat = body?.getChildren().find((child) => child.id === "pawl-chat");
+			.find((child) => child.id === "bawlt-resources");
+		const chat = body?.getChildren().find((child) => child.id === "bawlt-chat");
 		if (!resources || !chat) throw new Error("missing panes");
 		shell.setResources([{ text: "AWS resources", kind: "resource" }]);
 		const resource = resources.getChildren()[0];
@@ -461,7 +461,7 @@ describe("submitting input", () => {
 	test("keeps a full-width editor below a long transcript on resize", async () => {
 		const { setup: mounted, app: shell } = await mount();
 		const chat = shell.input.parent?.parent;
-		expect(chat?.id).toBe("pawl-chat");
+		expect(chat?.id).toBe("bawlt-chat");
 		if (!chat) throw new Error("input has no chat parent");
 		for (let index = 0; index < 50; index++) {
 			shell.append("assistant", `Resource ${index}: ${"details ".repeat(20)}`);

@@ -21,7 +21,7 @@ import {
 
 const directories: string[] = [];
 const project = () => {
-	const path = mkdtempSync(join(tmpdir(), "pawl-context-test-"));
+	const path = mkdtempSync(join(tmpdir(), "bawlt-context-test-"));
 	directories.push(path);
 	return path;
 };

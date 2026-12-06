@@ -23,7 +23,7 @@ describe("buildConversation", () => {
 			comment({ id: "h1", body: "Is this safe?" }),
 			comment({
 				id: "f1",
-				body: `<!-- pawl:eval -->\n**critical**\n...\n---\n${SIG}`,
+				body: `<!-- bawlt:eval -->\n**critical**\n...\n---\n${SIG}`,
 				findingFingerprint: "review-finding:v1:abc",
 			}),
 			comment({

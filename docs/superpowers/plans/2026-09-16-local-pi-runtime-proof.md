@@ -24,7 +24,7 @@
 
 ### Starting state and commands
 
-Planning checkout: `/Users/jolo/Development/pawl`, local `main`, `1fba562802c7bb338ed3f9799dc8360c881fe38d`. Recheck at execution start. Existing dirty UI/model/pulse changes, package/lockfile `microsandbox` change and untracked local configuration are not part of this stage. Do not reset, stage, copy or commit them.
+Planning checkout: `/Users/jolo/Development/bawlt`, local `main`, `1fba562802c7bb338ed3f9799dc8360c881fe38d`. Recheck at execution start. Existing dirty UI/model/pulse changes, package/lockfile `microsandbox` change and untracked local configuration are not part of this stage. Do not reset, stage, copy or commit them.
 
 All command blocks below run from the **feature worktree root**, unless explicitly marked otherwise. Prefix shell commands with `rtk`; use `rtk proxy` when raw output/exit semantics matter. Typecheck the CLI with `rtk proxy bun run --cwd packages/cli typecheck`, not a nonexistent root TypeScript project. Record stdout **and stderr**, plus exit codes; never interpret `|| true` as a passing check.
 
@@ -41,7 +41,7 @@ Tasks execute serially, one writer per worktree. Paths in this table are relativ
 | 5 | `src/pi-runtime/{conversation,reducer,session-driver}.ts`; corresponding `tests/pi-runtime-*.test.ts` | Owned UI contract and input routing |
 | 6 | `src/pi-runtime/{policy,approval,mutation}.ts`; corresponding tests | Finite budgets, human decisions, shared mutation permit |
 | 7 | `src/pi-runtime/host-exec.ts`; `tests/pi-runtime-host-exec.test.ts` | Controlled subprocesses |
-| 8 | `src/pawl-local-files.ts`, `src/settings.ts`, `src/pi-runtime/{session-record,session-store}.ts`; corresponding tests and existing settings tests | Private paths/ignores, durable records and conservative recovery |
+| 8 | `src/bawlt-local-files.ts`, `src/settings.ts`, `src/pi-runtime/{session-record,session-store}.ts`; corresponding tests and existing settings tests | Private paths/ignores, durable records and conservative recovery |
 | 9 | `src/pi-runtime/deploy-artifact.ts`; `tests/pi-runtime-deploy-artifact.test.ts` | Immutable, supported deployment material |
 | 10 | `src/pi-runtime/agent.ts`; `tests/pi-runtime-agent.test.ts`; `tests/fixtures/pi-runtime-stream.ts` | Pi Agent integration and restored-context boundary |
 | 11 | `src/pi-runtime/tools.ts`; `tests/pi-runtime-tools.test.ts` | Representative operations behind policy |
@@ -52,23 +52,23 @@ Tasks execute serially, one writer per worktree. Paths in this table are relativ
 
 ## Task 1: Isolate, baseline, approve and pin dependencies
 
-- [ ] **1. Capture source state without modifying it.** From `/Users/jolo/Development/pawl`, record branch/HEAD/worktrees, porcelain status, binary diff and copies of the two untracked design/plan documents in a newly created scratch directory. Record the scratch path. Do not copy unrelated files into the feature worktree.
+- [ ] **1. Capture source state without modifying it.** From `/Users/jolo/Development/bawlt`, record branch/HEAD/worktrees, porcelain status, binary diff and copies of the two untracked design/plan documents in a newly created scratch directory. Record the scratch path. Do not copy unrelated files into the feature worktree.
 - [ ] **2. Create the feature worktree after reading @using-git-worktrees.** Confirm the target path/branch are unused:
 
 ```bash
-rtk git worktree add /Users/jolo/Development/pawl-pi-runtime-proof -b feat/local-pi-runtime-proof main
+rtk git worktree add /Users/jolo/Development/bawlt-pi-runtime-proof -b feat/local-pi-runtime-proof main
 ```
 
-From then on, set tool `cwd` to `/Users/jolo/Development/pawl-pi-runtime-proof`. Copy **only** the approved spec and this plan from the source checkout into their matching worktree paths. Review/commit those documents explicitly; never use `git add .`.
+From then on, set tool `cwd` to `/Users/jolo/Development/bawlt-pi-runtime-proof`. Copy **only** the approved spec and this plan from the source checkout into their matching worktree paths. Review/commit those documents explicitly; never use `git add .`.
 
 - [ ] **3. Install the existing graph with the frozen lockfile and establish the clean-worktree baseline before adding Pi.** Source dirty-checkout test counts are historical context, not the comparator for this worktree.
 
 ```bash
 rtk proxy bun install --frozen-lockfile
-rtk proxy bun test packages/cli/tests > /tmp/pawl-pi-proof-clean-cli.log 2>&1
-rtk proxy bun test > /tmp/pawl-pi-proof-clean-root.log 2>&1
-rtk proxy bun lint > /tmp/pawl-pi-proof-clean-lint.log 2>&1
-rtk proxy bun run --cwd packages/cli typecheck > /tmp/pawl-pi-proof-clean-tsc.log 2>&1
+rtk proxy bun test packages/cli/tests > /tmp/bawlt-pi-proof-clean-cli.log 2>&1
+rtk proxy bun test > /tmp/bawlt-pi-proof-clean-root.log 2>&1
+rtk proxy bun lint > /tmp/bawlt-pi-proof-clean-lint.log 2>&1
+rtk proxy bun run --cwd packages/cli typecheck > /tmp/bawlt-pi-proof-clean-tsc.log 2>&1
 rtk git status --short
 ```
 
@@ -95,7 +95,7 @@ rtk git commit -m "chore(cli): add pi runtime proof dependencies"
 
 **Files:** `src/pi-runtime/tool-schema.ts`, `tests/pi-runtime-tool-schema.test.ts` (CLI-relative).
 
-- [ ] **1. Write failing tests using a real Pi Agent/tool validation path, not just JSON-schema snapshots.** Cover current Pawl shapes: optional strings/booleans/string arrays, bounded integer, enums, defaults, string records and required object fields. Include `"2"` for a number, `"false"` for a boolean, optional `null`, unexpected keys and invalid enums. Assert both parsed values and that invalid raw inputs never enter the executor.
+- [ ] **1. Write failing tests using a real Pi Agent/tool validation path, not just JSON-schema snapshots.** Cover current Bawlt shapes: optional strings/booleans/string arrays, bounded integer, enums, defaults, string records and required object fields. Include `"2"` for a number, `"false"` for a boolean, optional `null`, unexpected keys and invalid enums. Assert both parsed values and that invalid raw inputs never enter the executor.
 - [ ] **2. Run:** `rtk proxy bun test packages/cli/tests/pi-runtime-tool-schema.test.ts`. Expected: missing module/bridge failure.
 - [ ] **3. Implement one adapter with this public shape:**
 
@@ -111,9 +111,9 @@ export function toolParameters(schema: z.ZodObject): Tool["parameters"] {
 
 Prove this assignment and the actual validator on the pinned packages. Do not fix incompatibility with an unchecked cast. A bounded keyword/schema check must reject unsupported refinements/transforms/unrepresentable shapes rather than silently advertising weaker input constraints. Use the actual supported Zod type parameters required by 4.4.3.
 
-**Task 2 Unicode compatibility clarification:** The supported string-length subset is unbounded strings and native `min_length` with minimum 0 or 1 only. Zod counts UTF-16 code units while the pinned Pi validator counts grapheme clusters: for example, `min(2)` accepts `"😀"` in Zod but rejects it in Pi. Reject all other minima, all maxima and all exact-length checks at tool registration with an actionable error; do not restrict user strings to ASCII, drop constraints or translate them. Prove `min(1)` with non-BMP emoji, decomposed combining sequences, ZWJ sequences, ordinary Unicode and empty input through the real Agent path, and retain all six current authored-schema checks. This narrower subset supersedes the initial min/max/exact-length proof; native custom `when` overrides remain outside the trusted authoring contract, with no claim to detect their provenance. Stop the gate if a required Pawl schema needs an excluded constraint.
+**Task 2 Unicode compatibility clarification:** The supported string-length subset is unbounded strings and native `min_length` with minimum 0 or 1 only. Zod counts UTF-16 code units while the pinned Pi validator counts grapheme clusters: for example, `min(2)` accepts `"😀"` in Zod but rejects it in Pi. Reject all other minima, all maxima and all exact-length checks at tool registration with an actionable error; do not restrict user strings to ASCII, drop constraints or translate them. Prove `min(1)` with non-BMP emoji, decomposed combining sequences, ZWJ sequences, ordinary Unicode and empty input through the real Agent path, and retain all six current authored-schema checks. This narrower subset supersedes the initial min/max/exact-length proof; native custom `when` overrides remain outside the trusted authoring contract, with no claim to detect their provenance. Stop the gate if a required Bawlt schema needs an excluded constraint.
 
-`definePawlTool` must install `AgentTool.prepareArguments` to run authoritative `schema.parse(raw)` **before** Pi's normalizer/coercion. Pi's later `beforeToolCall` sees normalized values and is too late to enforce strict raw Zod semantics. Parse at the executor boundary too; use the canonical parsed input for approval hashing. Zod's own default/extra-key semantics must stay consistent with the advertised schema and Pi's second validation pass.
+`defineBawltTool` must install `AgentTool.prepareArguments` to run authoritative `schema.parse(raw)` **before** Pi's normalizer/coercion. Pi's later `beforeToolCall` sees normalized values and is too late to enforce strict raw Zod semantics. Parse at the executor boundary too; use the canonical parsed input for approval hashing. Zod's own default/extra-key semantics must stay consistent with the advertised schema and Pi's second validation pass.
 
 - [ ] **4. Rerun the focused suite and CLI typecheck; compare new diagnostics to baseline.** No undeclared `typebox` import, no `any`, no duplicate hand-maintained schemas.
 - [ ] **5. Gate:** stop if plain public `Tool["parameters"]` plus Zod cannot preserve semantics. Request approval for a different bridge/dependency rather than importing a transitive package or weakening validation.
@@ -150,7 +150,7 @@ For subprocesses, **do not just export a profile and hope CDK resolves the same 
 
 **Verified 0.85.1 hazards:** scoped env lookup uses `env[name] || process.env[name]`; empty strings do not clear ambient values. A scoped/explicit profile makes the adapter ignore supplied static credentials. Bearer auth is independent of profile. `BedrockOptions` has no injected credential-provider field. The simple-stream wrapper does not promise forwarding of provider-specific profile/region options. Do not build against the old plan's empty-env assumptions.
 
-- [ ] **1. Write failing tests that execute the real public `bedrockProviderModule.stream`, intercepting its SDK boundary in an isolated test subprocess.** Use Bun `mock.module` in the fixture before loading the provider to capture the constructed `BedrockRuntimeClient` config and command. Mock only the SDK transport exports required by that module, not Pawl's provider factory; never install/import an undeclared SDK package into production code. Isolate mocks so the rest of `bun test` is not contaminated. No network is permitted in this test process.
+- [ ] **1. Write failing tests that execute the real public `bedrockProviderModule.stream`, intercepting its SDK boundary in an isolated test subprocess.** Use Bun `mock.module` in the fixture before loading the provider to capture the constructed `BedrockRuntimeClient` config and command. Mock only the SDK transport exports required by that module, not Bawlt's provider factory; never install/import an undeclared SDK package into production code. Isolate mocks so the rest of `bun test` is not contaminated. No network is permitted in this test process.
 - [ ] **2. Include the negative cases:** empty env falls through, ambient bearer token, skip-auth, different profile/static credentials, absent selected session token with an ambient token, credential expiry/refresh/account change, mismatched model region, and cancellation before credential resolution. Assert actual client credentials/auth scheme/region and actual command model ID, not just wrapper arguments.
 - [ ] **3. Run:** `rtk proxy bun test packages/cli/tests/pi-runtime-bedrock.test.ts`. Expected: FAIL.
 - [ ] **4. Implement the supported mechanism:**
@@ -159,16 +159,16 @@ For subprocesses, **do not just export a profile and hope CDK resolves the same 
   2. Use the explicit `amazonBedrockProvider()` catalog (optionally registered in a fresh `createModels()` **for lookup only**). Do not call registry auth/login/default stores or let `Models.streamSimple` resolve ambient credentials.
   3. Call public `bedrockProviderModule.stream` directly. Supply non-empty scoped `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, selected token when present, `AWS_REGION`/`AWS_DEFAULT_REGION`, and `AWS_BEDROCK_SKIP_AUTH: "0"`. Omit both `options.profile` and scoped `AWS_PROFILE`: the selected profile has already been resolved and checked; supplying it again would re-enable independent SDK resolution. The SDK's explicit credential object must win over any ambient profile; prove this at the captured client boundary.
   4. Fail closed before calling the provider if a non-empty ambient `AWS_BEARER_TOKEN_BEDROCK` exists, or if selected credentials have no session token but an ambient `AWS_SESSION_TOKEN` exists. An empty override is **not** a solution. Reject caller-supplied `apiKey`, `bearerToken` or uncontrolled env overrides; construct a trusted allowlist of stream options instead of spreading unknown options. Check on every request, not only startup. No `process.env` mutation or subprocess model server workaround.
-  5. Resolve the exact selected ID from live-approved Pawl scope membership and static metadata. Catalog base metadata may be cloned with the exact selected inference-profile ID, but invocation must never substitute the base ID. Require complete context/output metadata; absent metadata is an actionable unsupported-model result. Reject custom endpoints/ARN-region conflicts in this proof.
+  5. Resolve the exact selected ID from live-approved Bawlt scope membership and static metadata. Catalog base metadata may be cloned with the exact selected inference-profile ID, but invocation must never substitute the base ID. Require complete context/output metadata; absent metadata is an actionable unsupported-model result. Reject custom endpoints/ARN-region conflicts in this proof.
   6. Preserve medium reasoning for Nova 2 Lite via a narrow, schema-checked `onPayload` mapping to `reasoningConfig: {type: "enabled", maxReasoningEffort: "medium"}`; do not send Anthropic fields to Nova or this Nova mapping to other families. For the chosen Claude model use Pi's family-aware `reasoning: "medium"`. Test actual command bodies. Unknown reasoning behavior fails closed or is explicitly off, never guessed from catalog `reasoning: true` alone.
-  7. Return an `AssistantMessageEventStream` even for preparation failures. Encode error/abort with a final assistant message; do not reject Pi's `StreamFn` promise. Forward abort and combine it with the per-request deadline once Task 6 is available. No automatic Pawl retry of a failed model request.
+  7. Return an `AssistantMessageEventStream` even for preparation failures. Encode error/abort with a final assistant message; do not reject Pi's `StreamFn` promise. Forward abort and combine it with the per-request deadline once Task 6 is available. No automatic Bawlt retry of a failed model request.
 
 The payload hook verifies request shape/model **only**; it cannot prove signing identity. The checked snapshot plus observed SDK credential configuration is the offline identity evidence. Live STS/inference remains separate.
 
 - [ ] **5. Rerun tests and CLI typecheck; record gate evidence.** If actual public provider behavior differs or cannot use checked credentials safely, **stop here** and report it before building the rest. Do not patch Pi internals, add an unapproved SDK, change execution modes, or claim equivalent identity from profile labels.
 - [ ] **6. Commit:** `feat(cli): prove explicit pi bedrock authentication`.
 
-## Task 5: Pawl conversation, reducer and input driver
+## Task 5: Bawlt conversation, reducer and input driver
 
 **Files:** `src/pi-runtime/{conversation,reducer,session-driver}.ts`; `tests/pi-runtime-{conversation,reducer,session-driver}.test.ts`.
 
@@ -177,12 +177,12 @@ The payload hook verifies request shape/model **only**; it cannot prove signing 
 - [ ] **3. Implement this small owned boundary** (define each discriminated event/answer with Zod-derived types; never leak Eve/Pi unions):
 
 ```ts
-export interface PawlConversation {
+export interface BawltConversation {
 	readonly id: string;
 	send(text: string): Promise<{ runId: string }>;
-	answer(answer: PawlAnswer): Promise<void>;
+	answer(answer: BawltAnswer): Promise<void>;
 	cancel(runId?: string): Promise<void>;
-	events(): AsyncIterable<PawlConversationEvent>;
+	events(): AsyncIterable<BawltConversationEvent>;
 	dispose(): Promise<void>;
 }
 ```
@@ -235,11 +235,11 @@ Estimate text conservatively as UTF-8 bytes of system prompt + full model messag
 
 ## Task 8: Shared private files and session persistence
 
-**Files:** `src/pawl-local-files.ts`, `src/settings.ts`, `src/pi-runtime/{session-record,session-store}.ts`; `tests/pawl-local-files.test.ts`, `tests/pi-runtime-session-store.test.ts`; existing `tests/settings.test.ts` and `tests/tui-startup.test.ts`.
+**Files:** `src/bawlt-local-files.ts`, `src/settings.ts`, `src/pi-runtime/{session-record,session-store}.ts`; `tests/bawlt-local-files.test.ts`, `tests/pi-runtime-session-store.test.ts`; existing `tests/settings.test.ts` and `tests/tui-startup.test.ts`.
 
-- [ ] **1. Write failing private-files tests before extracting the settings helper.** Alternate settings/session/artifact writes repeatedly; assert unchanged unrelated ignore content, final effective exclusions, no repeated append churn, no credential content, and `.pawl/plan.md` stays trackable. Test symlinked `.pawl`, ignore file, sessions/artifacts directories and target/temp files. Use `git check-ignore` in fixture repos; do not manipulate the user's index.
-- [ ] **2. Run:** `rtk proxy bun test packages/cli/tests/pawl-local-files.test.ts`. Expected: FAIL.
-- [ ] **3. Extract a shared `protectPawlLocalFiles` helper.** Keep one deterministic final managed block covering `/settings.json`, `/.settings-*.tmp`, `/sessions/`, `/.sessions-*.tmp`, `/artifacts/`, `/.artifacts-*.tmp`; preserve all other user content and effective precedence over prior negations. Settings delegates to it while retaining its version-1 fields, error behavior and atomic save contract. No production entrypoint changes. Refuse symlinks; document that these checks are not a sandbox against malicious same-user filesystem races.
+- [ ] **1. Write failing private-files tests before extracting the settings helper.** Alternate settings/session/artifact writes repeatedly; assert unchanged unrelated ignore content, final effective exclusions, no repeated append churn, no credential content, and `.bawlt/plan.md` stays trackable. Test symlinked `.bawlt`, ignore file, sessions/artifacts directories and target/temp files. Use `git check-ignore` in fixture repos; do not manipulate the user's index.
+- [ ] **2. Run:** `rtk proxy bun test packages/cli/tests/bawlt-local-files.test.ts`. Expected: FAIL.
+- [ ] **3. Extract a shared `protectBawltLocalFiles` helper.** Keep one deterministic final managed block covering `/settings.json`, `/.settings-*.tmp`, `/sessions/`, `/.sessions-*.tmp`, `/artifacts/`, `/.artifacts-*.tmp`; preserve all other user content and effective precedence over prior negations. Settings delegates to it while retaining its version-1 fields, error behavior and atomic save contract. No production entrypoint changes. Refuse symlinks; document that these checks are not a sandbox against malicious same-user filesystem races.
 - [ ] **4. Write failing codec/store tests:** version/sequence/header validation; private `0700` subdirectories and `0600` records/locks; immutable project/account/region metadata; unknown format rejected; complete and interrupted messages; opaque reasoning signatures/IDs; record ordering; middle corruption versus an incomplete trailing record; write failure before intent versus after execution; concurrent writers and conservative stale-lock behavior.
 - [ ] **5. Run:** `rtk proxy bun test packages/cli/tests/pi-runtime-session-store.test.ts`. Expected: FAIL.
 - [ ] **6. Implement version-1 JSONL records with a pinned Pi message codec.** Header stores session/project/identity/model/codec version; later records carry monotonic sequence and timestamps. Runtime metadata is strict and cannot contain SDK credentials/env dumps. Validate message roles and known content shapes while preserving supported opaque provider fields byte-for-byte. Do not reject a legitimate conversation merely because the human typed a string resembling a secret; instead document transcript sensitivity. No raw provider config is recorded.
@@ -255,11 +255,11 @@ Append complete records through one queue; finish the write and sync before ackn
 
 **Files:** `src/pi-runtime/deploy-artifact.ts`, `tests/pi-runtime-deploy-artifact.test.ts`.
 
-**Supported proof subset:** top-level stack templates and asset manifests referencing **already materialized regular files** (`source.path`, packaging `file` or its file default) located within the owned assembly. Reject executable-produced assets, all Docker sources, `packaging: zip` directories, nested assemblies/unsupported manifests, symlinks and absolute/escaping references. Do not claim full Pawl deployment coverage; Stage 2 must audit real generated assets and materialize other required forms or get an explicit scope decision before cutover.
+**Supported proof subset:** top-level stack templates and asset manifests referencing **already materialized regular files** (`source.path`, packaging `file` or its file default) located within the owned assembly. Reject executable-produced assets, all Docker sources, `packaging: zip` directories, nested assemblies/unsupported manifests, symlinks and absolute/escaping references. Do not claim full Bawlt deployment coverage; Stage 2 must audit real generated assets and materialize other required forms or get an explicit scope decision before cutover.
 
 - [ ] **1. Write failing tests** for changed source after preview, nondeterministic re-synthesis, file tampering/deletion/addition, external `../` paths, absolute paths, symlinks, executable asset sources, Docker `directory`/`executable`, deferred ZIP packaging and cross-account destinations. Include a fixture whose manifest is unchanged but deferred command would produce different bytes; it must be rejected before approval.
 - [ ] **2. Run:** `rtk proxy bun test packages/cli/tests/pi-runtime-deploy-artifact.test.ts`. Expected: FAIL.
-- [ ] **3. Implement `prepareArtifact` / `verifyArtifact` / `deployApprovedArtifact` using the Task 7 executor seam.** Synthesis targets an exclusively created private assembly under `.pawl/artifacts/`, never edits existing `cdk.out/`, and runs only in explicit trusted-code workflows. Validate all transitive references and supported asset forms before publishing the artifact. Digest sorted relative file names and bytes, stack selection, target identity and deployment-affecting options; reject unknown/account-agnostic target environments and unapproved destination/assume-role targets.
+- [ ] **3. Implement `prepareArtifact` / `verifyArtifact` / `deployApprovedArtifact` using the Task 7 executor seam.** Synthesis targets an exclusively created private assembly under `.bawlt/artifacts/`, never edits existing `cdk.out/`, and runs only in explicit trusted-code workflows. Validate all transitive references and supported asset forms before publishing the artifact. Digest sorted relative file names and bytes, stack selection, target identity and deployment-affecting options; reject unknown/account-agnostic target environments and unapproved destination/assume-role targets.
 
 Preview **and** deployment use the same frozen assembly with explicit `--app <assembly-dir>` and stack selection, not project-based diff followed by fresh synth. Use a read-only template diff mode (`--change-set false`, confirm exact installed CLI syntax before implementation); never let the proof create a CloudFormation change set. Include the artifact ID/digest/target beside the displayed diff. If no differences or output is truncated, do not authorize deployment.
 
@@ -282,9 +282,9 @@ Perform context admission and shared budget checks in the `StreamFn` wrapper **b
 `send` while idle starts a fresh root-prompt budget; queued user prompts are processed serially after settlement and get their own budgets. Do not map automatic inner calls or approval answers to new budgets. Keep stored history complete; a context admission failure explains how to start a new conversation.
 
 - [ ] **5. Explicitly test all boundary limits from Task 6 with tiny injected limits**, persistence failures before/after mutation, late provider events and disposed conversations. Test the real Pi Agent, not a fake Agent class.
-- [ ] **6. Rerun suite and commit:** `feat(cli): integrate pi loop with pawl lifecycle policy`.
+- [ ] **6. Rerun suite and commit:** `feat(cli): integrate pi loop with bawlt lifecycle policy`.
 
-## Task 11: Representative Pawl tools, not a wholesale port
+## Task 11: Representative Bawlt tools, not a wholesale port
 
 **Files:** `src/pi-runtime/tools.ts`, `tests/pi-runtime-tools.test.ts`.
 
@@ -295,7 +295,7 @@ Perform context admission and shared budget checks in the `StreamFn` wrapper **b
 Generation binds the approved plan digest/project to an explicit proposed write set. The proof writer can modify only controlled fixture paths through the same policy boundary a future real writer will use; a direct specialist write cannot bypass it. Deployment consumes Task 9's verified reference. All model-facing outputs are bounded. The live proof factory contains **no production deployment capability**, even if a model invents its tool name.
 
 - [ ] **4. Test unknown names, invalid raw args, denial/expiry/abort, identity change, direct write bypass, incomplete preview and restart.** Assert fixture filesystem/executor evidence, not only approval prompt counts.
-- [ ] **5. Rerun suite and commit:** `feat(cli): exercise pawl tool policy through pi`.
+- [ ] **5. Rerun suite and commit:** `feat(cli): exercise bawlt tool policy through pi`.
 
 ## Task 12: Bounded specialist orchestration
 
@@ -315,7 +315,7 @@ For structured returns, provide a child-only `finish_result` tool generated from
 **Files:** `src/pi-runtime/tui-view.ts`, `tests/pi-runtime-tui.test.ts`.
 
 - [ ] **1. Read OpenTUI's skill and native testing/lifecycle references.** Follow the existing `tests/tui-app.test.ts` `createTestRenderer` setup/cleanup and public exports. Keep production app/presenter/reducer unchanged.
-- [ ] **2. Write a failing end-to-end fixture:** real Pi Agent with fake streams → new conversation driver/reducer → new narrow `tui-view` sink adapter → existing `createPawlApp` inside the **native** test renderer. Inject keyboard/paste input via the test renderer. Do not cast owned state to Eve's `TuiState` or pass fabricated state directly to the renderer as the sole test.
+- [ ] **2. Write a failing end-to-end fixture:** real Pi Agent with fake streams → new conversation driver/reducer → new narrow `tui-view` sink adapter → existing `createBawltApp` inside the **native** test renderer. Inject keyboard/paste input via the test renderer. Do not cast owned state to Eve's `TuiState` or pass fabricated state directly to the renderer as the sole test.
 - [ ] **3. Run:** `rtk proxy bun test packages/cli/tests/pi-runtime-tui.test.ts`. Expected: FAIL.
 - [ ] **4. Implement only the proof sink adapter and fixture wiring.** Use stable app append/update/status/input APIs from clean `main`. Assert visible working/waiting status and owned busy state. Wire a busy callback when supplied by the app, but do not copy the source checkout's uncommitted pulse/UI changes into this worktree. Full dirty-UI visual/pulse parity is explicitly a later integration check, not evidence from the clean baseline.
 - [ ] **5. Add native assertions for:**
@@ -333,7 +333,7 @@ For structured returns, provide a child-only `finish_result` tool generated from
 
 **Files:** `scripts/verify-pi-runtime-proof.ts`, `tests/pi-runtime-proof-script.test.ts`, repo `docs/superpowers/proofs/2026-09-16-local-pi-runtime-proof.md`.
 
-- [ ] **1. Write failing runner tests** for argument validation, import without side effects, offline default, refusal of live mode without both `PAWL_PI_PROOF_LIVE=1` and `--confirm-live-bedrock`, and unsupported/conflicting auth errors. CLI contract: `--project-dir` is always required; `--offline` is default and mutually exclusive with `--live`; `--tui` enables the terminal view; `--resume-session <id>` loads without an automatic opening prompt. Live mode additionally requires `--profile`, `--region`, `--model-id` and `--second-model-id`; offline mode must not resolve AWS credentials. Each live model uses its own session so reasoning/signatures are not replayed into a different model. Separate CLI parsing from execution so tests never log in or call AWS.
+- [ ] **1. Write failing runner tests** for argument validation, import without side effects, offline default, refusal of live mode without both `BAWLT_PI_PROOF_LIVE=1` and `--confirm-live-bedrock`, and unsupported/conflicting auth errors. CLI contract: `--project-dir` is always required; `--offline` is default and mutually exclusive with `--live`; `--tui` enables the terminal view; `--resume-session <id>` loads without an automatic opening prompt. Live mode additionally requires `--profile`, `--region`, `--model-id` and `--second-model-id`; offline mode must not resolve AWS credentials. Each live model uses its own session so reasoning/signatures are not replayed into a different model. Separate CLI parsing from execution so tests never log in or call AWS.
 - [ ] **2. Run:** `rtk proxy bun test packages/cli/tests/pi-runtime-proof-script.test.ts`. Expected: FAIL.
 - [ ] **3. Implement offline and live modes.** Offline `--tui` uses Task 13's stream/tool fixtures in a real terminal. Live mode uses Task 3/4 identity/provider and only a harmless read/fake-approval tool; no deploy or artifact upload command is registered. Both use an explicitly selected **temporary project**, not the user's working project. Reuse Clack credential/model validation before creating the renderer. Do not change production `runStartup` menus; simulate resume/new via runner arguments for this proof.
 
@@ -350,10 +350,10 @@ Report only redacted identity metadata/model IDs/request-shape assertions and pa
 - [ ] **1. Run checks individually from the feature root; retain logs and exit statuses:**
 
 ```bash
-rtk proxy bun test packages/cli/tests > /tmp/pawl-pi-proof-final-cli.log 2>&1
-rtk proxy bun test > /tmp/pawl-pi-proof-final-root.log 2>&1
-rtk proxy bun lint > /tmp/pawl-pi-proof-final-lint.log 2>&1
-rtk proxy bun run --cwd packages/cli typecheck > /tmp/pawl-pi-proof-final-tsc.log 2>&1
+rtk proxy bun test packages/cli/tests > /tmp/bawlt-pi-proof-final-cli.log 2>&1
+rtk proxy bun test > /tmp/bawlt-pi-proof-final-root.log 2>&1
+rtk proxy bun lint > /tmp/bawlt-pi-proof-final-lint.log 2>&1
+rtk proxy bun run --cwd packages/cli typecheck > /tmp/bawlt-pi-proof-final-tsc.log 2>&1
 rtk git diff --check main...HEAD
 rtk git diff --check
 ```
@@ -365,7 +365,7 @@ Compare against **Task 1's clean worktree** baseline, including normalized TypeS
 ```bash
 rtk git diff --name-only main...HEAD
 rtk git diff main...HEAD -- packages/cli/index.ts packages/cli/src/tui/client.ts packages/cli/src/tui/startup.ts packages/cli/src/launch.ts packages/cli/agent
-rtk git diff main...HEAD -- packages/cli/src/settings.ts packages/cli/src/pawl-local-files.ts packages/cli/package.json bun.lock
+rtk git diff main...HEAD -- packages/cli/src/settings.ts packages/cli/src/bawlt-local-files.ts packages/cli/package.json bun.lock
 ```
 
 First production-path diff must be empty. The second must contain only reviewed ignore-helper extraction and approved exact Pi dependencies. Check source checkout status against its captured baseline; do not absorb its unrelated edits.

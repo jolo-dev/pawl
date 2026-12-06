@@ -19,13 +19,13 @@ describe("s3 scanner", () => {
 
 	afterEach(() => send?.mockRestore());
 
-	it("reports a bucket with an arn and its pawl tags", async () => {
+	it("reports a bucket with an arn and its bawlt tags", async () => {
 		client = new S3Client({ region: "eu-central-1" });
 		send = mockSend(S3Client);
 		send.mockImplementation(async (command: unknown) => {
 			if (command instanceof ListBucketsCommand) {
 				return {
-					Buckets: [{ Name: "pawlstack-sitebucket-abc123" }],
+					Buckets: [{ Name: "bawltstack-sitebucket-abc123" }],
 					$metadata: {},
 				};
 			}
@@ -44,8 +44,8 @@ describe("s3 scanner", () => {
 			{
 				service: "s3",
 				resourceKind: "AWS::S3::Bucket",
-				physicalName: "pawlstack-sitebucket-abc123",
-				arn: "arn:aws:s3:::pawlstack-sitebucket-abc123",
+				physicalName: "bawltstack-sitebucket-abc123",
+				arn: "arn:aws:s3:::bawltstack-sitebucket-abc123",
 				tags: { team: "platform" },
 			},
 		]);

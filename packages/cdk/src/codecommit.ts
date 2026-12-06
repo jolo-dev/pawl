@@ -177,7 +177,7 @@ export interface CodeCommitProps {
 	readonly repositoryName: string;
 	/** When present, creates the repository instead of importing it by name. */
 	readonly create?: CodeCommitCreateProps;
-	/** Pawl Lambda that receives EventBridge events. Mutually exclusive with `autoReview`. */
+	/** Bawlt Lambda that receives EventBridge events. Mutually exclusive with `autoReview`. */
 	readonly router?: LambdaFunction;
 	/**
 	 * Deploys the full durable auto-reviewer (reviewer Lambda, router, state

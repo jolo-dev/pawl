@@ -1,6 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { createHostExec, createPawlHarness } from "../../src/host-exec";
+import { createBawltHarness, createHostExec } from "../../src/host-exec";
 import {
 	COST_DATA_LIMITATION,
 	collectReviewScanContext,
@@ -20,17 +20,17 @@ export const costInputSchema = z.object({
 /**
  * Cost analysis, with the billing gap stated rather than implied.
  *
- * The account scan shows what exists, which is what cost advice needs, but pawl
+ * The account scan shows what exists, which is what cost advice needs, but bawlt
  * does not call the Cost Explorer API — so every figure is an estimate from
  * resource configuration and the prompt says so explicitly.
  */
 export default defineTool({
 	description:
-		"Analyze the current project for AWS cost-optimization opportunities, comparing the project's code with the resources actually deployed in the account. Returns estimates derived from resource configuration, not measured spend: pawl has no billing data.",
+		"Analyze the current project for AWS cost-optimization opportunities, comparing the project's code with the resources actually deployed in the account. Returns estimates derived from resource configuration, not measured spend: bawlt has no billing data.",
 	inputSchema: costInputSchema,
 	async execute({ scanAccount }) {
 		const cwd = projectDir();
-		const base = await createPawlHarness(cwd).commands.cost();
+		const base = await createBawltHarness(cwd).commands.cost();
 		const context = await collectReviewScanContext({
 			cwd,
 			region: process.env.AWS_REGION ?? "us-east-1",

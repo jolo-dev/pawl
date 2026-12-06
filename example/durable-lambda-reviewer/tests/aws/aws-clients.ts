@@ -31,7 +31,7 @@ export interface TestStack {
 }
 
 /** Derive deployed resource names from the team+stage naming convention used
- * by the DurableLambdaReviewerStack (Pawl names resources `${team}-${stage}-...`). */
+ * by the DurableLambdaReviewerStack (Bawlt names resources `${team}-${stage}-...`). */
 export function stackResources(team: string, stage: string): TestStack {
   return {
     tableName: `${team}-${stage}-ReviewerState-table`,

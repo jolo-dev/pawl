@@ -1,10 +1,10 @@
-# Research: Mermaid interactions in Pawl
+# Research: Mermaid interactions in Bawlt
 
 ## Summary
 
-Interactive diagrams are feasible **without replacing `architecture-beta`**, but links, selection, tooltips and viewport controls require Pawl-owned SVG/HTML enhancements—not architecture syntax. Keep Mermaid’s strict security and existing ownership-only content. Start with a dependency-free, accessible viewport wrapper; defer node interactions until renderer identity and lifecycle are controlled. [1–4]
+Interactive diagrams are feasible **without replacing `architecture-beta`**, but links, selection, tooltips and viewport controls require Bawlt-owned SVG/HTML enhancements—not architecture syntax. Keep Mermaid’s strict security and existing ownership-only content. Start with a dependency-free, accessible viewport wrapper; defer node interactions until renderer identity and lifecycle are controlled. [1–4]
 
-Research checked three angles: architecture grammar/rendering, Pawl’s actual integration, and security/accessibility/lifecycle. Official web sources were retrieved 2026-09-09; upstream `develop` observations are distinguished from installed source.
+Research checked three angles: architecture grammar/rendering, Bawlt’s actual integration, and security/accessibility/lifecycle. Official web sources were retrieved 2026-09-09; upstream `develop` observations are distinguished from installed source.
 
 ## Findings
 
@@ -15,7 +15,7 @@ Research checked three angles: architecture grammar/rendering, Pawl’s actual i
 The actual chain is:
 
 1. `packages/cdk/src/apigateway.ts`: authoritative TypeDoc comment contains architecture groups/services, stable authored IDs (`api`, `logs`, `routes`, `authorizer`), conditional ownership descriptions and alignment directives. Preserve these semantics and notation. [L4]
-2. `docs/astro.config.ts`: passes the absolute local `typedoc-plugin-mermaid.mjs` path into both Starlight-TypeDoc instances. It sets production base `/pawl/`, outputs to `../public`, and wires theme overrides and `custom.css`. [L2]
+2. `docs/astro.config.ts`: passes the absolute local `typedoc-plugin-mermaid.mjs` path into both Starlight-TypeDoc instances. It sets production base `/bawlt/`, outputs to `../public`, and wires theme overrides and `custom.css`. [L2]
 3. Installed `starlight-typedoc` **0.23.1**, `index.ts` → `libs/typedoc.ts`: setup generates TypeDoc outputs with `name: 'markdown'`, merges the configured plugins, and writes generated documentation. [L5]
 4. The fork’s `toMermaidBlock()` emits dark/light `.mermaid` siblings plus escaped source fallback. `insertMermaidScript()` supplies CSS and browser initialization. Actual generated `ApiGateway.md` contains both variants and the inline module/style at its end; this is not a separate Starlight Mermaid widget. [L3, L6]
 5. `custom.css` provides responsive content widths, focus styling and reduced-motion rules, but no diagram interaction layer. It is the presentation seam; the fork’s browser bootstrap/wrapper is the existing behavioral seam. Generated Markdown is verification output, **not an editing target**. [L3, L6, L7]
@@ -42,7 +42,7 @@ The actual chain is:
 
 Before adding controls, make the renderer version intentional: pin the CDN to the verified release or deliberately bundle the already-declared Mermaid package. Neither choice authorizes adding packages; bundling is a separate integration decision. Control asynchronous completion and restore source/error fallback on failure. These prerequisites address actual moving-version and polling behavior, not hypothetical architecture syntax. [3, L1–L3]
 
-A later increment can add an explicit, reviewed map from diagram/node identity to internal documentation targets or descriptions. Prefer real links and an equivalent HTML resource list to arbitrary JavaScript callbacks. Resolve paths against the deployment base and real generated anchors—not display labels or guessed class-name capitalization. Existing generated links demonstrate `/pawl/cdk/...` routing. [L2, L6; design inference]
+A later increment can add an explicit, reviewed map from diagram/node identity to internal documentation targets or descriptions. Prefer real links and an equivalent HTML resource list to arbitrary JavaScript callbacks. Resolve paths against the deployment base and real generated anchors—not display labels or guessed class-name capitalization. Existing generated links demonstrate `/bawlt/cdk/...` routing. [L2, L6; design inference]
 
 ### Lifecycle, identity and responsive behavior
 

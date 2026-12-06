@@ -1,5 +1,5 @@
 ---
-name: pawl Documentation
+name: bawlt Documentation
 
 description: A precise, handmade infrastructure drafting table for AWS builders.
 colors:
@@ -85,7 +85,7 @@ components:
     rounded: "{rounded.inline}"
 ---
 
-# Design System: pawl Documentation
+# Design System: bawlt Documentation
 
 ## Overview
 

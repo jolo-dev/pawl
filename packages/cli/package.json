@@ -1,5 +1,5 @@
 {
-	"name": "@pawl/cli",
+	"name": "@bawlt/cli",
 	"module": "index.ts",
 	"type": "module",
 	"private": true,
@@ -38,7 +38,7 @@
 		"@earendil-works/pi-agent-core": "0.85.1",
 		"@earendil-works/pi-ai": "0.85.1",
 		"@opentui/core": "catalog:",
-		"@pawl/cdk": "workspace:*",
+		"@bawlt/cdk": "workspace:*",
 		"@smithy/core": "^3.36.2",
 		"ai": "catalog:",
 		"beautiful-mermaid": "^1.1.3",

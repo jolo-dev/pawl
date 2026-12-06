@@ -10,12 +10,12 @@ import { Stack } from "../src/stack";
 import { createTestApp } from "./utils";
 
 const PIPELINE_VARIABLES = [
-	"PAWL_PROVIDER",
-	"PAWL_REPOSITORY",
-	"PAWL_REQUEST_ID",
-	"PAWL_GENERATION",
-	"PAWL_SOURCE_REVISION",
-	"PAWL_DESTINATION_REVISION",
+	"BAWLT_PROVIDER",
+	"BAWLT_REPOSITORY",
+	"BAWLT_REQUEST_ID",
+	"BAWLT_GENERATION",
+	"BAWLT_SOURCE_REVISION",
+	"BAWLT_DESTINATION_REVISION",
 ] as const;
 
 function createTemplate(

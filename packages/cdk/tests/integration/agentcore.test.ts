@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { AgentCore, App, Stack, Template } from "@pawl/cdk";
+import { AgentCore, App, Stack, Template } from "@bawlt/cdk";
 import { $ } from "bun";
 import { AwsSolutionsChecks, NagSuppressions } from "cdk-nag";
 
@@ -30,7 +30,7 @@ describe("integ:agentcore asset contract", () => {
 	let assetPath: string;
 
 	beforeAll(async () => {
-		assetPath = await mkdtemp(path.join(tmpdir(), "pawl-agentcore-integ-"));
+		assetPath = await mkdtemp(path.join(tmpdir(), "bawlt-agentcore-integ-"));
 		const build = await Bun.build({
 			entrypoints: [new URL("./agentcore/index.ts", import.meta.url).pathname],
 			format: "esm",
@@ -87,7 +87,7 @@ describe("integ:agentcore asset contract", () => {
 		});
 		const policy = agent.role.node.tryFindChild("DefaultPolicy");
 		if (!policy) throw new Error("Expected AgentCore execution policy");
-		// These are the upstream CDK runtime/asset grants, not additional Pawl
+		// These are the upstream CDK runtime/asset grants, not additional Bawlt
 		// permissions. Keep exceptions on this policy and these exact findings.
 		NagSuppressions.addResourceSuppressions(
 			policy,
@@ -163,7 +163,7 @@ describe("integ:agentcore asset contract", () => {
 	});
 
 	describe("Node 22 container runtime", () => {
-		const containerName = `pawl-agentcore-${crypto.randomUUID()}`;
+		const containerName = `bawlt-agentcore-${crypto.randomUUID()}`;
 		let containerAttempted = false;
 		let endpoint: string;
 
@@ -235,7 +235,7 @@ describe("integ:agentcore asset contract", () => {
 			expect(await ping.json()).toMatchObject({ status: "Healthy" });
 		});
 
-		it("serves JSON invocations from the bundled Pawl runtime", async () => {
+		it("serves JSON invocations from the bundled Bawlt runtime", async () => {
 			const response = await fetch(`${endpoint}/invocations`, {
 				method: "POST",
 				headers: {
@@ -254,7 +254,7 @@ describe("integ:agentcore asset contract", () => {
 		});
 
 		it("removes a container left behind by a failed Docker startup", async () => {
-			const failedName = `pawl-agentcore-failed-${crypto.randomUUID()}`;
+			const failedName = `bawlt-agentcore-failed-${crypto.randomUUID()}`;
 			try {
 				const started = await docker(
 					"run",
@@ -262,7 +262,7 @@ describe("integ:agentcore asset contract", () => {
 					"--name",
 					failedName,
 					"--entrypoint",
-					"/pawl-missing-executable",
+					"/bawlt-missing-executable",
 					nodeImage,
 				).nothrow();
 				expect(started.exitCode).toBe(127);

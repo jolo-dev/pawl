@@ -3,7 +3,7 @@ import {
 	BasicTags,
 	CodeCommitBranchNameSchema,
 	CodeCommitRepositoryNameSchema,
-} from "@pawl/cdk";
+} from "@bawlt/cdk";
 import { type ZodIssue, type ZodType, z } from "zod";
 
 export interface CodeCommitInitFlags {

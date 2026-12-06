@@ -71,7 +71,7 @@ export async function runStartup({
 			} catch (error: unknown) {
 				const reason = error instanceof Error ? error.message : String(error);
 				prompter.notice(
-					`Could not save .pawl/settings.json: ${reason}. Continuing with these settings for this session.`,
+					`Could not save .bawlt/settings.json: ${reason}. Continuing with these settings for this session.`,
 				);
 			}
 			return outcome;

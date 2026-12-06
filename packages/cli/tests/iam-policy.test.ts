@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import {
+	BAWLT_READONLY_ACTIONS,
 	buildPolicyDocument,
 	COMMAND_ACTIONS,
 	commandsUsedInSources,
-	PAWL_READONLY_ACTIONS,
 	requiredActions,
 } from "../src/infra/scan/policy";
 
@@ -27,7 +27,7 @@ describe("COMMAND_ACTIONS", () => {
 		const commands = commandsUsedInSources(await scannerSources());
 
 		// If this fails, a scanner was added or changed and the policy no longer
-		// describes what pawl asks for.
+		// describes what bawlt asks for.
 		const unmapped = [...commands].filter(
 			(command) => !(command in COMMAND_ACTIONS),
 		);
@@ -73,14 +73,14 @@ describe("action mapping", () => {
 		// sts:GetCallerIdentity is one of the few actions AWS allows unconditionally,
 		// so listing it would overstate the grant that is actually required.
 		expect(COMMAND_ACTIONS.GetCallerIdentityCommand).toBeNull();
-		expect(PAWL_READONLY_ACTIONS).not.toContain("sts:GetCallerIdentity");
+		expect(BAWLT_READONLY_ACTIONS).not.toContain("sts:GetCallerIdentity");
 	});
 });
 
 describe("the committed policy", () => {
 	test("matches the actions the scanners imply", async () => {
 		const committed = await Bun.file(
-			join(CLI_ROOT, "iam/pawl-readonly-policy.json"),
+			join(CLI_ROOT, "iam/bawlt-readonly-policy.json"),
 		).json();
 
 		expect(committed).toEqual(
@@ -89,7 +89,7 @@ describe("the committed policy", () => {
 	});
 
 	test("allows only read verbs, and never a wildcard action", () => {
-		const document = buildPolicyDocument(PAWL_READONLY_ACTIONS);
+		const document = buildPolicyDocument(BAWLT_READONLY_ACTIONS);
 		const readVerb = /^(Describe|List|Get)[A-Za-z]+$/;
 		const actions = document.Statement.flatMap((s) => s.Action);
 
@@ -103,7 +103,7 @@ describe("the committed policy", () => {
 	});
 
 	test("is a single allow statement with no wildcard action", () => {
-		const document = buildPolicyDocument(PAWL_READONLY_ACTIONS);
+		const document = buildPolicyDocument(BAWLT_READONLY_ACTIONS);
 
 		expect(document.Version).toBe("2012-10-17");
 		expect(document.Statement).toHaveLength(1);
@@ -114,7 +114,7 @@ describe("the committed policy", () => {
 	});
 
 	test("lists actions in a stable order so the file does not churn", () => {
-		const document = buildPolicyDocument(PAWL_READONLY_ACTIONS);
+		const document = buildPolicyDocument(BAWLT_READONLY_ACTIONS);
 		const actions = document.Statement[0]?.Action ?? [];
 
 		expect([...actions]).toEqual([...actions].sort());

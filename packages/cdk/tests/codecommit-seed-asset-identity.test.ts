@@ -15,14 +15,14 @@ function temporaryDirectory(prefix: string): string {
 }
 
 function createSource(contents = "seed contents\n"): string {
-	const sourcePath = temporaryDirectory("pawl-codecommit-identity-seed-");
+	const sourcePath = temporaryDirectory("bawlt-codecommit-identity-seed-");
 	writeFileSync(path.join(sourcePath, "seed.txt"), contents);
 	return sourcePath;
 }
 
 function createStack(id: string): Stack {
 	const app = new App({
-		outdir: temporaryDirectory("pawl-codecommit-identity-cdk-out-"),
+		outdir: temporaryDirectory("bawlt-codecommit-identity-cdk-out-"),
 		context: { team: "review-team", stage: "test" },
 	});
 	return new Stack(app, id, {

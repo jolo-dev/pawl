@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Instantiate the durable reviewer Lambda (`DurableLambdaFunction` "Reviewer"), wire its IAM via Pawl helpers (replacing the router milestone's inline policy), and implement the replay-safe `ReviewerWorkflow` + `useDurableHandler` composition root with stub review/check/reconcile components. Prove the persist → start → callback-wake → complete lifecycle end-to-end with fakes and the durable SDK testing runner.
+**Goal:** Instantiate the durable reviewer Lambda (`DurableLambdaFunction` "Reviewer"), wire its IAM via Bawlt helpers (replacing the router milestone's inline policy), and implement the replay-safe `ReviewerWorkflow` + `useDurableHandler` composition root with stub review/check/reconcile components. Prove the persist → start → callback-wake → complete lifecycle end-to-end with fakes and the durable SDK testing runner.
 
 **Architecture:** The router milestone left the reviewer referenced by name only with a hand-written inline IAM policy. This milestone constructs the real `DurableLambdaFunction`, sources the router's `REVIEWER_FUNCTION_NAME`/`REVIEWER_FUNCTION_ARN` from it, replaces the inline policy with `grantInvokeDurable`/`grantReadDurableExecutions`/`grantSendDurableExecutionCallbacks`, and builds the reviewer handler + workflow. The workflow drives `ReviewStateStore` through `beginCycle → claimEvents → registerCallback → waitForCallback` using durable SDK `step`/`createCallback`/`waitForCallback`; every store mutation is inside a `context.step` for replay safety. Stub `NoopCheckRunner`/`NoopReviewModel`/`NoopFindingReconciler` satisfy the ports so the deployed reviewer boots; later milestones swap them for real impls.
 
-**Tech Stack:** Bun 1.3.x, TypeScript 6, `@pawl/cdk` (`DurableLambdaFunction`, `DynamoDbTable`, `LambdaFunction`, `CodeCommitReviewEvents`), `@pawl/lambda` (`useDurableHandler`), `@aws/durable-execution-sdk-js` 2.1.x, `@aws/durable-execution-sdk-js-testing` 1.1.x, AWS CDK 2.261, Zod 4, Oxlint/Oxfmt, Bun test, cdk-nag, `rtk`.
+**Tech Stack:** Bun 1.3.x, TypeScript 6, `@bawlt/cdk` (`DurableLambdaFunction`, `DynamoDbTable`, `LambdaFunction`, `CodeCommitReviewEvents`), `@bawlt/lambda` (`useDurableHandler`), `@aws/durable-execution-sdk-js` 2.1.x, `@aws/durable-execution-sdk-js-testing` 1.1.x, AWS CDK 2.261, Zod 4, Oxlint/Oxfmt, Bun test, cdk-nag, `rtk`.
 
 ---
 
@@ -14,12 +14,12 @@
 
 ```text
 APP=/Users/jolo/Development/worktrees/durable-lambda-reviewer-reviewer-milestone
-PAWL=/Users/jolo/Development/worktrees/pawl
+BAWLT=/Users/jolo/Development/worktrees/bawlt
 ```
 
 - Branch: `feat/reviewer-durable-lambda-milestone` (from `main` at `249f360`)
 - App baseline: 187 tests passing on 17 files; tsc clean; cdk synth clean
-- Pawl baseline HEAD: `794e286990533ef965f0961f0c3b27e47e09d783` (read-only this milestone)
+- Bawlt baseline HEAD: `794e286990533ef965f0961f0c3b27e47e09d783` (read-only this milestone)
 - All shell commands use the `rtk` extension
 - Follow `@superpowers:test-driven-development` for runtime code where a behavior is asserted; skip TDD only for pure CDK wiring with no observable behavior beyond synth/cdk-nag output
 - `cdk synth` and construct tests require local `esbuild` on `PATH`; all CDK commands prepend `PATH="$PWD/node_modules/.bin:$PATH"`
@@ -42,7 +42,7 @@ PAWL=/Users/jolo/Development/worktrees/pawl
 
 | Path                                      | Responsibility                                                                                                                                                          |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stacks/reviewer-stack.ts`                | Add `DurableLambdaFunction` "Reviewer"; source router env vars from it; replace inline policy with Pawl grants; Zod-add timeout/retention; remove `reviewerArn` context |
+| `stacks/reviewer-stack.ts`                | Add `DurableLambdaFunction` "Reviewer"; source router env vars from it; replace inline policy with Bawlt grants; Zod-add timeout/retention; remove `reviewerArn` context |
 | `tests/constructs/reviewer-stack.test.ts` | Assert reviewer construct + alias/version; assert inline policy removed; assert helper-owned suppressions; re-verify cdk-nag                                            |
 | `cdk.json`                                | Add `reviewerExecutionTimeoutSeconds` (default `2592000`) and `reviewerRetentionDays` (default `14`); remove `reviewerArn` if present                                   |
 
@@ -383,7 +383,7 @@ Update `tests/constructs/reviewer-stack.test.ts`:
 - Add a test: reviewer Lambda has `DurableConfig`/alias/version; its physical name is `jolo-dev-Reviewer-lambda`; alias name `live`.
 - Add a test: router env `REVIEWER_FUNCTION_NAME` = `jolo-dev-Reviewer-lambda`, `REVIEWER_FUNCTION_ARN` = the reviewer alias ARN (stringify the `Fn::GetAtt`/`Ref` to a comparable form).
 - Modify the inline-policy test: assert **no** `AWS::IAM::Policy` named `RouterDurableExecutionPolicy*` exists; assert the router role still has the 4 durable actions (`InvokeFunction`, `ListDurableExecutionsByFunction`, `GetDurableExecution`, `SendDurableExecutionCallbackSuccess`) now sourced from the reviewer construct's grants.
-- Modify the cdk-nag test: the helper-owned `AwsSolutions-IAM5` suppressions now live on the `CallbackPolicy` (Pawl-owned) and the router default policy; assert they exist and no `RouterDurableExecutionPolicy` resource remains. Keep the Lambda-fixture (IAM4/L1) test-side suppressions.
+- Modify the cdk-nag test: the helper-owned `AwsSolutions-IAM5` suppressions now live on the `CallbackPolicy` (Bawlt-owned) and the router default policy; assert they exist and no `RouterDurableExecutionPolicy` resource remains. Keep the Lambda-fixture (IAM4/L1) test-side suppressions.
 
 Run:
 
@@ -453,7 +453,7 @@ Expected: synth clean (local esbuild); all gates pass; full suite green; typeche
 
 ```bash
 rtk git -C "$APP" add stacks/reviewer-stack.ts tests/constructs/reviewer-stack.test.ts cdk.json
-rtk git -C "$APP" commit -m 'feat: wire durable reviewer construct and migrate router IAM to Pawl helpers'
+rtk git -C "$APP" commit -m 'feat: wire durable reviewer construct and migrate router IAM to Bawlt helpers'
 ```
 
 ---
@@ -484,27 +484,27 @@ Expected: all gates pass; full suite green; typecheck clean; synth clean; frozen
 Confirm each criterion in `docs/superpowers/specs/2026-07-19-reviewer-durable-lambda-milestone-design.md` §9 against test names and synth output:
 
 1. Stack instantiates `DurableLambdaFunction` "Reviewer" — construct test.
-2. Router durable IAM via Pawl helpers; inline policy gone — construct test.
+2. Router durable IAM via Bawlt helpers; inline policy gone — construct test.
 3. Router env vars sourced from reviewer construct — construct test.
 4. Handler exports `handler` (`.length === 2`) + `buildReviewerWorkflow(options?)` — handler test + source.
 5. Workflow drives store through `beginCycle → claimEvents → registerCallback → waitForCallback` with store mutations in `context.step` — workflow test + source.
 6. Workflow test passes happy + stale-callback paths — workflow test.
 7. `FindingReconciler` port + `NoopFindingReconciler`/`NoopCheckRunner`/`NoopReviewModel` exist — source.
 8. `cdk synth` clean with 2 functions + alias + version — synth + construct test.
-9. `cdk-nag` passes with only Pawl-helper-owned + Lambda-fixture suppressions — construct test.
+9. `cdk-nag` passes with only Bawlt-helper-owned + Lambda-fixture suppressions — construct test.
 10. Existing 187 tests remain green — gate count.
-11. No Pawl changes, no live AWS calls — `git -C "$PAWL" status` + no AWS env in tests.
+11. No Bawlt changes, no live AWS calls — `git -C "$BAWLT" status` + no AWS env in tests.
 12. `reviewer.durableFunctionArn` matches router `REVIEWER_FUNCTION_ARN` — construct test.
 
-- [ ] **Step 3: Reconfirm Pawl boundary**
+- [ ] **Step 3: Reconfirm Bawlt boundary**
 
 ```bash
-PAWL=/Users/jolo/Development/worktrees/pawl
-rtk git -C "$PAWL" status --short --branch
-rtk git -C "$PAWL" rev-parse HEAD
+BAWLT=/Users/jolo/Development/worktrees/bawlt
+rtk git -C "$BAWLT" status --short --branch
+rtk git -C "$BAWLT" rev-parse HEAD
 ```
 
-Expected: Pawl at `794e286`, only `.pi-subagents/` untracked.
+Expected: Bawlt at `794e286`, only `.pi-subagents/` untracked.
 
 - [ ] **Step 4: Review commit scope and repository cleanliness**
 
@@ -514,7 +514,7 @@ rtk git -C "$APP" log --oneline --decorate -6
 rtk git -C "$APP" diff 249f360..HEAD --stat
 ```
 
-Expected: app clean with milestone commits; all changed paths within the file map; Pawl unchanged.
+Expected: app clean with milestone commits; all changed paths within the file map; Bawlt unchanged.
 
 - [ ] **Step 5: Self-review and request final review**
 

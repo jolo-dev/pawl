@@ -48,7 +48,7 @@ export function requiredActions(commands: Iterable<string>): string[] {
 }
 
 /** Every action the scan needs, longest-lived form of the same list. */
-export const PAWL_READONLY_ACTIONS: string[] = requiredActions(
+export const BAWLT_READONLY_ACTIONS: string[] = requiredActions(
 	Object.keys(COMMAND_ACTIONS),
 );
 
@@ -75,7 +75,7 @@ export function buildPolicyDocument(
 		Version: "2012-10-17",
 		Statement: [
 			{
-				Sid: "PawlReadOnlyResourceScan",
+				Sid: "BawltReadOnlyResourceScan",
 				Effect: "Allow",
 				Action: [...actions].sort(),
 				Resource: "*",

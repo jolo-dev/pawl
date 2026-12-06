@@ -14,12 +14,12 @@
 
 ```text
 APP=/Users/jolo/Development/worktrees/durable-lambda-reviewer-reconciler-milestone
-PAWL=/Users/jolo/Development/worktrees/pawl
+BAWLT=/Users/jolo/Development/worktrees/bawlt
 ```
 
 - Branch: `feat/finding-reconciler-milestone` (from `main` at `b5fad93`)
 - App baseline: 212 tests passing on 22 files; tsc clean; cdk synth clean
-- Pawl baseline HEAD: `794e286990533ef965f0961f0c3b27e47e09d783` (read-only)
+- Bawlt baseline HEAD: `794e286990533ef965f0961f0c3b27e47e09d783` (read-only)
 - All shell commands use the `rtk` extension; follow `@superpowers:test-driven-development`
 - `cdk synth`/construct tests prepend `PATH="$PWD/node_modules/.bin:$PATH"`
 
@@ -43,7 +43,7 @@ PAWL=/Users/jolo/Development/worktrees/pawl
 
 ### Out of scope
 
-- CodeBuild check runner (Task 12), summary findings, full RetryPolicy integration, rate-window pending comments, `.pawl/reviewer.json` loading.
+- CodeBuild check runner (Task 12), summary findings, full RetryPolicy integration, rate-window pending comments, `.bawlt/reviewer.json` loading.
 
 ---
 
@@ -74,7 +74,7 @@ In `src/services/finding-reconciler.ts`:
 
 - Extend `ReconcilerInput` with `existingFindings: readonly PersistedFinding[]` and `changedFiles: readonly ChangedFile[]`.
 - Add `IdempotentFindingReconciler` constructor `{ store, provider, clock }`.
-- `apply(input)`: for each candidate, compute fingerprint (findings) or use `candidate.findingFingerprint` (dismissals), `reserveFindingWrite`, then provider write, then `confirmFindingWrite`. Implement uncertain-retry recovery via `provider.listComments` filtered by the `<!-- pawl:<issueIdentity> -->` watermark.
+- `apply(input)`: for each candidate, compute fingerprint (findings) or use `candidate.findingFingerprint` (dismissals), `reserveFindingWrite`, then provider write, then `confirmFindingWrite`. Implement uncertain-retry recovery via `provider.listComments` filtered by the `<!-- bawlt:<issueIdentity> -->` watermark.
 
 - [ ] **Step 3: Run GREEN**
 
@@ -224,15 +224,15 @@ Expected: all gates pass; full suite green; typecheck clean; synth clean; frozen
 
 Confirm each criterion in `docs/superpowers/specs/2026-07-19-finding-reconciler-milestone-design.md` §8 (1–9).
 
-- [ ] **Step 3: Reconfirm Pawl boundary**
+- [ ] **Step 3: Reconfirm Bawlt boundary**
 
 ```bash
-PAWL=/Users/jolo/Development/worktrees/pawl
-rtk git -C "$PAWL" status --short --branch
-rtk git -C "$PAWL" rev-parse HEAD
+BAWLT=/Users/jolo/Development/worktrees/bawlt
+rtk git -C "$BAWLT" status --short --branch
+rtk git -C "$BAWLT" rev-parse HEAD
 ```
 
-Expected: Pawl at `794e286`, only `.pi-subagents/` untracked.
+Expected: Bawlt at `794e286`, only `.pi-subagents/` untracked.
 
 - [ ] **Step 4: Review commit scope and repository cleanliness**
 
@@ -242,6 +242,6 @@ rtk git -C "$APP" log --oneline --decorate -6
 rtk git -C "$APP" diff b5fad93..HEAD --stat
 ```
 
-Expected: app clean with milestone commits; Pawl unchanged.
+Expected: app clean with milestone commits; Bawlt unchanged.
 
 - [ ] **Step 5: Self-review** against spec §4–§8; cite fresh evidence.

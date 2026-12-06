@@ -7,9 +7,9 @@
 		"resolveJsonModule": true,
 		"esModuleInterop": true,
 		"paths": {
-			"@pawl/agentcore": ["./packages/agentcore/index.ts"],
-			"@pawl/cdk": ["./packages/cdk/index.ts"],
-			"@pawl/lambda": ["./packages/lambda/index.ts"]
+			"@bawlt/agentcore": ["./packages/agentcore/index.ts"],
+			"@bawlt/cdk": ["./packages/cdk/index.ts"],
+			"@bawlt/lambda": ["./packages/lambda/index.ts"]
 		}
 	},
 	"exclude": ["**/cdk.out/**", "**/dist/**", "node_modules/**"]

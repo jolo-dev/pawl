@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The Pawl-owned conversation boundary between the embedded Pi runtime and the
+ * The Bawlt-owned conversation boundary between the embedded Pi runtime and the
  * UI. Pi's event/input unions never leak through this file: every event and
  * answer here is a Zod schema, and anything a provider or vendor emits that
  * does not match one of them fails closed (`parseConversationEvent` returns
@@ -38,25 +38,25 @@ const RunId = z.string().min(1);
  * question; non-empty options resolve by number or option id. A request never
  * implies authorization by itself — questions do not grant approvals.
  */
-export const PawlInputRequestSchema = z.strictObject({
+export const BawltInputRequestSchema = z.strictObject({
 	requestId: z.string().min(1),
 	prompt: z.string(),
 	options: z.array(
 		z.strictObject({ id: z.string().min(1), label: z.string() }),
 	),
 });
-export type PawlInputRequest = z.infer<typeof PawlInputRequestSchema>;
+export type BawltInputRequest = z.infer<typeof BawltInputRequestSchema>;
 
-export const PawlAnswerSchema = z.strictObject({
+export const BawltAnswerSchema = z.strictObject({
 	requestId: z.string().min(1),
 	choice: z.discriminatedUnion("kind", [
 		z.strictObject({ kind: z.literal("option"), value: z.string().min(1) }),
 		z.strictObject({ kind: z.literal("text"), value: z.string() }),
 	]),
 });
-export type PawlAnswer = z.infer<typeof PawlAnswerSchema>;
+export type BawltAnswer = z.infer<typeof BawltAnswerSchema>;
 
-export const PawlConversationEventSchema = z.discriminatedUnion("type", [
+export const BawltConversationEventSchema = z.discriminatedUnion("type", [
 	z.strictObject({
 		type: z.literal("user_message"),
 		runId: RunId,
@@ -98,7 +98,7 @@ export const PawlConversationEventSchema = z.discriminatedUnion("type", [
 	z.strictObject({
 		type: z.literal("input_requested"),
 		runId: RunId,
-		request: PawlInputRequestSchema,
+		request: BawltInputRequestSchema,
 	}),
 	z.strictObject({
 		type: z.literal("input_resolved"),
@@ -114,7 +114,9 @@ export const PawlConversationEventSchema = z.discriminatedUnion("type", [
 		message: z.string().optional(),
 	}),
 ]);
-export type PawlConversationEvent = z.infer<typeof PawlConversationEventSchema>;
+export type BawltConversationEvent = z.infer<
+	typeof BawltConversationEventSchema
+>;
 
 /**
  * Parses one raw event against the owned union. Unknown vendor events return
@@ -122,20 +124,20 @@ export type PawlConversationEvent = z.infer<typeof PawlConversationEventSchema>;
  */
 export function parseConversationEvent(
 	event: unknown,
-): PawlConversationEvent | null {
-	const parsed = PawlConversationEventSchema.safeParse(event);
+): BawltConversationEvent | null {
+	const parsed = BawltConversationEventSchema.safeParse(event);
 	return parsed.success ? parsed.data : null;
 }
 
-export interface PawlConversation {
+export interface BawltConversation {
 	readonly id: string;
 	/** Accepts/persists the input; does not await model completion. */
 	send(text: string): Promise<{ runId: string }>;
 	/** Delivers a one-use answer for a live pending input request. */
-	answer(answer: PawlAnswer): Promise<void>;
+	answer(answer: BawltAnswer): Promise<void>;
 	/** Cancels the given run, or everything active when omitted. */
 	cancel(runId?: string): Promise<void>;
 	/** Single consumer; must be subscribed before the first send. */
-	events(): AsyncIterable<PawlConversationEvent>;
+	events(): AsyncIterable<BawltConversationEvent>;
 	dispose(): Promise<void>;
 }

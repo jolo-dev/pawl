@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { MessageStreamEvent } from "eve/client";
-import { type EveSessionLike, toPawlSession } from "../src/tui/client";
+import { type EveSessionLike, toBawltSession } from "../src/tui/client";
 
 /**
  * The payload shape is irrelevant here: these tests assert that events pass
@@ -59,17 +59,17 @@ function fakeSession(events: MessageStreamEvent[]): {
 	return { session, recorded };
 }
 
-describe("toPawlSession", () => {
+describe("toBawltSession", () => {
 	test("takes its id from the session state", () => {
 		const { session } = fakeSession([]);
 
-		expect(toPawlSession(session).id).toBe("wrun_fixture");
+		expect(toBawltSession(session).id).toBe("wrun_fixture");
 	});
 
 	test("forwards a sent message", async () => {
 		const { session, recorded } = fakeSession([]);
 
-		await toPawlSession(session).send("scan the account");
+		await toBawltSession(session).send("scan the account");
 
 		expect(recorded.sent).toEqual(["scan the account"]);
 	});
@@ -77,7 +77,7 @@ describe("toPawlSession", () => {
 	test("does not wait for the turn's outcome before returning", async () => {
 		const { session, recorded } = fakeSession([]);
 
-		await toPawlSession(session).send("go");
+		await toBawltSession(session).send("go");
 
 		// Progress is rendered from the stream. Awaiting the turn outcome here
 		// would freeze the UI until the agent finished, so `result()` must stay
@@ -89,7 +89,7 @@ describe("toPawlSession", () => {
 		const { session, recorded } = fakeSession([]);
 		const responses = [{ requestId: "r1", outcome: "approved" }];
 
-		await toPawlSession(session).respond(responses);
+		await toBawltSession(session).respond(responses);
 
 		expect(recorded.responded).toEqual([responses]);
 	});
@@ -97,7 +97,7 @@ describe("toPawlSession", () => {
 	test("forwards a turn id when cancelling", async () => {
 		const { session, recorded } = fakeSession([]);
 
-		await toPawlSession(session).cancel("turn_1");
+		await toBawltSession(session).cancel("turn_1");
 
 		expect(recorded.cancelled).toEqual([{ turnId: "turn_1" }]);
 	});
@@ -105,7 +105,7 @@ describe("toPawlSession", () => {
 	test("cancels whatever is active when no turn id is given", async () => {
 		const { session, recorded } = fakeSession([]);
 
-		await toPawlSession(session).cancel();
+		await toBawltSession(session).cancel();
 
 		expect(recorded.cancelled).toEqual([undefined]);
 	});
@@ -117,7 +117,7 @@ describe("toPawlSession", () => {
 		]);
 
 		const seen: string[] = [];
-		for await (const item of toPawlSession(session).events()) {
+		for await (const item of toBawltSession(session).events()) {
 			seen.push(item.type);
 		}
 

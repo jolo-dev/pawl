@@ -12,8 +12,8 @@ The milestone produces a `cdk synth`-clean stack that deploys a working reviewer
 
 ## 2. Confirmed decisions
 
-- The reviewer is a Pawl `DurableLambdaFunction` constructed with `id: "Reviewer"`, yielding physical name `${team}-${stage}-Reviewer-lambda` and alias `${team}-${stage}-Reviewer-lambda:${aliasName}` — exactly matching the router milestone's invoke target, IAM scope, and bot-filter ARN convention (spec §6 of the router milestone). This is the alignment the prior milestone explicitly deferred.
-- The router milestone's hand-written inline `RouterDurableExecutionPolicy` is **replaced** by Pawl's `grantInvokeDurable` + `grantReadDurableExecutions` + `grantSendDurableExecutionCallbacks` helpers, keeping one IAM source of truth. The `AwsSolutions-IAM5` suppressions move onto the reviewer construct (Pawl's helpers own them), and the router-side inline policy is deleted.
+- The reviewer is a Bawlt `DurableLambdaFunction` constructed with `id: "Reviewer"`, yielding physical name `${team}-${stage}-Reviewer-lambda` and alias `${team}-${stage}-Reviewer-lambda:${aliasName}` — exactly matching the router milestone's invoke target, IAM scope, and bot-filter ARN convention (spec §6 of the router milestone). This is the alignment the prior milestone explicitly deferred.
+- The router milestone's hand-written inline `RouterDurableExecutionPolicy` is **replaced** by Bawlt's `grantInvokeDurable` + `grantReadDurableExecutions` + `grantSendDurableExecutionCallbacks` helpers, keeping one IAM source of truth. The `AwsSolutions-IAM5` suppressions move onto the reviewer construct (Bawlt's helpers own them), and the router-side inline policy is deleted.
 - The reviewer handler is a `useDurableHandler` composition root (`src/handlers/durable-reviewer-handler.ts`) over a `ReviewerWorkflow` (`src/workflows/reviewer-workflow.ts`). The workflow consumes the existing `ReviewStateStore`, `SourceControlProvider`, `CheckRunner`, `ReviewModel`, and a new `FindingReconciler` port — all injected, with **stub** implementations this milestone.
 - The durable SDK's `context.step`, `context.waitForCallback`, and `context.wait` are the only orchestration primitives used. No raw checkpoint manipulation; no `invoke`/`map`/`parallel` this milestone.
 - The reviewer's durable execution event payload is exactly what the router already sends: `{ request, generation, reviewerArn, snapshot? }` (see `EventRouter.#start`). The reviewer does **not** re-fetch the snapshot on cold start when one is present; it re-fetches only on replay/refresh via the provider port (existing `route` loadSnapshot seam).
@@ -40,9 +40,9 @@ The milestone produces a `cdk synth`-clean stack that deploys a working reviewer
 - Bedrock review engine (Task 13): the `ReviewModel` port is satisfied by a no-op stub returning an empty `ModelReviewOutput`.
 - CodeBuild check runner (Task 12): the `CheckRunner` port is satisfied by a no-op stub returning an empty `CheckRunResult` (`status: "completed"`, no checks).
 - Finding reconciliation logic (Task 14): the `FindingReconciler` port is satisfied by a no-op stub that posts no comments.
-- Repository `.pawl/reviewer.json` loading at runtime (Task 12): the stub review model uses the config-default `modelId: "configured-default"`.
+- Repository `.bawlt/reviewer.json` loading at runtime (Task 12): the stub review model uses the config-default `modelId: "configured-default"`.
 - AWS integration tests (Task 17).
-- Reviewer-side CloudWatch custom metrics/alarms beyond Pawl construct defaults.
+- Reviewer-side CloudWatch custom metrics/alarms beyond Bawlt construct defaults.
 - The `reviewer-workflow.ts` debounce/coalescing of rapid events: the router already coalesces via `EventRouter.route`/`event-coalescer`; this milestone's workflow processes one claimed batch per cycle.
 
 ## 4. Architecture
@@ -61,7 +61,7 @@ The milestone produces a `cdk synth`-clean stack that deploys a working reviewer
    reviewer.grantReadDurableExecutions(router);
    reviewer.grantSendDurableExecutionCallbacks(router);
    ```
-   The `AwsSolutions-IAM5` suppressions for `Resource::*` (callback) and `durable-execution/*/*` now live on Pawl's `CallbackPolicy`/router default policy via the helper's own `NagSuppressions.addResourceSuppressions` calls — no stack-side suppression needed for these. The construct test asserts no `RouterDurableExecutionPolicy` resource remains.
+   The `AwsSolutions-IAM5` suppressions for `Resource::*` (callback) and `durable-execution/*/*` now live on Bawlt's `CallbackPolicy`/router default policy via the helper's own `NagSuppressions.addResourceSuppressions` calls — no stack-side suppression needed for these. The construct test asserts no `RouterDurableExecutionPolicy` resource remains.
 
 ### 4.2 Reviewer handler composition root
 
@@ -164,7 +164,7 @@ These live in `src/services/` (not `tests/fakes/`) because the deployed reviewer
 
 ### 5.2 Modified application files
 
-- `stacks/reviewer-stack.ts`: add `DurableLambdaFunction` "Reviewer"; source router env vars from it; replace inline policy with Pawl grants; Zod-add `reviewerExecutionTimeoutSeconds`/`reviewerRetentionDays`.
+- `stacks/reviewer-stack.ts`: add `DurableLambdaFunction` "Reviewer"; source router env vars from it; replace inline policy with Bawlt grants; Zod-add `reviewerExecutionTimeoutSeconds`/`reviewerRetentionDays`.
 - `tests/constructs/reviewer-stack.test.ts`: add reviewer construct assertions; assert inline policy removed; re-verify cdk-nag with the helper-owned suppressions.
 - `cdk.json`: add `reviewerExecutionTimeoutSeconds` (default `2592000`) and `reviewerRetentionDays` (default `14`) to context.
 
@@ -182,7 +182,7 @@ These live in `src/services/` (not `tests/fakes/`) because the deployed reviewer
 New optional context keys:
 
 - `reviewerExecutionTimeoutSeconds` (number, default `2_592_000` = 30 days; ≤ `REPOSITORY_CONFIG_LIMITS.maxTimeoutDays` × 86400 = 90 days per master plan §4.1).
-- `reviewerRetentionDays` (number, default `14`; Pawl's `DurableLambdaConfigSchema` enforces 1–90).
+- `reviewerRetentionDays` (number, default `14`; Bawlt's `DurableLambdaConfigSchema` enforces 1–90).
 
 Existing keys unchanged: `repositoryName`, `reviewerAlias`, `reviewerArn` (now optional and unused — the reviewer's own ARN is the construct's `durableFunctionArn`; kept for backward compat but the stack prefers the construct value), `botArnPatterns`.
 
@@ -192,11 +192,11 @@ Existing keys unchanged: `repositoryName`, `reviewerAlias`, `reviewerArn` (now o
 
 The router milestone's inline `RouterDurableExecutionPolicy` (Invoke+List, GetDurableExecution, SendCallback) and its two stack-side `AwsSolutions-IAM5` suppressions are deleted.
 
-### 7.2 Added (via Pawl helpers, on the reviewer construct)
+### 7.2 Added (via Bawlt helpers, on the reviewer construct)
 
 - `reviewer.grantInvokeDurable(router)`: `lambda:InvokeFunction` on `reviewer.alias.functionArn`.
-- `reviewer.grantReadDurableExecutions(router)`: `lambda:ListDurableExecutionsByFunction` on the alias ARN; `lambda:GetDurableExecution`+`GetDurableExecutionHistory` on `${alias.version.functionArn}/durable-execution/*/*`; `AwsSolutions-IAM5` suppression on the router's default policy for the version-ARN wildcard (Pawl-owned).
-- `reviewer.grantSendDurableExecutionCallbacks(router)`: a dedicated `CallbackPolicy` attached to the router role with `SendDurableExecutionCallbackSuccess/Failure/Heartbeat` on `"*"`; `AwsSolutions-IAM5` suppression on that policy (Pawl-owned, verbatim reason).
+- `reviewer.grantReadDurableExecutions(router)`: `lambda:ListDurableExecutionsByFunction` on the alias ARN; `lambda:GetDurableExecution`+`GetDurableExecutionHistory` on `${alias.version.functionArn}/durable-execution/*/*`; `AwsSolutions-IAM5` suppression on the router's default policy for the version-ARN wildcard (Bawlt-owned).
+- `reviewer.grantSendDurableExecutionCallbacks(router)`: a dedicated `CallbackPolicy` attached to the router role with `SendDurableExecutionCallbackSuccess/Failure/Heartbeat` on `"*"`; `AwsSolutions-IAM5` suppression on that policy (Bawlt-owned, verbatim reason).
 
 ### 7.3 Reviewer role
 
@@ -204,7 +204,7 @@ The reviewer's own role gets `stateTable.grantReadWrite(reviewer)` and `events.g
 
 ### 7.4 cdk-nag
 
-The construct test continues to suppress the Lambda-fixture findings (IAM4/L1) test-side per the router-milestone convention. The durable-execution IAM5 suppressions are now owned by Pawl's helpers on the construct resources — the test asserts they exist on the `CallbackPolicy` and the router's default policy, and that no `RouterDurableExecutionPolicy` resource remains. Zero unsuppressed findings.
+The construct test continues to suppress the Lambda-fixture findings (IAM4/L1) test-side per the router-milestone convention. The durable-execution IAM5 suppressions are now owned by Bawlt's helpers on the construct resources — the test asserts they exist on the `CallbackPolicy` and the router's default policy, and that no `RouterDurableExecutionPolicy` resource remains. Zero unsuppressed findings.
 
 ## 8. Testing strategy
 
@@ -255,9 +255,9 @@ Add to the existing `tests/constructs/reviewer-stack.test.ts`:
 6. The workflow unit test passes for the happy path and the stale-callback path using the durable SDK testing `TestRunner` + fakes.
 7. `src/services/finding-reconciler.ts` defines the `FindingReconciler` port + `NoopFindingReconciler`; `NoopCheckRunner` and `NoopReviewModel` exist.
 8. `cdk synth` produces a clean template with 2 Lambda functions (router + reviewer), 1 alias, 1 version, the state table, and the EventBridge wiring; synth uses local esbuild, not Docker.
-9. `cdk-nag AwsSolutionsChecks` passes with only Pawl-helper-owned and Lambda-fixture suppressions; no stack-side inline-policy suppression remains.
+9. `cdk-nag AwsSolutionsChecks` passes with only Bawlt-helper-owned and Lambda-fixture suppressions; no stack-side inline-policy suppression remains.
 10. Existing 187 tests remain green (no regression); new workflow/handler/construct tests added on top.
-11. No Pawl library changes and no live AWS calls.
+11. No Bawlt library changes and no live AWS calls.
 12. The reviewer's `durableFunctionArn` matches the router's `REVIEWER_FUNCTION_ARN` env var exactly (alignment the prior milestone deferred).
 
 ## 10. Decisions (approved by user — use judgment on all 5)

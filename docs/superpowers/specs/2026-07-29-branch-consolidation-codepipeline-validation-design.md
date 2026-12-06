@@ -2,14 +2,14 @@
 
 ## Goal
 
-Consolidate viable Pawl development into `main` without reintroducing obsolete or intentionally broken code, then validate the durable-review CodePipeline bridge against the existing real-AWS example deployment using the `jolo` profile.
+Consolidate viable Bawlt development into `main` without reintroducing obsolete or intentionally broken code, then validate the durable-review CodePipeline bridge against the existing real-AWS example deployment using the `jolo` profile.
 
 ## Safety boundaries
 
 - Preserve the uncommitted outer-repository edits in `AGENTS.md` and `packages/cdk/tests/codepipeline.test.ts`.
 - Do not merge stale checkpoint branches, deliberate evil-test branches, or branches already contained by `main`.
 - Do not persist or expose CodePipeline artifact credentials, raw job events, prompts, diffs, comments, or model output.
-- Deploy directly from the committed outer-repository copy at `/Users/jolo/Development/pawl/.worktrees/consolidate-validate/example/durable-lambda-reviewer`; it has no nested Git repository and is isolated from the original nested repository's `pr-test-evil` branch and uncommitted infrastructure edits.
+- Deploy directly from the committed outer-repository copy at `/Users/jolo/Development/bawlt/.worktrees/consolidate-validate/example/durable-lambda-reviewer`; it has no nested Git repository and is isolated from the original nested repository's `pr-test-evil` branch and uncommitted infrastructure edits.
 - Review `cdk diff` before deploying and deploy only `CodePipelineReviewerStack`.
 - Use AWS profile `jolo` in `eu-central-1`.
 
@@ -19,14 +19,14 @@ The outer repository currently has four classes of branches:
 
 1. **Already incorporated:** `example/ci-test`, `feat/cli-harness-extraction`, `feat/codecommit-construct`, and `emdash/building-library-57o` are ancestors of `main`. They require no merge. Their clean worktrees and local branch references may be removed after verification.
 2. **Superseded:** `chore/packages` is 111 commits behind `main`, overlaps nearly every changed file, and has only three untouched `.pi/prompts/*` files. The divergent `entire/*` branches are historical checkpoint/session snapshots with large deletions. These branches must not be merged.
-3. **Intentionally broken:** `pr-test-evil` and remote evil-test branches exist to exercise review/build failures. They must not be merged into Pawl `main`.
+3. **Intentionally broken:** `pr-test-evil` and remote evil-test branches exist to exercise review/build failures. They must not be merged into Bawlt `main`.
 4. **Operational branch:** `ops/consolidate-validate` contains only this audit/validation documentation and any narrowly required validation fixes. It is merged only after its tests pass.
 
 Before deleting any worktree or branch, verify that its worktree is clean and that the branch classification still holds. Remote branches are not deleted without a separate explicit request.
 
 ## Example deployment isolation
 
-The original `example/durable-lambda-reviewer` directory is a nested Git repository whose `origin` is the existing CodeCommit repository `codepipeline-autoreviewer-demo`. Its working tree remains on `pr-test-evil` with two uncommitted infrastructure edits. Deployment instead runs directly from the outer repository's committed copy at `/Users/jolo/Development/pawl/.worktrees/consolidate-validate/example/durable-lambda-reviewer`. That directory has no nested `.git`, consumes `@pawl/cdk` through the outer workspace, and uses the current fluent API already committed in the ops worktree.
+The original `example/durable-lambda-reviewer` directory is a nested Git repository whose `origin` is the existing CodeCommit repository `codepipeline-autoreviewer-demo`. Its working tree remains on `pr-test-evil` with two uncommitted infrastructure edits. Deployment instead runs directly from the outer repository's committed copy at `/Users/jolo/Development/bawlt/.worktrees/consolidate-validate/example/durable-lambda-reviewer`. That directory has no nested `.git`, consumes `@bawlt/cdk` through the outer workspace, and uses the current fluent API already committed in the ops worktree.
 
 Do not make deployment-source edits, create symlinks, regenerate a lockfile, or create another deployment worktree. Before synth, prove the deployment directory is not a nested repository and that its source archive excludes repository metadata and generated/output directories. Supply the selected model only at invocation time with CDK context: `-c reviewerModelId=eu.amazon.nova-2-lite-v1:0`.
 
@@ -53,7 +53,7 @@ replace the repository or pipeline.
 
 Run, in order:
 
-1. focused Pawl Lambda/CDK tests and package builds;
+1. focused Bawlt Lambda/CDK tests and package builds;
 2. example construct/unit tests relevant to `CodePipelineReviewerStack`;
 3. CDK synth for `CodePipelineReviewerStack` with `-c reviewerModelId=eu.amazon.nova-2-lite-v1:0`;
 4. `AWS_PROFILE=jolo` CDK diff against the deployed stack with the same context override.
@@ -64,9 +64,9 @@ The diff must show the expected bridge architecture: six V2 pipeline variables, 
 
 Deploy only `CodePipelineReviewerStack` with profile `jolo` and no interactive approval after the diff is accepted. After CloudFormation reaches `UPDATE_COMPLETE`, verify through AWS APIs that:
 
-- the pipeline is V2 and declares all six Pawl variables;
+- the pipeline is V2 and declares all six Bawlt variables;
 - `AIReview` invokes the ordinary bridge function by function name, not a durable ARN or `$LATEST`;
-- sanitized user parameters contain only execution and Pawl variable references;
+- sanitized user parameters contain only execution and Bawlt variable references;
 - bridge and reconciler Lambdas, DynamoDB GSIs, and the static EventBridge rule exist;
 - IAM allows the reconciler's bounded CodePipeline callbacks.
 
@@ -93,6 +93,6 @@ The overall pipeline is expected to fail because `src/evil.ts` intentionally con
 
 - No broken or superseded branch is merged.
 - Clean worktrees for already-incorporated branches are removed.
-- Pawl `main` contains all viable work and passes the focused feature suites/builds.
+- Bawlt `main` contains all viable work and passes the focused feature suites/builds.
 - `CodePipelineReviewerStack` deploys successfully with the bridge architecture.
 - A real PR execution proves exact-revision start and delayed `AIReview` callback behavior, or any residual AWS issue is documented with concrete evidence.

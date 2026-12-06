@@ -2,11 +2,11 @@
 
 ## Implementation status
 
-The ownership-only ApiGateway pilot is now applied to all **22 existing Pawl-owned public class diagrams**. The pilot's ownership scope is retained; all class diagrams and adjacent explanations describe only provisioned/configured composition or actual helper state. Group headings name their resources rather than saying “Always created/provisioned”; optional-condition labels remain where useful. External callers, supplied targets, imported resource deployments, and shared stack monitoring were removed. Architecture-beta and the existing icon packs are preserved.
+The ownership-only ApiGateway pilot is now applied to all **22 existing Bawlt-owned public class diagrams**. The pilot's ownership scope is retained; all class diagrams and adjacent explanations describe only provisioned/configured composition or actual helper state. Group headings name their resources rather than saying “Always created/provisioned”; optional-condition labels remain where useful. External callers, supplied targets, imported resource deployments, and shared stack monitoring were removed. Architecture-beta and the existing icon packs are preserved.
 
 Source TypeDoc remains authoritative. References were regenerated with `rtk bun run --cwd docs build`, never hand-edited. Layout checks cover services, group boundaries, labels and viewport overflow, not just parser success. Conditional labels/prose replace unnecessary nested boxes where Mermaid's group bounds collided. Single-node non-provisioning errors need no fake self-edge.
 
-The original inventory, third-party proposals, export-boundary findings, and earlier verification history below remain historical material; only Pawl-owned proposal diagrams and current status are synchronized. Lambda remains Node 24 and AgentCore Node 22; no runtime changes are part of this rollout.
+The original inventory, third-party proposals, export-boundary findings, and earlier verification history below remain historical material; only Bawlt-owned proposal diagrams and current status are synchronized. Lambda remains Node 24 and AgentCore Node 22; no runtime changes are part of this rollout.
 
 ### Current ownership and condition inventory
 
@@ -47,8 +47,8 @@ Audited the class exports reachable through `packages/cdk/index.ts` using the Ty
 
 | Category | Exported classes | Existing pages | Existing diagrams | Missing pages | Missing diagrams |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Pawl infrastructure and composition | 18 | 8 | 5 | 10 | 13 |
-| Pawl runtime helpers and errors | 4 | 0 | 0 | 4 | 4 |
+| Bawlt infrastructure and composition | 18 | 8 | 5 | 10 | 13 |
+| Bawlt runtime helpers and errors | 4 | 0 | 0 | 4 | 4 |
 | Third-party re-exports | 17 | 10 | 0 | 7 | 17 |
 | **Total** | **39** | **18** | **5** | **21** | **34** |
 
@@ -75,7 +75,7 @@ These are **proposed documentation diagrams**, not infrastructure changes. Arrow
 
 Every connection references a declared service. Where an edge connects to a group boundary, it uses a member service with `{group}`, never the group ID itself.
 
-## A. Pawl infrastructure: 13 missing diagrams
+## A. Bawlt infrastructure: 13 missing diagrams
 
 ### AgentCore
 
@@ -346,7 +346,7 @@ architecture-beta
   align row headers cdn site
 ```
 
-## B. Pawl runtime helpers and errors: 4 missing diagrams
+## B. Bawlt runtime helpers and errors: 4 missing diagrams
 
 All four classes also have missing generated pages. These are exported runtime/validation APIs, not AWS resource constructs. Their diagrams should explain behavior rather than invent infrastructure.
 
@@ -414,7 +414,7 @@ architecture-beta
 
 ## C. Third-party re-exports: 17 missing diagrams
 
-These exports legitimately appear as classes, but Pawl does not own their declarations. Recommend linking to upstream API documentation and placing the following conceptual diagrams in integration guides rather than duplicating every upstream class page.
+These exports legitimately appear as classes, but Bawlt does not own their declarations. Recommend linking to upstream API documentation and placing the following conceptual diagrams in integration guides rather than duplicating every upstream class page.
 
 Seven pages are missing: `App`, `Artifact`, `BuildSpec`, `CfnOutput`, `Duration`, `HttpNoneAuthorizer`, and `Template`. The other ten pages exist without diagrams.
 
@@ -656,7 +656,7 @@ architecture-beta
   table:R <--> L:replicas
 ```
 
-Unlike Pawl `DynamoDbTable`, this re-export exposes upstream behavior and configuration directly.
+Unlike Bawlt `DynamoDbTable`, this re-export exposes upstream behavior and configuration directly.
 
 ### Template
 
@@ -809,7 +809,7 @@ If this is intended to be public, explicitly approve/export it and add this diag
 ```mermaid
 architecture-beta
   group websocket(cloud)[Websocket wrapper]
-  service stack(logos:aws-cloudformation)[Pawl Stack]
+  service stack(logos:aws-cloudformation)[Bawlt Stack]
   service api(logos:aws-appsync)[AppSync Event API] in websocket
   stack:R -- L:api{group}
 ```
@@ -826,7 +826,7 @@ There is no public `CodeCommitRepository` class in `codecommit-repository.ts`: i
 4. Keep error diagrams optional; their useful API documentation is primarily error codes and handling contracts.
 5. Decide whether third-party exports should retain full reference pages or link to upstream docs with integration diagrams.
 6. Decide separately whether `Websocket` should become a public export.
-7. Add a future coverage check comparing root-exported Pawl classes to their JSDoc Mermaid coverage, with explicit exemptions for errors and runtime utilities.
+7. Add a future coverage check comparing root-exported Bawlt classes to their JSDoc Mermaid coverage, with explicit exemptions for errors and runtime utilities.
 
 ### Historical verification boundaries
 
@@ -838,7 +838,7 @@ Verification performed:
 - All diagram blocks use `architecture-beta`. Parser, edge/group/alignment-reference, and icon checks accompany the source regression tests. No project dependencies were added; the existing locked docs dependencies were installed to regenerate the reference.
 - Source/test whitespace checks pass. The unmodified documentation generator emits extra EOF blank lines in the regenerated ApiDestination, LocalStack, and Stack pages, reported by the repository-wide `git diff --check`; generated pages were not hand-edited.
 - `bun lint`: failed with 6 errors and 4 warnings in existing files, including formatting and tooling artifacts.
-- Focused documentation regression suite: **26 passed, 0 failed**. It covers all 22 public Pawl classes, CodeCommit comment attachment, architecture edge/group validation, and alignment directives.
+- Focused documentation regression suite: **26 passed, 0 failed**. It covers all 22 public Bawlt classes, CodeCommit comment attachment, architecture edge/group validation, and alignment directives.
 - Final `bun test`: **966 passed, 26 failed, 12 errors**, adding 26 passing tests to the pre-implementation baseline of 940 passed, 26 failed, 12 errors. Failures include missing LocalStack credentials/container runtime, missing dependencies/assets, older pipeline tests incompatible with the fluent API, and a DynamoDB monitoring assertion. The new documentation suite adds coverage without changing application code.
 
-The production docs build succeeds and emits **183 pages**. Browser verification loaded all **22** generated Pawl class pages and verified **44** light/dark SVGs, completed initialization, working theme switching, and no overlapping service icons or excessively large canvases. Screenshots of the more complex diagrams were inspected; the layout refinements above address the issues found during that inspection. Comment-free TypeScript ASTs match HEAD for all 20 edited source files, confirming no runtime code changes.
+The production docs build succeeds and emits **183 pages**. Browser verification loaded all **22** generated Bawlt class pages and verified **44** light/dark SVGs, completed initialization, working theme switching, and no overlapping service icons or excessively large canvases. Screenshots of the more complex diagrams were inspected; the layout refinements above address the issues found during that inspection. Comment-free TypeScript ASTs match HEAD for all 20 edited source files, confirming no runtime code changes.

@@ -5,26 +5,26 @@
 
 ## Goal
 
-Add a standalone CodeCommit project generator to the Pawl CLI:
+Add a standalone CodeCommit project generator to the Bawlt CLI:
 
 ```bash
-pawl init codecommit \
+bawlt init codecommit \
   --sync /path/to/project \
   --directory infra \
   --autoreviewer \
   --model eu.anthropic.claude-sonnet-4-6
 ```
 
-The command generates a Pawl CDK project that creates a CodeCommit repository, initializes it from local project content, and optionally deploys the durable CodeCommit auto-reviewer.
+The command generates a Bawlt CDK project that creates a CodeCommit repository, initializes it from local project content, and optionally deploys the durable CodeCommit auto-reviewer.
 
 ## Decisions
 
-- Extend the existing `@pawl/cdk` `CodeCommit` construct rather than adding a parallel construct or creating AWS resources imperatively from the CLI.
+- Extend the existing `@bawlt/cdk` `CodeCommit` construct rather than adding a parallel construct or creating AWS resources imperatively from the CLI.
 - Repository creation and initial content remain reproducible through CDK.
 - `--sync` accepts a readable directory, including `.`.
-- With `--sync`, the selected directory is the CodeCommit repository root. Pawl infrastructure is generated in a direct child directory named `infra` by default and is included in the initial commit.
+- With `--sync`, the selected directory is the CodeCommit repository root. Bawlt infrastructure is generated in a direct child directory named `infra` by default and is included in the initial commit.
 - With `--sync`, `--directory` only renames that direct child; it cannot relocate it outside the synced root.
-- Without `--sync`, a new Pawl project is generated directly at `--directory`, defaulting to `./<repository-name>`; no extra `infra` directory is created.
+- Without `--sync`, a new Bawlt project is generated directly at `--directory`, defaulting to `./<repository-name>`; no extra `infra` directory is created.
 - The initial branch defaults to `main`; `--branch` can override it.
 - Auto-review is optional. When enabled, `--model` may provide an Anthropic Bedrock model or inference-profile ID supported by the current reviewer IAM policy; otherwise the CLI prompts from Anthropic models.
 - Installation and immediate deployment are optional.
@@ -37,7 +37,7 @@ The command generates a Pawl CDK project that creates a CodeCommit repository, i
 - Continuous filesystem watching or mirroring.
 - Synchronizing later local changes through CloudFormation. AWS ignores changes to the CodeCommit initial `Code` property after resource creation.
 - Building a CodePipeline workflow.
-- Replacing generic `pawl init`.
+- Replacing generic `bawlt init`.
 - Adding raw `aws-cdk-lib` use to generated consumer code.
 - Deploying auto-review infrastructure when auto-review is disabled.
 - LocalStack support for this generator.
@@ -47,7 +47,7 @@ The command generates a Pawl CDK project that creates a CodeCommit repository, i
 ### Fully flagged example
 
 ```bash
-pawl init codecommit \
+bawlt init codecommit \
   --name my-repository \
   --sync . \
   --directory infra \
@@ -73,8 +73,8 @@ pawl init codecommit \
 | `--branch <name>` | Initial branch, default `main`. |
 | `--autoreviewer` / `--no-autoreviewer` | Explicitly enable or disable auto-review. |
 | `--model <model-id>` | Bedrock model/inference-profile ID when auto-review is enabled. |
-| `--team <team>` | Pawl resource-tag/name prefix. Prompt when required and omitted. |
-| `--stage <dev|qa|prod>` | Pawl stage, default/prompt `dev`. |
+| `--team <team>` | Bawlt resource-tag/name prefix. Prompt when required and omitted. |
+| `--stage <dev|qa|prod>` | Bawlt stage, default/prompt `dev`. |
 | `--install` / `--no-install` | Explicitly enable or disable dependency installation. |
 | `--deploy` / `--no-deploy` | Explicitly enable or disable immediate deployment. |
 | `--aws-profile <profile>` | Deployment profile override. |
@@ -102,7 +102,7 @@ In a non-TTY, no prompts are allowed. The command requires:
 - `--name`;
 - exactly one of `--sync` or `--no-sync`;
 - exactly one of `--autoreviewer` or `--no-autoreviewer`;
-- `--team` for generated Pawl context;
+- `--team` for generated Bawlt context;
 - `--model` when auto-review is enabled;
 - exactly one of `--install` or `--no-install`;
 - exactly one of `--deploy` or `--no-deploy`;
@@ -160,7 +160,7 @@ existing-project/                 # CodeCommit repository root
 ├── tests/                        # existing, unchanged
 ├── README.md                     # existing, unchanged
 ├── .gitignore                    # existing, unchanged
-└── infra/                        # generated Pawl project; configurable name
+└── infra/                        # generated Bawlt project; configurable name
     ├── .gitignore
     ├── package.json
     ├── bun.lock                  # only after installation
@@ -177,7 +177,7 @@ existing-project/                 # CodeCommit repository root
 ### New project without `--sync`
 
 ```text
-my-repository/                    # generated Pawl and repository root
+my-repository/                    # generated Bawlt and repository root
 ├── .gitignore
 ├── package.json
 ├── bun.lock                      # only after installation
@@ -191,7 +191,7 @@ my-repository/                    # generated Pawl and repository root
     └── codecommit-stack.test.ts
 ```
 
-`local.dev.ts` and LocalStack dependencies are omitted because this generator has no local CodeCommit deployment contract. Auto-review handlers remain encapsulated in `@pawl/cdk`; no generated handler source is required.
+`local.dev.ts` and LocalStack dependencies are omitted because this generator has no local CodeCommit deployment contract. Auto-review handlers remain encapsulated in `@bawlt/cdk`; no generated handler source is required.
 
 ## CDK API
 
@@ -229,16 +229,16 @@ readonly autoReviewer?: CodeCommitAutoReviewer;
 |---|---:|---:|---|
 | yes | no | no | New repository only |
 | yes | yes | no | New repository with custom router |
-| yes | no | yes | New repository with Pawl auto-reviewer |
+| yes | no | yes | New repository with Bawlt auto-reviewer |
 | no | no | no | Imported repository only |
 | no | yes | no | Existing repository with custom router |
-| no | no | yes | Existing repository with Pawl auto-reviewer |
+| no | no | yes | Existing repository with Bawlt auto-reviewer |
 
 `router` and `autoReview` are mutually exclusive.
 
 ### Public API compatibility
 
-`CodeCommit.events` is currently always defined because repository-only mode does not exist. Making it optional is an intentional pre-1.0 source change in `@pawl/cdk@0.0.x`, not a backward-compatible type change. Runtime behavior for existing router and auto-review combinations is preserved.
+`CodeCommit.events` is currently always defined because repository-only mode does not exist. Making it optional is an intentional pre-1.0 source change in `@bawlt/cdk@0.0.x`, not a backward-compatible type change. Runtime behavior for existing router and auto-review combinations is preserved.
 
 Migration:
 
@@ -291,7 +291,7 @@ The generated stack passes the absolute source root to `CodeCommit.create.source
 Asset exclusion patterns are ordered and immutable:
 
 1. root `.gitignore` patterns supplied by the user;
-2. when `forceIncludePath` is set, `!/<path>/` and `!/<path>/**` so a pre-existing `infra/` ignore rule cannot omit generated Pawl infrastructure;
+2. when `forceIncludePath` is set, `!/<path>/` and `!/<path>/**` so a pre-existing `infra/` ignore rule cannot omit generated Bawlt infrastructure;
 3. the immutable security denylist, applied last so user negations and forced inclusion cannot re-include denied files.
 
 The immutable denylist is:
@@ -331,7 +331,7 @@ CloudFormation's initial CodeCommit S3 ZIP is creation-only and is constrained t
 
 Decimal-byte thresholds are deliberately used as the conservative interpretation of AWS's documented MB values.
 
-The construct enumerates the filtered source set with the same exported Git-ignore/preflight helper before creating the asset, validates file count, individual size, aggregate size, and path length, then validates the staged ZIP size. The CLI imports that helper from `@pawl/cdk` so command and construct filtering cannot drift. It runs once after generation, and again after optional dependency installation because installation may add `bun.lock` or mutate package metadata. The construct remains the final deployment-time safeguard.
+The construct enumerates the filtered source set with the same exported Git-ignore/preflight helper before creating the asset, validates file count, individual size, aggregate size, and path length, then validates the staged ZIP size. The CLI imports that helper from `@bawlt/cdk` so command and construct filtering cannot drift. It runs once after generation, and again after optional dependency installation because installation may add `bun.lock` or mutate package metadata. The construct remains the final deployment-time safeguard.
 
 When limits are exceeded, the error reports the violated limit and largest/count-driving paths without printing contents. It recommends creating the repository without initial source and using a normal Git push, whose limits differ from the CloudFormation initial-import path. The CLI must not claim every readable directory is seedable.
 
@@ -353,13 +353,13 @@ Keep the feature isolated under `packages/cli/src/codecommit-init/`:
 | `config.ts` | Zod schemas and normalized configuration. |
 | `prompts.ts` | TTY-only interactive questions. |
 | `layout.ts` | Canonicalize paths and enforce sync/new-root boundaries. |
-| `generator.ts` | Render the root or child Pawl project atomically. |
+| `generator.ts` | Render the root or child Bawlt project atomically. |
 | `source-preflight.ts` | Apply the shared documented limits and surface safe diagnostics. |
 | `deploy.ts` | Select credentials/region and run install/deploy through injected subprocess interfaces. |
 
-`packages/cli/index.ts` dispatches `pawl init codecommit` before generic `pawl init`. Existing generic initialization and interactive agent startup remain unchanged.
+`packages/cli/index.ts` dispatches `bawlt init codecommit` before generic `bawlt init`. Existing generic initialization and interactive agent startup remain unchanged.
 
-The generated project uses Bun and depends on `@pawl/cdk`; it does not add `@pawl/lambda` because generated code does not import it directly.
+The generated project uses Bun and depends on `@bawlt/cdk`; it does not add `@bawlt/lambda` because generated code does not import it directly.
 
 ## Data flow
 
@@ -368,7 +368,7 @@ CLI flags
   → TTY prompts or strict non-TTY validation
   → Zod validation
   → canonical layout resolution
-  → atomic Pawl project generation
+  → atomic Bawlt project generation
   → source preflight
   → optional dependency installation
   → final source preflight
@@ -399,8 +399,8 @@ No separate Git push is required for initial content. Later changes use normal G
 - Asset packaging never follows symlinks.
 - Diagnostics print paths and sizes, never file contents.
 - Credentials, model prompts, and file contents are not logged.
-- Existing least-privilege CodeCommit, CodeBuild, Lambda, DynamoDB, and Bedrock grants remain in Pawl constructs.
-- Generated consumer code uses Pawl abstractions rather than raw CDK constructs.
+- Existing least-privilege CodeCommit, CodeBuild, Lambda, DynamoDB, and Bedrock grants remain in Bawlt constructs.
+- Generated consumer code uses Bawlt abstractions rather than raw CDK constructs.
 
 ## Testing
 
@@ -447,6 +447,6 @@ No separate Git push is required for initial content. Later changes use normal G
 Update:
 
 - CLI help and README with interactive and fully non-interactive examples.
-- `@pawl/cdk` CodeCommit API docs, repository-only behavior, and optional `events` migration note.
+- `@bawlt/cdk` CodeCommit API docs, repository-only behavior, and optional `events` migration note.
 - Generated README with deployment, retention, cloning, service limits, secret exclusions, and initial-seeding semantics.
 - Explicit warning that `--sync` performs initial seeding only, not ongoing synchronization.

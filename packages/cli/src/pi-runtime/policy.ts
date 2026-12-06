@@ -38,7 +38,7 @@ export const TOOL_RESULT_MAX_BYTES = 16 * 1024;
  * is included so a truncated preview is never mistaken for a complete view.
  */
 export const truncationMarker = (totalBytes: number): string =>
-	`\n[pawl: truncated — ${totalBytes} UTF-8 bytes exceeded the ${TOOL_RESULT_MAX_BYTES}-byte tool-result limit; request the complete output before approving a deploy]`;
+	`\n[bawlt: truncated — ${totalBytes} UTF-8 bytes exceeded the ${TOOL_RESULT_MAX_BYTES}-byte tool-result limit; request the complete output before approving a deploy]`;
 /** Model output tokens per call. */
 export const MAX_OUTPUT_TOKENS = 4096;
 export const CONTEXT_SAFETY_RESERVE_MIN = 2048;

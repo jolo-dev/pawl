@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import type {
-	PawlAnswer,
-	PawlConversation,
-	PawlConversationEvent,
-	PawlInputRequest,
+	BawltAnswer,
+	BawltConversation,
+	BawltConversationEvent,
+	BawltInputRequest,
 } from "../src/pi-runtime/conversation";
-import type { PawlConversationState } from "../src/pi-runtime/reducer";
+import type { BawltConversationState } from "../src/pi-runtime/reducer";
 import { createSessionDriver } from "../src/pi-runtime/session-driver";
 
 /**
@@ -14,30 +14,31 @@ import { createSessionDriver } from "../src/pi-runtime/session-driver";
  * contract is tested without leaking vendor unions into this boundary.
  */
 
-const approval: PawlInputRequest = {
+const approval: BawltInputRequest = {
 	requestId: "r1",
-	prompt: "Deploy PawlStack?",
+	prompt: "Deploy BawltStack?",
 	options: [
 		{ id: "approve", label: "Approve" },
 		{ id: "deny", label: "Deny" },
 	],
 };
 
-const freeform: PawlInputRequest = {
+const freeform: BawltInputRequest = {
 	requestId: "q1",
 	prompt: "What should the stack be named?",
 	options: [],
 };
 
-class ScriptedConversation implements PawlConversation {
+class ScriptedConversation implements BawltConversation {
 	readonly id = "conv_test";
 
-	readonly #queue: PawlConversationEvent[] = [];
-	#waiters: Array<(result: IteratorResult<PawlConversationEvent>) => void> = [];
+	readonly #queue: BawltConversationEvent[] = [];
+	#waiters: Array<(result: IteratorResult<BawltConversationEvent>) => void> =
+		[];
 	#tasks: Promise<unknown>[] = [];
 
 	readonly sentPrompts: string[] = [];
-	readonly answers: PawlAnswer[] = [];
+	readonly answers: BawltAnswer[] = [];
 	cancelCalls = 0;
 	disposed = false;
 	runCount = 0;
@@ -45,10 +46,10 @@ class ScriptedConversation implements PawlConversation {
 	completesRuns = true;
 
 	sendImpl?: (text: string, runId: string) => Promise<void>;
-	answerImpl?: (answer: PawlAnswer) => Promise<void>;
+	answerImpl?: (answer: BawltAnswer) => Promise<void>;
 	cancelImpl?: (runId?: string) => Promise<void>;
 
-	push(event: PawlConversationEvent): void {
+	push(event: BawltConversationEvent): void {
 		this.#queue.push(event);
 		this.#waiters.shift()?.({ value: event, done: false });
 	}
@@ -77,7 +78,7 @@ class ScriptedConversation implements PawlConversation {
 		});
 	}
 
-	async answer(answer: PawlAnswer): Promise<void> {
+	async answer(answer: BawltAnswer): Promise<void> {
 		await this.answerImpl?.(answer);
 		this.answers.push(answer);
 	}
@@ -87,9 +88,9 @@ class ScriptedConversation implements PawlConversation {
 		await this.cancelImpl?.(runId);
 	}
 
-	events(): AsyncIterable<PawlConversationEvent> {
+	events(): AsyncIterable<BawltConversationEvent> {
 		const self = this;
-		async function* pump(): AsyncGenerator<PawlConversationEvent> {
+		async function* pump(): AsyncGenerator<BawltConversationEvent> {
 			while (true) {
 				const queued = self.#queue.shift();
 				if (queued) {
@@ -97,7 +98,7 @@ class ScriptedConversation implements PawlConversation {
 					continue;
 				}
 				if (self.disposed) return;
-				const next = await new Promise<IteratorResult<PawlConversationEvent>>(
+				const next = await new Promise<IteratorResult<BawltConversationEvent>>(
 					(resolve) => {
 						self.#waiters.push(resolve);
 					},
@@ -112,7 +113,7 @@ class ScriptedConversation implements PawlConversation {
 	async dispose(): Promise<void> {
 		this.disposed = true;
 		for (const waiter of this.#waiters.splice(0)) {
-			waiter({ done: true } as IteratorResult<PawlConversationEvent>);
+			waiter({ done: true } as IteratorResult<BawltConversationEvent>);
 		}
 	}
 }
@@ -120,9 +121,9 @@ class ScriptedConversation implements PawlConversation {
 interface Harness {
 	readonly conversation: ScriptedConversation;
 	readonly driver: ReturnType<typeof createSessionDriver>;
-	readonly states: PawlConversationState[];
+	readonly states: BawltConversationState[];
 	/** Resolves on the next driver state emission matching the predicate. */
-	waitFor(predicate: (state: PawlConversationState) => boolean): Promise<void>;
+	waitFor(predicate: (state: BawltConversationState) => boolean): Promise<void>;
 }
 
 function makeDriver(
@@ -131,9 +132,9 @@ function makeDriver(
 ): Harness {
 	conversation ??= new ScriptedConversation();
 	conversation.completesRuns = completesRuns;
-	const states: PawlConversationState[] = [];
+	const states: BawltConversationState[] = [];
 	const waiters: Array<{
-		predicate: (state: PawlConversationState) => boolean;
+		predicate: (state: BawltConversationState) => boolean;
 		resolve: () => void;
 	}> = [];
 	const driver = createSessionDriver(conversation, {
@@ -147,7 +148,7 @@ function makeDriver(
 			}
 		},
 	});
-	const waitFor = (predicate: (state: PawlConversationState) => boolean) => {
+	const waitFor = (predicate: (state: BawltConversationState) => boolean) => {
 		if (predicate(driver.state)) return Promise.resolve();
 		return new Promise<void>((resolve) => {
 			waiters.push({ predicate, resolve });
@@ -158,7 +159,7 @@ function makeDriver(
 
 async function openApprovalRun(
 	harness: Harness,
-	request: PawlInputRequest = approval,
+	request: BawltInputRequest = approval,
 ): Promise<void> {
 	harness.conversation.push({ type: "run_started", runId: "run_1" });
 	harness.conversation.push({
@@ -257,10 +258,10 @@ describe("answering requests", () => {
 		const harness = makeDriver(undefined, false);
 		await openApprovalRun(harness, freeform);
 
-		await harness.driver.submit("PawlStack");
+		await harness.driver.submit("BawltStack");
 
 		expect(harness.conversation.answers).toEqual([
-			{ requestId: "q1", choice: { kind: "text", value: "PawlStack" } },
+			{ requestId: "q1", choice: { kind: "text", value: "BawltStack" } },
 		]);
 	});
 
@@ -276,7 +277,7 @@ describe("answering requests", () => {
 		expect(
 			harness.driver.state.lines.some(
 				(line) =>
-					line.role === "notice" && line.text.includes("Deploy PawlStack?"),
+					line.role === "notice" && line.text.includes("Deploy BawltStack?"),
 			),
 		).toBe(true);
 	});

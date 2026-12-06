@@ -16,7 +16,7 @@ import { initProjectInputSchema } from "../agent/tools/init_project";
 import { scanResourcesInputSchema } from "../agent/tools/scan_resources";
 import { wellArchitectedInputSchema } from "../agent/tools/well_architected";
 import {
-	definePawlTool,
+	defineBawltTool,
 	toolParameters,
 	UnsupportedToolSchemaError,
 } from "../src/pi-runtime/tool-schema";
@@ -69,7 +69,7 @@ function recordingTool<
 	S extends z.ZodObject<z.core.$ZodShape, z.core.$ZodObjectConfig>,
 >(inputSchema: S) {
 	const executed: z.output<S>[] = [];
-	const tool = definePawlTool({
+	const tool = defineBawltTool({
 		name: "proof_tool",
 		label: "Proof tool",
 		description: "Offline schema proof",
@@ -286,7 +286,7 @@ describe("Pi/Zod tool schema bridge", () => {
 	test("forwards execution context and updates without changing parsed input", async () => {
 		const signal = new AbortController().signal;
 		const updates: unknown[] = [];
-		const tool = definePawlTool({
+		const tool = defineBawltTool({
 			name: "forward",
 			label: "Forward",
 			description: "Proof",
@@ -414,10 +414,10 @@ describe("Pi/Zod tool schema bridge", () => {
 		z.object({ value: z.string().meta({ pattern: "not-generated" }) }),
 	])("rejects unsupported or unrepresentable schemas before advertising a tool: %j", (unsupported) => {
 		expect(() => toolParameters(unsupported)).toThrow(
-			"Unsupported Pawl tool schema",
+			"Unsupported Bawlt tool schema",
 		);
 		expect(() => recordingTool(unsupported)).toThrow(
-			"Unsupported Pawl tool schema",
+			"Unsupported Bawlt tool schema",
 		);
 	});
 });

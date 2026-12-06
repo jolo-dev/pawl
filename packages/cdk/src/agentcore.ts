@@ -77,7 +77,7 @@ export class AgentCore extends BasicConstruct {
 				: maybeProps;
 		const resolvedProps = props ?? {};
 		const {
-			assetPath = ".pawl/agentcore",
+			assetPath = ".bawlt/agentcore",
 			endpoint,
 			permissions,
 			...runtimeProps

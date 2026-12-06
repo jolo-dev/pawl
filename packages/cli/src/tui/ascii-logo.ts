@@ -1,5 +1,5 @@
 /** User-supplied artwork. Keep its spacing; smaller viewports crop, never wrap. */
-export const PAWL_ASCII_LOGO = `                          ::::::::::::::::::::::
+export const BAWLT_ASCII_LOGO = `                          ::::::::::::::::::::::
                       ::::::::::::::::::::::::::::::
                     :::::::::::::::::::::::::::::::::::
                   :::::::::::                :::::::::::

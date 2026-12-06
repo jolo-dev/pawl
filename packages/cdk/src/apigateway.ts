@@ -128,7 +128,7 @@ export class ApiGateway extends BasicConstruct {
 
 		// Little hack to add logs: https://github.com/aws/aws-cdk/issues/11100#issuecomment-782213423
 		const logs = new LogGroup(this, `${id}-logs`, {
-			logGroupName: `/aws/pawl/${this.prefix}/${id}/logs`,
+			logGroupName: `/aws/bawlt/${this.prefix}/${id}/logs`,
 		});
 		const stage = this.httpApi.defaultStage?.node.defaultChild as CfnStage;
 		stage.accessLogSettings = {

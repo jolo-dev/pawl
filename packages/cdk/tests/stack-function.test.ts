@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import * as pawlCdk from "../index";
+import * as bawltCdk from "../index";
 import { ApiGateway, LambdaFunction, stacks } from "../index";
 
-const envKeys = ["PAWL_CDK_SYNTH", "PAWL_CDK_CONTEXT", "CDK_OUTDIR"] as const;
+const envKeys = ["BAWLT_CDK_SYNTH", "BAWLT_CDK_CONTEXT", "CDK_OUTDIR"] as const;
 
 describe("stack function", () => {
 	let previousEnv: Record<string, string | undefined>;
@@ -15,9 +15,9 @@ describe("stack function", () => {
 		previousEnv = Object.fromEntries(
 			envKeys.map((key) => [key, process.env[key]]),
 		);
-		outdir = mkdtempSync(path.join(tmpdir(), "pawl-cdk-test-"));
-		process.env.PAWL_CDK_SYNTH = "1";
-		process.env.PAWL_CDK_CONTEXT = JSON.stringify({
+		outdir = mkdtempSync(path.join(tmpdir(), "bawlt-cdk-test-"));
+		process.env.BAWLT_CDK_SYNTH = "1";
+		process.env.BAWLT_CDK_CONTEXT = JSON.stringify({
 			stage: "dev",
 			team: "foo",
 		});
@@ -34,10 +34,10 @@ describe("stack function", () => {
 	});
 
 	it("does not expose internal stack scope helpers", () => {
-		expect("createStack" in pawlCdk).toBe(false);
-		expect("currentScope" in pawlCdk).toBe(false);
-		expect("withScope" in pawlCdk).toBe(false);
-		expect("isSynthMode" in pawlCdk).toBe(false);
+		expect("createStack" in bawltCdk).toBe(false);
+		expect("currentScope" in bawltCdk).toBe(false);
+		expect("withScope" in bawltCdk).toBe(false);
+		expect("isSynthMode" in bawltCdk).toBe(false);
 	});
 
 	it("synthesizes a stack function when synth mode is requested", () => {
@@ -68,7 +68,7 @@ describe("stack function", () => {
 		function FunctionStack() {
 			componentRan = true;
 		}
-		delete process.env.PAWL_CDK_SYNTH;
+		delete process.env.BAWLT_CDK_SYNTH;
 
 		expect(stacks(FunctionStack)).toBe(false);
 		expect(componentRan).toBe(false);

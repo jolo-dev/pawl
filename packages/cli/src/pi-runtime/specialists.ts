@@ -19,7 +19,7 @@ import { z } from "zod";
 import type { RuntimeAgentStreamFn } from "./agent";
 import type { MutationCoordinator } from "./mutation";
 import { MAX_CONCURRENT_SPECIALISTS, type RuntimePolicy } from "./policy";
-import { definePawlTool } from "./tool-schema";
+import { defineBawltTool } from "./tool-schema";
 
 /**
  * Bounded root-to-specialist orchestration (Task 12).
@@ -62,12 +62,12 @@ import { definePawlTool } from "./tool-schema";
  *   nested delegation.
  */
 
-export class PawlSpecialistError extends Error {
+export class BawltSpecialistError extends Error {
 	readonly code: string;
 
 	constructor(code: string, message: string) {
 		super(message);
-		this.name = "PawlSpecialistError";
+		this.name = "BawltSpecialistError";
 		this.code = code;
 	}
 }
@@ -208,7 +208,7 @@ export async function loadSpecialistInstructions(
 	try {
 		return await readFile(fileURLToPath(url), "utf8");
 	} catch (error) {
-		throw new PawlSpecialistError(
+		throw new BawltSpecialistError(
 			"instructions_unavailable",
 			`The instruction markdown for the ${role} specialist could not be read: ${
 				error instanceof Error ? error.message : String(error)
@@ -236,7 +236,7 @@ export interface SpecialistRunContext {
 	readonly signal: AbortSignal;
 }
 
-export interface PawlSpecialistDispatcherOptions {
+export interface BawltSpecialistDispatcherOptions {
 	/** The session's shared account-bound model. */
 	readonly model: Model<Api>;
 	/** The session's shared stream function (Task 4 in production). */
@@ -249,7 +249,7 @@ export interface PawlSpecialistDispatcherOptions {
 	readonly maxConcurrent?: number;
 }
 
-export interface PawlSpecialistDispatcher {
+export interface BawltSpecialistDispatcher {
 	/** The single root-facing delegation tool. */
 	readonly tools: readonly AgentTool<Tool["parameters"], unknown>[];
 	/** Number of children currently running (0 when settled). */
@@ -295,9 +295,9 @@ function refusedStream(
 	return stream;
 }
 
-export function createPawlSpecialistDispatcher(
-	options: PawlSpecialistDispatcherOptions,
-): PawlSpecialistDispatcher {
+export function createBawltSpecialistDispatcher(
+	options: BawltSpecialistDispatcherOptions,
+): BawltSpecialistDispatcher {
 	const maxConcurrent = options.maxConcurrent ?? MAX_CONCURRENT_SPECIALISTS;
 	const loadInstructions =
 		options.loadInstructions ?? loadSpecialistInstructions;
@@ -306,7 +306,7 @@ export function createPawlSpecialistDispatcher(
 
 	const stopEntry = (entry: ChildEntry, message: string): void => {
 		entry.controller.abort(
-			new PawlSpecialistError("specialist_cancelled", message),
+			new BawltSpecialistError("specialist_cancelled", message),
 		);
 	};
 
@@ -321,7 +321,7 @@ export function createPawlSpecialistDispatcher(
 		await Promise.allSettled(entries.map((entry) => entry.settled));
 	};
 
-	const delegateTool = definePawlTool({
+	const delegateTool = defineBawltTool({
 		name: DELEGATE_TOOL_NAME,
 		label: "Delegate to specialist",
 		description:
@@ -331,26 +331,26 @@ export function createPawlSpecialistDispatcher(
 		schema: delegateSchema,
 		execute: async (_toolCallId, input, signal) => {
 			if (disposed) {
-				throw new PawlSpecialistError(
+				throw new BawltSpecialistError(
 					"dispatcher_disposed",
 					"The specialist dispatcher was disposed; no new delegations may start",
 				);
 			}
 			const run = options.resolveRun();
 			if (!run) {
-				throw new PawlSpecialistError(
+				throw new BawltSpecialistError(
 					"no_active_run",
 					"Delegation requires an active parent run; refusing to run a specialist outside the runtime",
 				);
 			}
 			if (run.signal.aborted) {
-				throw new PawlSpecialistError(
+				throw new BawltSpecialistError(
 					"specialist_cancelled",
 					"The parent run is no longer active; the specialist was not started",
 				);
 			}
 			if (active.size >= maxConcurrent) {
-				throw new PawlSpecialistError(
+				throw new BawltSpecialistError(
 					"specialist_limit",
 					`Specialist limit reached: at most ${maxConcurrent} specialist children may run concurrently; wait for an active specialist to finish`,
 				);
@@ -383,7 +383,7 @@ export function createPawlSpecialistDispatcher(
 				let hasResult = false;
 				let captured: z.output<typeof roleConfig.resultSchema> | undefined;
 				let pendingMutationRefusal = false;
-				const finishTool = definePawlTool({
+				const finishTool = defineBawltTool({
 					name: FINISH_RESULT_TOOL_NAME,
 					label: "Record specialist result",
 					description:
@@ -409,7 +409,7 @@ export function createPawlSpecialistDispatcher(
 						// unexecuted side-effect work behind.
 						if (options.mutations.held || options.mutations.queued > 0) {
 							pendingMutationRefusal = true;
-							throw new PawlSpecialistError(
+							throw new BawltSpecialistError(
 								"pending_mutations",
 								"finish_result refused: the session mutation coordinator still holds or queues side-effect work; a specialist cannot settle while side-effect work is unexecuted",
 							);
@@ -475,7 +475,7 @@ export function createPawlSpecialistDispatcher(
 						signals.push(requestDeadline.signal);
 						const timer = setTimeout(() => {
 							requestDeadline.abort(
-								new PawlSpecialistError(
+								new BawltSpecialistError(
 									"model_request_timeout",
 									"The specialist model request exceeded its budget",
 								),
@@ -594,7 +594,7 @@ export function createPawlSpecialistDispatcher(
 					await child.prompt(promptText);
 					await child.waitForIdle();
 				} catch (error) {
-					throw new PawlSpecialistError(
+					throw new BawltSpecialistError(
 						"specialist_failed",
 						`The ${input.role} specialist agent failed: ${
 							error instanceof Error ? error.message : String(error)
@@ -624,7 +624,7 @@ export function createPawlSpecialistDispatcher(
 				// controller, so exhaustion must be classified before cancellation.
 				if (run.policy.signal.aborted) {
 					const childError = child.state.errorMessage;
-					throw new PawlSpecialistError(
+					throw new BawltSpecialistError(
 						"specialist_failed",
 						`The ${input.role} specialist could not finish because the shared run budget was exhausted${
 							childError
@@ -635,15 +635,15 @@ export function createPawlSpecialistDispatcher(
 				}
 				if (controller.signal.aborted) {
 					const reason = controller.signal.reason;
-					throw reason instanceof PawlSpecialistError
+					throw reason instanceof BawltSpecialistError
 						? reason
-						: new PawlSpecialistError(
+						: new BawltSpecialistError(
 								"specialist_cancelled",
 								`The ${input.role} specialist was cancelled before returning a result`,
 							);
 				}
 				if (run.signal.aborted) {
-					throw new PawlSpecialistError(
+					throw new BawltSpecialistError(
 						"specialist_cancelled",
 						`The ${input.role} specialist was cancelled with the parent run`,
 					);
@@ -665,24 +665,24 @@ export function createPawlSpecialistDispatcher(
 						.filter((name) => name !== FINISH_RESULT_TOOL_NAME),
 				]);
 				if (pendingMutationRefusal) {
-					throw new PawlSpecialistError(
+					throw new BawltSpecialistError(
 						"pending_mutations",
 						`The ${input.role} specialist could not settle: finish_result was refused while the session mutation coordinator held or queued side-effect work`,
 					);
 				}
 				if (invalidFinish > 0) {
-					throw new PawlSpecialistError(
+					throw new BawltSpecialistError(
 						"specialist_invalid_result",
 						`The ${input.role} specialist returned an invalid result ${invalidFinish} time(s); the payload never satisfied the ${input.role} result schema, so no result was recorded`,
 					);
 				}
 				if (restrictedNames.size > 0) {
-					throw new PawlSpecialistError(
+					throw new BawltSpecialistError(
 						"specialist_no_result",
 						`The ${input.role} specialist tried to use restricted tools (${[...restrictedNames].join(", ")}); children may only call ${FINISH_RESULT_TOOL_NAME} and no result was recorded`,
 					);
 				}
-				throw new PawlSpecialistError(
+				throw new BawltSpecialistError(
 					"specialist_no_result",
 					`The ${input.role} specialist ended without calling ${FINISH_RESULT_TOOL_NAME}; JSON-shaped text is not a result and nothing was recorded`,
 				);

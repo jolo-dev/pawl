@@ -27,7 +27,7 @@ const ACCOUNT = "123456789012";
 const REGION = "eu-central-1";
 const NOW = 1_800_000_000_000;
 function directory() {
-	const path = mkdtempSync(join(tmpdir(), "pawl-sdk-test-"));
+	const path = mkdtempSync(join(tmpdir(), "bawlt-sdk-test-"));
 	dirs.push(path);
 	return path;
 }
@@ -137,7 +137,7 @@ function sts(
 					await guard();
 					return next(args);
 				},
-				{ step: "deserialize", priority: "low", name: "pawlCheckedTransport" },
+				{ step: "deserialize", priority: "low", name: "bawltCheckedTransport" },
 			);
 		},
 		operationSignal,

@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { PawlHarness } from "../src/harness";
+import { BawltHarness } from "../src/harness";
 
-describe("PawlHarness", () => {
+describe("BawltHarness", () => {
 	test("scanCodebase returns structured markdown", async () => {
-		const harness = new PawlHarness({
+		const harness = new BawltHarness({
 			cwd: process.cwd(),
 			exec: async (cmd, args) => {
 				if (cmd === "find" && args.includes("-maxdepth")) {
-					return { stdout: "/pawl/package.json\n/pawl/index.ts" };
+					return { stdout: "/bawlt/package.json\n/bawlt/index.ts" };
 				}
 				if (cmd === "cat") {
 					return { stdout: '{"name":"test","version":"1.0.0"}' };
@@ -21,7 +21,7 @@ describe("PawlHarness", () => {
 	});
 
 	test("commands.plan constructs planning prompt with codebase scan", async () => {
-		const harness = new PawlHarness({
+		const harness = new BawltHarness({
 			cwd: process.cwd(),
 			exec: async () => ({ stdout: "" }),
 		});
@@ -34,16 +34,16 @@ describe("PawlHarness", () => {
 	});
 
 	test("commands.generate returns generation prompt", async () => {
-		const harness = new PawlHarness({
+		const harness = new BawltHarness({
 			exec: async () => ({ stdout: "" }),
 		});
 		const prompt = await harness.commands.generate();
-		expect(prompt).toContain(".pawl/plan.md");
-		expect(prompt).toContain("@pawl/cdk");
+		expect(prompt).toContain(".bawlt/plan.md");
+		expect(prompt).toContain("@bawlt/cdk");
 	});
 
 	test("commands.wellArchitected loads prompt file", async () => {
-		const harness = new PawlHarness({
+		const harness = new BawltHarness({
 			promptsDir: new URL("../prompts", import.meta.url).pathname,
 			exec: async (cmd, args) => {
 				if (cmd === "cat" && args[0]?.includes("well-architected")) {
@@ -59,7 +59,7 @@ describe("PawlHarness", () => {
 	});
 
 	test("commands.cost loads prompt file", async () => {
-		const harness = new PawlHarness({
+		const harness = new BawltHarness({
 			promptsDir: new URL("../prompts", import.meta.url).pathname,
 			exec: async (cmd, args) => {
 				if (cmd === "cat" && args[0]?.includes("cost")) {
@@ -73,7 +73,7 @@ describe("PawlHarness", () => {
 	});
 
 	test("loadPrompt strips YAML frontmatter", async () => {
-		const harness = new PawlHarness({
+		const harness = new BawltHarness({
 			promptsDir: new URL("../prompts", import.meta.url).pathname,
 			exec: async (cmd, _args) => {
 				if (cmd === "cat") {
@@ -89,9 +89,9 @@ describe("PawlHarness", () => {
 	});
 
 	test("throws when exec is not provided and no default is available", async () => {
-		const harness = new PawlHarness();
+		const harness = new BawltHarness();
 		await expect(harness.loadPrompt("nonexistent")).rejects.toThrow(
-			"PawlHarness: no exec function provided",
+			"BawltHarness: no exec function provided",
 		);
 	});
 });

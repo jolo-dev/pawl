@@ -1,48 +1,48 @@
 import { describe, expect, test } from "bun:test";
 import type {
-	PawlConversationEvent,
-	PawlInputRequest,
+	BawltConversationEvent,
+	BawltInputRequest,
 } from "../src/pi-runtime/conversation";
 import {
+	type BawltConversationState,
 	INITIAL_CONVERSATION_STATE,
-	type PawlConversationState,
 	pushNotice,
 	reduceConversationEvent,
 	reduceConversationEvents,
 } from "../src/pi-runtime/reducer";
 
 /**
- * The Pawl reducer mirrors the current Eve-era reducer's shape (see
- * tests/tui-reducer.test.ts) but consumes only Pawl-owned conversation events;
+ * The Bawlt reducer mirrors the current Eve-era reducer's shape (see
+ * tests/tui-reducer.test.ts) but consumes only Bawlt-owned conversation events;
  * no Eve or Pi type is imported here. Vendor events that fail schema parsing
  * degrade to "ignored" instead of becoming approval requests.
  */
 
-function event(input: PawlConversationEvent): PawlConversationEvent {
+function event(input: BawltConversationEvent): BawltConversationEvent {
 	return input;
 }
 
-const approval: PawlInputRequest = {
+const approval: BawltInputRequest = {
 	requestId: "r1",
-	prompt: "Deploy PawlStack?",
+	prompt: "Deploy BawltStack?",
 	options: [
 		{ id: "approve", label: "Approve" },
 		{ id: "deny", label: "Deny" },
 	],
 };
 
-const freeform: PawlInputRequest = {
+const freeform: BawltInputRequest = {
 	requestId: "q1",
 	prompt: "What should the stack be named?",
 	options: [],
 };
 
 const reduce = (
-	events: PawlConversationEvent[],
+	events: BawltConversationEvent[],
 	from = INITIAL_CONVERSATION_STATE,
-): PawlConversationState => reduceConversationEvents(from, events);
+): BawltConversationState => reduceConversationEvents(from, events);
 
-const text = (state: PawlConversationState): string[] =>
+const text = (state: BawltConversationState): string[] =>
 	state.lines.map((line) => `${line.role}:${line.text}`);
 
 describe("streaming text", () => {
@@ -191,7 +191,7 @@ describe("input requests", () => {
 		]);
 
 		expect(text(state)).toEqual([
-			"alert:Deploy PawlStack?",
+			"alert:Deploy BawltStack?",
 			"notice:  1) Approve",
 			"notice:  2) Deny",
 		]);
@@ -215,7 +215,7 @@ describe("input requests", () => {
 	});
 
 	test("resolves exactly the answered request in a batch", () => {
-		const other: PawlInputRequest = { ...approval, requestId: "r2" };
+		const other: BawltInputRequest = { ...approval, requestId: "r2" };
 		const state = reduce([
 			{ type: "run_started", runId: "run_1" },
 			{ type: "input_requested", runId: "run_1", request: approval },

@@ -1,6 +1,6 @@
 # durable-lambda-reviewer
 
-Two example stacks demonstrating Pawl's durable auto-review constructs:
+Two example stacks demonstrating Bawlt's durable auto-review constructs:
 
 1. **`DurableLambdaReviewerStack`** — Event-only review using `CodeCommitAutoReviewer`
 2. **`CodePipelineReviewerStack`** — PR-gated CI + AI review using `CodePipeline`
@@ -8,7 +8,7 @@ Two example stacks demonstrating Pawl's durable auto-review constructs:
 ## Stack 1: Event-only review (`CodeCommitAutoReviewer`)
 
 A durable CodeCommit pull-request reviewer built on AWS Lambda Durable
-Execution, Pawl CDK constructs, Amazon Bedrock, CodeBuild, and DynamoDB.
+Execution, Bawlt CDK constructs, Amazon Bedrock, CodeBuild, and DynamoDB.
 
 ```
 CodeCommit PR/comment events
@@ -26,7 +26,7 @@ CodeCommit PR/comment events
 
 - **Router** — normal Lambda; normalizes + deduplicates CodeCommit events,
   claims them per generation, and invokes the durable reviewer.
-- **Reviewer** — durable Lambda; loads the PR snapshot + `.pawl/reviewer.json`,
+- **Reviewer** — durable Lambda; loads the PR snapshot + `.bawlt/reviewer.json`,
   runs CodeBuild checks, calls Bedrock for review, and reconciles findings
   (post/update comments). Replays are safe: every store mutation is inside a
   durable `step`.
@@ -66,7 +66,7 @@ CodeCommit PR event
   starts executions explicitly with the PR's source commit.
 - **Build stage** — `CodeBuildProject` in `pipelineMode` runs the repo's
   `buildspec.yml`; fluent artifact inference wires `SourceOutput` to the build
-  and creates `BuildOutput` automatically. In active review coordination, Pawl
+  and creates `BuildOutput` automatically. In active review coordination, Bawlt
   also inserts `AIReview` into this first user stage as a parallel action.
 - **Approve stage** — A later stage provides a sequential manual approval gate
   before merge.
@@ -84,12 +84,12 @@ Input inference is safe while there is exactly one current artifact. A
 CodeBuild action also creates `<SanitizedActionName>Output` unless `outputs` is
 set explicitly or disabled. When parallel producers leave more than one
 artifact, a downstream consumer must use explicit artifact names, for example
-`input: "WebOutput"`; otherwise Pawl throws `PipelineDefinitionError` with code
+`input: "WebOutput"`; otherwise Bawlt throws `PipelineDefinitionError` with code
 `ARTIFACT_INPUT_AMBIGUOUS`.
 
 CodeCommit source ownership is explicit:
 
-- `{ create: true, repositoryName, sync? }` creates a Pawl-owned repository and
+- `{ create: true, repositoryName, sync? }` creates a Bawlt-owned repository and
   can seed it during deployment;
 - `{ create: false, repositoryName }` imports an existing repository by name;
 - `{ repository }` reuses a supplied `IRepository` construct (with an optional
@@ -111,7 +111,7 @@ all three forms.
 
 Team and deployment stage are CDK context values (`team` and `stage`) consumed
 by `BasicConstruct` for naming, tags, and reviewer identity. They are not
-`CodePipeline` props. `pawl init codepipeline` writes this context and generates
+`CodePipeline` props. `bawlt init codepipeline` writes this context and generates
 an editable `Approval` stage so a new pipeline is synthesis-complete without
 inventing a build or deployment target.
 
@@ -160,9 +160,9 @@ a deployed stack. They are **skipped** unless explicitly enabled.
 RUN_AWS_INTEGRATION=1 \
 AWS_PROFILE=jolo \
 AWS_REGION=eu-central-1 \
-PAWL_TEST_REPO_A=<disposable-repo> \
-PAWL_TEST_REPO_B=<disposable-repo-2> \
-PAWL_TEST_STACK_NAME=<deployed-stack> \
+BAWLT_TEST_REPO_A=<disposable-repo> \
+BAWLT_TEST_REPO_B=<disposable-repo-2> \
+BAWLT_TEST_STACK_NAME=<deployed-stack> \
 bun test tests/aws
 ```
 
@@ -173,4 +173,4 @@ the required environment variables.
 
 - [Deployment & onboarding](./docs/operations/deploy.md)
 - [Alerts & runbooks](./docs/operations/alerts.md)
-- [Repository configuration (`.pawl/reviewer.json`)](./docs/operations/repository-config.md)
+- [Repository configuration (`.bawlt/reviewer.json`)](./docs/operations/repository-config.md)

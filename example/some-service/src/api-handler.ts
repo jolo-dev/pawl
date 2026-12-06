@@ -1,4 +1,4 @@
-import { useApiHandler } from "@pawl/lambda";
+import { useApiHandler } from "@bawlt/lambda";
 
 export const handler = useApiHandler(
 	"api-test-handler",

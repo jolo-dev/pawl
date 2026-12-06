@@ -25,7 +25,7 @@ Following grilling/domain-modeling, the user confirmed all of these decisions wi
 
 - `packages/cdk/src/apigateway.ts`: `ApiProps.routes` uses `LambdaFunction | EventBridge`, as does `addRoute`; actual integration dispatch handles those two classes. Trust those types rather than the broader stale route-prose examples.
 - Its existing authored service ID is `routes`, captioned Routes and integrations. The supplied target instances are intentionally omitted from the ownership diagram.
-- Generated ApiGateway documentation already links to `/pawl/cdk/classes/lambdafunction/` and `/pawl/cdk/classes/eventbridge/`.
+- Generated ApiGateway documentation already links to `/bawlt/cdk/classes/lambdafunction/` and `/bawlt/cdk/classes/eventbridge/`.
 - The current fork discards reflection identity while converting diagram fences, and the viewer's SVG render IDs contain random UUIDs. Explicit class/node identity is needed; do not infer relationships from icons, display labels or hard-coded runtime render IDs.
 - The viewer currently captures ordinary mouse-down for pan. Links/buttons are exempt, and pointer capture can retarget subsequent clicks. Real click-versus-drag behavior must be verified; adding an onclick alone is insufficient.
 
@@ -42,7 +42,7 @@ Following grilling/domain-modeling, the user confirmed all of these decisions wi
 ## Metadata and safety contract
 
 - Add only narrowly scoped ApiGateway/routes metadata, using TypeDoc reflection identity or another explicit generator-owned identity. Do not enable the feature by matching route names, icons or arbitrary page text globally.
-- Resolve real documentation destinations correctly with production `/pawl/` and development/no-base routes. Prefer generator-resolved URLs; a narrowly explicit relative mapping is acceptable if validated against actual generated routes. Never guess an ARN, console URL or endpoint.
+- Resolve real documentation destinations correctly with production `/bawlt/` and development/no-base routes. Prefer generator-resolved URLs; a narrowly explicit relative mapping is acceptable if validated against actual generated routes. Never guess an ARN, console URL or endpoint.
 - Validate/escape any serialized metadata and inserted text. Reject malformed/unsafe URLs; fail closed to the existing non-interactive diagram if metadata or the expected node is unavailable. Keep Mermaid strict security and sanitized SVG insertion.
 - Isolate renderer-specific node lookup and test it against pinned 11.17.2 output. Persistent identity is class + authored node ID; runtime prefixes are scoped lookups only.
 - If wrapper attributes change, update the fork's exact wrapper-detection logic: its current `insertMermaidScript()` checks the literal `<div class="mermaid-block">`. A metadata wrapper must not accidentally lose the bootstrap.
@@ -60,7 +60,7 @@ Following grilling/domain-modeling, the user confirmed all of these decisions wi
 
 ## Task 1 — Snapshot and red
 
-- [x] Snapshot current Git-visible state to `/tmp/pawl-target-links-before.json`. Continue in the existing intentionally dirty workspace with one writer; no resets, worktree recreation or staging.
+- [x] Snapshot current Git-visible state to `/tmp/bawlt-target-links-before.json`. Continue in the existing intentionally dirty workspace with one writer; no resets, worktree recreation or staging.
 - [x] Inspect the source union, fork conversion lifecycle, generated routes, actual SVG node structure and current gesture tests.
 - [x] Add failing tests for explicit ApiGateway-only metadata, zero/one/multiple target behavior, URL safety/base handling and target-union drift.
 - [x] Add a real browser failing assertion for clicking the delivered routes node and reaching the chooser. Record an expected assertion failure, not a missing-import/environment error.
@@ -75,12 +75,12 @@ Following grilling/domain-modeling, the user confirmed all of these decisions wi
 ## Task 3 — Delivered verification
 
 - [x] Build docs serially; never hand-edit generated pages.
-- [x] Exercise actual ApiGateway node click/tap, keyboard opening/dismissal, both link destinations, native same-tab and modified/middle-click behavior. Verify correct URLs on `/pawl/` and no-base delivery.
+- [x] Exercise actual ApiGateway node click/tap, keyboard opening/dismissal, both link destinations, native same-tab and modified/middle-click behavior. Verify correct URLs on `/bawlt/` and no-base delivery.
 - [x] Exercise drag from the linked node and blank space, pointer capture/release/cancellation, wheel zoom and reset while chooser is open, theme/resize transitions, expanded-mode chooser and ordered Escape/focus behavior.
 - [x] Check zero/one/multiple metadata cardinality using clearly synthetic browser fixtures; only ApiGateway has real production mapping. Confirm other diagrams and ApiGateway's other nodes remain non-interactive.
 - [x] Retain existing 287 browser assertions or explicitly document any assertions legitimately adapted for the new link affordance; do not weaken unrelated camera/security/fallback tests.
 - [x] Verify all 22 diagrams/88 views retain geometry/connectors and no page overflow. Accessible attributes may change; geometry and Mermaid source must not.
-- [x] One batched desktop/mobile, light/dark inspection and at most one correction/confirmation. Save evidence under `/tmp/pawl-target-links-browser/`; include inline and expanded chooser, keyboard focus and a non-pilot page. Run the mechanical detector once, no unrelated cleanup.
+- [x] One batched desktop/mobile, light/dark inspection and at most one correction/confirmation. Save evidence under `/tmp/bawlt-target-links-browser/`; include inline and expanded chooser, keyboard focus and a non-pilot page. Run the mechanical detector once, no unrelated cleanup.
 
 ## Task 4 — Review and final gates
 
@@ -104,7 +104,7 @@ Implemented and independently approved **OK with notes**. Fresh final lint/focus
 - Existing service groups are wrapped without changing their drawing. Multiple targets use a keyboard-operable disclosure and one nonmodal, top-layer popover containing native anchors; a single target uses a genuine SVG anchor. The popup does not add graph nodes, edges, or deployed-instance claims.
 - Capture is delayed until a 5px node drag threshold. Click/auxclick suppression is scoped to completed/cancelled viewer gestures, not normal anchors or keyboard activation. A further real-CDP red test exposed a first movement jumping outside the viewport; observing pending mouse movement on window fixes that while preserving native clicks. Mouse capture/release, cancellation, recovery, and native touch remain tested.
 - One visual batch found the fixed popup could become detached from its node on page scroll. A red assertion preceded the bounded fix: document scroll dismisses the popup with focus recovery. Screenshot capture no longer scrolls an already-open popup, and waits for the native touch highlight to finish. The one confirmation batch showed the corrected mobile placement. No layout/visual-world redesign was made.
-- The no-base build also regenerates Markdown links without `/pawl/`; a final **production build** restored those incidental generation changes. Final generated-file diffs are only viewer delivery on the 22 diagram pages plus the ApiGateway metadata attribute. No generated files were hand-edited.
+- The no-base build also regenerates Markdown links without `/bawlt/`; a final **production build** restored those incidental generation changes. Final generated-file diffs are only viewer delivery on the 22 diagram pages plus the ApiGateway metadata attribute. No generated files were hand-edited.
 
 ### Exact changed files
 
@@ -123,24 +123,24 @@ Build-generated files, all under `docs/src/content/docs/cdk/classes/`:
 
 ### Commands and red/green evidence
 
-All shell invocations used `rtk`; builds, test suites, and geometry runs were serial. Logs and artifacts are under `/tmp/pawl-target-links-browser/`.
+All shell invocations used `rtk`; builds, test suites, and geometry runs were serial. Logs and artifacts are under `/tmp/bawlt-target-links-browser/`.
 
 | Command | Result / evidence |
 | --- | --- |
-| `rtk python3` snapshot script before edits | 661 Git-visible files captured with SHA-256, content, status, and staged state in `/tmp/pawl-target-links-before.json`. |
+| `rtk python3` snapshot script before edits | 661 Git-visible files captured with SHA-256, content, status, and staged state in `/tmp/bawlt-target-links-before.json`. |
 | `rtk bun test docs/tests/mermaid-viewer.test.ts` before implementation | Expected **3 assertion failures**, 6 existing tests pass: missing explicit metadata, parser contract, and source-union mapping. `unit-red.log`. |
-| `PAWL_BROWSER_DIR=/tmp/pawl-target-links-browser/red rtk bun docs/tests/mermaid-viewer.browser.mjs` before implementation | Expected **real routes-click assertion failure**, delivered viewer initialized, no browser errors. `browser-red.log`. |
+| `BAWLT_BROWSER_DIR=/tmp/bawlt-target-links-browser/red rtk bun docs/tests/mermaid-viewer.browser.mjs` before implementation | Expected **real routes-click assertion failure**, delivered viewer initialized, no browser errors. `browser-red.log`. |
 | Browser suite with new outside-first-move assertion before fix | Expected failure proving mouse movement outside the viewport was missed. `browser-outside-drag-red.log`. |
 | Browser suite with new page-scroll assertion before fix | Expected failure proving a fixed chooser remained open after page scroll. `browser-scroll-red.log`. |
 | `rtk bun test docs/tests/mermaid-viewer.test.ts packages/cdk/tests/documentation-diagrams.test.ts` | **71 pass, 0 fail, 932 expectations**. `focused-tests.log`. |
 | `rtk bunx biome check --write docs/mermaid-viewer.mjs docs/typedoc-plugin-mermaid.mjs docs/src/styles/custom.css docs/tests/mermaid-viewer.test.ts docs/tests/mermaid-viewer.browser.mjs` | Focused formatting/check passes; existing Biome configuration excludes the TypeDoc fork. |
 | `rtk bun lint` | **300 files checked, zero errors**. `lint.log`. |
 | From docs: `rtk bun run build` | **183 production pages built**. `build.log`, final restoration `build-final-production.log`. |
-| From docs: `rtk bun run build --base / --outDir /tmp/pawl-target-links-browser/no-base-site` | **183 actual no-base pages built**. `build-no-base.log`. Build this before the final production build when reproducing, to retain production Markdown URLs. |
-| `PAWL_BROWSER_DIR=/tmp/pawl-target-links-browser rtk bun docs/tests/mermaid-viewer.browser.mjs` | **360 recorded checks pass**, plus six real new-tab destination assertions. All original **287** check labels/counts retained (verified mechanically, none weakened). `results.json`, `browser.log`, `console-errors.json` (empty). |
-| `PAWL_BROWSER_DIR=/tmp/pawl-target-links-browser/geometry rtk bun /tmp/pawl-mermaid-viewer-geometry.mjs` | **22 pages / 88 views, zero connector/overlap failures, zero page overflow**. Harness unchanged; no selector adaptation or weakened connector checks. `geometry.log`, `geometry/results.json`, `geometry/failures.json`. |
+| From docs: `rtk bun run build --base / --outDir /tmp/bawlt-target-links-browser/no-base-site` | **183 actual no-base pages built**. `build-no-base.log`. Build this before the final production build when reproducing, to retain production Markdown URLs. |
+| `BAWLT_BROWSER_DIR=/tmp/bawlt-target-links-browser rtk bun docs/tests/mermaid-viewer.browser.mjs` | **360 recorded checks pass**, plus six real new-tab destination assertions. All original **287** check labels/counts retained (verified mechanically, none weakened). `results.json`, `browser.log`, `console-errors.json` (empty). |
+| `BAWLT_BROWSER_DIR=/tmp/bawlt-target-links-browser/geometry rtk bun /tmp/bawlt-mermaid-viewer-geometry.mjs` | **22 pages / 88 views, zero connector/overlap failures, zero page overflow**. Harness unchanged; no selector adaptation or weakened connector checks. `geometry.log`, `geometry/results.json`, `geometry/failures.json`. |
 | From docs: `rtk /Users/jolo/.pi/agent/skills/impeccable/scripts/impeccable detect src/styles/custom.css mermaid-viewer.mjs --json` | **One detector run**, no primary findings. Two advisories: pre-existing toolbar 1rem type size, and the new neutral 15% black soft shadow. Retained intentionally as a small offset paper shadow consistent with DESIGN.md; no design metadata changed. `detector.json`. |
-| `rtk python3 /tmp/pawl-target-links-browser/verify-preservation.py` | Verifies only six authored and 22 generated-delivery changes, no additions/removals, preserved original checks, 88 identical geometry views, no staged files. `preservation.json`, `changed-files.json`, `geometry-comparison.json`, `task-only.diff`, `authored.diff`. |
+| `rtk python3 /tmp/bawlt-target-links-browser/verify-preservation.py` | Verifies only six authored and 22 generated-delivery changes, no additions/removals, preserved original checks, 88 identical geometry views, no staged files. `preservation.json`, `changed-files.json`, `geometry-comparison.json`, `task-only.diff`, `authored.diff`. |
 | `rtk git diff --check`; `rtk node --check docs/typedoc-plugin-mermaid.mjs`; `rtk node --check docs/mermaid-viewer.mjs` | All pass. |
 | `rtk chromium --version` | Helium 0.16.5.1 / Chromium 152.0.7977.82 on macOS. Genuine new-tab modifier tested is **Cmd/Meta**; middle-click and ordinary same-tab navigation tested for chooser and direct anchors. |
 
@@ -160,14 +160,14 @@ One batch inspected desktop/mobile, dark/light, inline/expanded chooser, keyboar
 - `target-mobile-light-expanded.png`
 - `CodePipeline-desktop-dark-inline.png`
 
-All are in `/tmp/pawl-target-links-browser/`; existing viewer screenshots and all 88 geometry SVG/screenshots remain there too. The 88-view comparison against `/tmp/pawl-mermaid-mouse-browser/geometry/` proves identical viewBoxes, service transforms, connector paths and text attributes/content. Source diagrams are also byte-identical to the task snapshot.
+All are in `/tmp/bawlt-target-links-browser/`; existing viewer screenshots and all 88 geometry SVG/screenshots remain there too. The 88-view comparison against `/tmp/bawlt-mermaid-mouse-browser/geometry/` proves identical viewBoxes, service transforms, connector paths and text attributes/content. Source diagrams are also byte-identical to the task snapshot.
 
 ### Preservation, limitations, and remaining gates
 
 - `CONTEXT.md`, `docs/DESIGN.md`, all source/package files, configs, dependency manifests/lockfiles and all unrelated prior dirty work are byte-preserved. No installs, staging, commits, worktree resets or deployments were performed.
 - Browser evidence is Chromium/CDP, including touch emulation, not physical-device or assistive-technology testing. Safari/Firefox and platform-native Ctrl-click on Windows/Linux were not run; native anchors preserve those browsers' default behavior. The chooser uses the modern native Popover API, alongside the existing native dialog.
 - Docs builds retain existing TypeDoc cross-reference/schema warnings and the missing `site` sitemap warning; builds complete. No unrelated fixes were attempted.
-- **Parent remaining:** independent implementation/visual acceptance review and any bounded material corrections; final lint, focused tests, explicit two-build browser suite and full serial LocalStack-enabled integration suite via `/tmp/pawl-run-tests-with-localstack.ts`. Full expensive tests were deliberately not run by the worker.
+- **Parent remaining:** independent implementation/visual acceptance review and any bounded material corrections; final lint, focused tests, explicit two-build browser suite and full serial LocalStack-enabled integration suite via `/tmp/bawlt-run-tests-with-localstack.ts`. Full expensive tests were deliberately not run by the worker.
 
 
 ## Same-protocol recovery verification
@@ -176,13 +176,13 @@ User-authorized continuation of workflow `b8036577-b784-45fa-8079-20b43a68f4ba` 
 
 ### Durable evidence and baseline limits
 
-All fresh evidence is under `/Users/jolo/.pi/agent/subagent-evidence/pawl-target-links-recovery-b8036577/` (abbreviated **E** below), not solely `/tmp`.
+All fresh evidence is under `/Users/jolo/.pi/agent/subagent-evidence/bawlt-target-links-recovery-b8036577/` (abbreviated **E** below), not solely `/tmp`.
 
 - `E/fresh-before.json`: fresh pre-recovery-edit Git-visible snapshot, 664 paths including 661 files with SHA-256 and base64 content. This is **not** the missing original 661-file pre-pilot snapshot. `E/fresh-before-tracked.diff` records the complete dirty tracked state, not a task-only diff. The three non-file entries (existing gitlink directory, directory symlink and pre-existing deleted Construct.md) are described in `E/fresh-nonfile-supplement.json`; directory contents behind gitlinks/symlinks are not recursively snapshotted. The snapshot's `missing` flag means non-file for these entries.
 - `E/reconstructed/`: durable copy of the parent's recovered four complete pre-pilot authored files, CSS excerpt, artifact index, and reconstructed authored diff. Those baselines came from first full reads in the original worker transcript. CSS before line 621, the pre-pilot plan, and the full pre-pilot generated/source-file snapshot were not recovered. Do not conflate this partial reconstruction with the fresh snapshot.
 - `E/reconstructed-authored-current.diff` compares the four recovered full authored baselines to current source; `E/reconstructed-css-excerpt.diff` separately compares only the recovered CSS tail. Neither is a complete original task-only diff.
 - The recovered old `verify-preservation.py` was inspected but **not run**: it requires absent original snapshots/results/SVGs and would falsely imply complete pre-pilot attestation if pointed at fresh substitutes. Recovery uses `E/verify-recovery-preservation.py`, with explicitly fresh-snapshot scope, instead.
-- Geometry helper fully recovered from `29c75419-9614-45d2-b339-6a8c60a404de_worker_0_transcript.jsonl`, line 44 full read; replayed only its already-recorded line 118 `.mermaid-viewport > .mermaid` → `.mermaid-stage > .mermaid` edit. `E/geometry-original-read.mjs`, `E/pawl-mermaid-viewer-geometry.mjs`, and `E/geometry-recovery-provenance.json` retain the source and provenance. Existing `PAWL_BROWSER_NAMES` supplies the 22 generated diagram page names (`E/geometry-pages.json`), avoiding the helper's missing `/tmp` inventory. No source-preview or SVG-baseline injection was enabled, and no connector checks were changed.
+- Geometry helper fully recovered from `29c75419-9614-45d2-b339-6a8c60a404de_worker_0_transcript.jsonl`, line 44 full read; replayed only its already-recorded line 118 `.mermaid-viewport > .mermaid` → `.mermaid-stage > .mermaid` edit. `E/geometry-original-read.mjs`, `E/bawlt-mermaid-viewer-geometry.mjs`, and `E/geometry-recovery-provenance.json` retain the source and provenance. Existing `BAWLT_BROWSER_NAMES` supplies the 22 generated diagram page names (`E/geometry-pages.json`), avoiding the helper's missing `/tmp` inventory. No source-preview or SVG-baseline injection was enabled, and no connector checks were changed.
 
 ### Fresh serial gates
 
@@ -192,10 +192,10 @@ Commands below were executed serially with `rtk`; no full expensive suite was ru
 | --- | --- |
 | `rtk bun test docs/tests/mermaid-viewer.test.ts packages/cdk/tests/documentation-diagrams.test.ts` | **71 pass, 0 fail, 932 expectations**; `E/focused-tests.log`. |
 | `rtk bun lint` | **300 files checked, zero errors, no fixes**; `E/lint.log`. |
-| From docs: `rtk bun run build --base / --outDir /Users/jolo/.pi/agent/subagent-evidence/pawl-target-links-recovery-b8036577/no-base-site` | **183 actual no-base pages**; `E/build-no-base.log`, `E/no-base-site/`. |
-| From docs: `rtk bun run build` | **183 production pages**, restoring `/pawl/` generated links; `E/build-production.log`. Existing TypeDoc cross-reference/schema and missing sitemap `site` warnings remain. |
-| `PAWL_BROWSER_DIR=/Users/jolo/.pi/agent/subagent-evidence/pawl-target-links-recovery-b8036577 rtk bun docs/tests/mermaid-viewer.browser.mjs` | **360 recorded checks pass**, plus six native new-tab destination assertions; `E/browser.log`, `E/results.json`, empty `E/console-errors.json`. Both URL bases, real native anchors, click/touch/keyboard/drag and lifecycle/fallback cases pass. |
-| `PAWL_BROWSER_DIR=E/geometry PAWL_BROWSER_NAMES=<22 names from E/geometry-pages.json> rtk bun E/pawl-mermaid-viewer-geometry.mjs` | **22 pages / 88 current views, zero connector/overlap failures, zero page overflow**; `E/geometry.log`, `E/geometry/results.json`, empty `E/geometry/failures.json` and `E/geometry/console-errors.json`, 88 SVGs and screenshots. This is current-output verification, **not** comparison against the absent original SVG baseline. |
+| From docs: `rtk bun run build --base / --outDir /Users/jolo/.pi/agent/subagent-evidence/bawlt-target-links-recovery-b8036577/no-base-site` | **183 actual no-base pages**; `E/build-no-base.log`, `E/no-base-site/`. |
+| From docs: `rtk bun run build` | **183 production pages**, restoring `/bawlt/` generated links; `E/build-production.log`. Existing TypeDoc cross-reference/schema and missing sitemap `site` warnings remain. |
+| `BAWLT_BROWSER_DIR=/Users/jolo/.pi/agent/subagent-evidence/bawlt-target-links-recovery-b8036577 rtk bun docs/tests/mermaid-viewer.browser.mjs` | **360 recorded checks pass**, plus six native new-tab destination assertions; `E/browser.log`, `E/results.json`, empty `E/console-errors.json`. Both URL bases, real native anchors, click/touch/keyboard/drag and lifecycle/fallback cases pass. |
+| `BAWLT_BROWSER_DIR=E/geometry BAWLT_BROWSER_NAMES=<22 names from E/geometry-pages.json> rtk bun E/bawlt-mermaid-viewer-geometry.mjs` | **22 pages / 88 current views, zero connector/overlap failures, zero page overflow**; `E/geometry.log`, `E/geometry/results.json`, empty `E/geometry/failures.json` and `E/geometry/console-errors.json`, 88 SVGs and screenshots. This is current-output verification, **not** comparison against the absent original SVG baseline. |
 | `rtk bun E/check-preserved-assertions.mjs` | All **48 original browser check call sites** preserved byte-for-byte within the current 86 call sites; `E/preserved-assertions.json`. Original 287 runtime-check count is historical; no original results file was substituted. |
 | `rtk git diff --check`; `rtk node --check docs/typedoc-plugin-mermaid.mjs`; `rtk node --check docs/mermaid-viewer.mjs`; `rtk chromium --version` | Pass; `E/static-checks.log`. Recovery browser: **Helium 0.16.6.1 / Chromium 152.0.7977.82** (Helium patch newer than original run). Cmd/Meta and middle-click were actually exercised; platform-native Ctrl-click was not. |
 | `rtk python3 E/verify-recovery-preservation.py` | Fresh snapshot comparison: **only this plan changed**, zero additions/removals, unchanged HEAD/index, all implementation/CSS/tests/generated/source/package/CONTEXT bytes preserved; `E/preservation.json`, `E/recovery-only.diff`. |
@@ -235,11 +235,11 @@ The final verification worker changed **only this plan**, not implementation, ge
 | `rtk open -a Docker` | Returned without error, but Docker daemon remained unavailable. |
 | `rtk docker desktop start` | **Timed out after 120 seconds**. This startup attempt was not successful and was not a test-suite run; `E/final-docker-start-attempt.json`. |
 | `rtk docker desktop status`; `rtk docker info --format '{{.ServerVersion}}'`; `rtk docker ps -a --format '{{.ID}} {{.Image}} {{.Status}} {{.Names}}'` | Failed: Desktop status unavailable; daemon socket `/Users/jolo/.docker/run/docker.sock` missing. `E/final-docker-preflight.log`. |
-| `rtk bun E/pawl-run-tests-with-localstack.ts` | **NOT RUN**: full serial suite blocked before launch by Docker. No full-suite pass/fail count exists for this attempt. |
+| `rtk bun E/bawlt-run-tests-with-localstack.ts` | **NOT RUN**: full serial suite blocked before launch by Docker. No full-suite pass/fail count exists for this attempt. |
 | `rtk python3 E/verify-recovery-preservation.py` | Fresh recovery snapshot preservation recomputed after plan update; `E/preservation.json`, `E/recovery-only.diff`, `E/final-preservation.log`. Only plan changed; no added/removed Git-visible paths; unchanged HEAD/status; empty index. |
 | `rtk git diff --check` | Pass; `E/final-diff-check.log`. |
 
-The missing runner was recovered exactly, without edits, from the parent session transcript `2026-09-07T13-41-55-660Z_01a07c1a-a34c-7427-9212-fcc79d97e279.jsonl`, line 420 original write-tool arguments; `E/runner-recovery-provenance.json` records this source. Its durable path is `E/pawl-run-tests-with-localstack.ts`. It retrieves `/pawl/localstack/token` using `aws --profile jolo ssm get-parameter --with-decryption`, keeps the value in memory, injects it only through `LOCALSTACK_AUTH_TOKEN`, prepends root `node_modules/.bin` to PATH, buffers test output and redacts the token before forwarding output. Existing `localstack.setup.ts` passes the token to the container environment and explicitly removes it from CDK child environments, whose endpoints and test credentials point to LocalStack. **No SSM retrieval was attempted in this final gate because Docker failed first**; credential availability is therefore not attested.
+The missing runner was recovered exactly, without edits, from the parent session transcript `2026-09-07T13-41-55-660Z_01a07c1a-a34c-7427-9212-fcc79d97e279.jsonl`, line 420 original write-tool arguments; `E/runner-recovery-provenance.json` records this source. Its durable path is `E/bawlt-run-tests-with-localstack.ts`. It retrieves `/bawlt/localstack/token` using `aws --profile jolo ssm get-parameter --with-decryption`, keeps the value in memory, injects it only through `LOCALSTACK_AUTH_TOKEN`, prepends root `node_modules/.bin` to PATH, buffers test output and redacts the token before forwarding output. Existing `localstack.setup.ts` passes the token to the container environment and explicitly removes it from CDK child environments, whose endpoints and test credentials point to LocalStack. **No SSM retrieval was attempted in this final gate because Docker failed first**; credential availability is therefore not attested.
 
 Docker's failed `ps -a` means absence of lingering test containers **cannot be verified**. This final attempt launched no tests/containers and did not remove or alter unrelated containers. The prior worker timeout and missing original `/tmp` evidence remain historical failures/limitations, not relabeled successes. The fresh recovery browser result (360 checks plus six native-tab assertions) and 22-page/88-view geometry result remain available and reviewed; neither was rerun in this final gate, and implementation/generated bytes remain identical to that tested state.
 
@@ -250,7 +250,7 @@ Docker's failed `ps -a` means absence of lingering test containers **cannot be v
 Docker Desktop became reachable after user confirmation ("docker is running now"). The parent ran the recovered runner directly:
 
 - `rtk docker info` / `rtk docker ps -a` before the run: daemon reachable; the only localstack container was the pre-existing **six-week-old exited** `localstack-main` (Exit 137), unrelated to this task.
-- `rtk bun /Users/jolo/.pi/agent/subagent-evidence/pawl-target-links-recovery-b8036577/pawl-run-tests-with-localstack.ts`: **exit 0; 1,101 pass, 8 existing skips, 0 fail**, 1,109 tests across 107 files in 151.01 seconds. Redacted durable log: `/tmp/pawl-target-links-full-tests.log`.
+- `rtk bun /Users/jolo/.pi/agent/subagent-evidence/bawlt-target-links-recovery-b8036577/bawlt-run-tests-with-localstack.ts`: **exit 0; 1,101 pass, 8 existing skips, 0 fail**, 1,109 tests across 107 files in 151.01 seconds. Redacted durable log: `/tmp/bawlt-target-links-full-tests.log`.
 - After the run: `docker ps -a` again lists only that pre-existing exited container — the suite left **no lingering test containers**. `git diff --cached --name-only` empty; no staged files.
 - Preservation was not recomputed after this run because nothing in the repository was modified by it (test execution only); the previous fresh preservation check remains valid.
 

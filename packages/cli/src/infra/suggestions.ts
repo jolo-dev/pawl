@@ -1,15 +1,15 @@
 /**
- * Deterministic suggestions: which pawl construct would manage a resource that
- * pawl is not already managing.
+ * Deterministic suggestions: which bawlt construct would manage a resource that
+ * bawlt is not already managing.
  *
  * The rule is deliberately narrow. A resource is a candidate only when it
- * carries **no pawl provenance at all** — not a pawl-shaped name and not the
- * `team`/`stage` tags. Anything pawl already created is a drift question, not a
+ * carries **no bawlt provenance at all** — not a bawlt-shaped name and not the
+ * `team`/`stage` tags. Anything bawlt already created is a drift question, not a
  * suggestion question.
  *
  * The highest-value case is a resource the project *does* declare: a hand-rolled
  * CDK app using `aws-cdk-lib` matches its own deployment, so a drift report says
- * nothing about it, yet those are exactly the resources worth moving onto pawl.
+ * nothing about it, yet those are exactly the resources worth moving onto bawlt.
  * That is why `declaredInProject` is carried rather than filtered on.
  *
  * These rules supply candidates and facts. Ranking and explanation are the
@@ -19,7 +19,7 @@
 import type { DriftEntry } from "./drift";
 
 export interface ConstructRecommendation {
-	/** The pawl construct that would manage this resource. */
+	/** The bawlt construct that would manage this resource. */
 	readonly construct: string;
 	/** Why, in one sentence, for the user. */
 	readonly rationale: string;
@@ -28,10 +28,10 @@ export interface ConstructRecommendation {
 }
 
 /**
- * CloudFormation type -> the pawl construct for it.
+ * CloudFormation type -> the bawlt construct for it.
  *
- * Only kinds with a real opinionated pawl construct belong here. Kinds that
- * `@pawl/cdk` merely re-exports from `aws-cdk-lib` (Cognito user pools,
+ * Only kinds with a real opinionated bawlt construct belong here. Kinds that
+ * `@bawlt/cdk` merely re-exports from `aws-cdk-lib` (Cognito user pools,
  * `SecretValue`) are absent on purpose: there is nothing to adopt.
  */
 export const CONSTRUCT_BY_RESOURCE_KIND: Record<
@@ -41,7 +41,7 @@ export const CONSTRUCT_BY_RESOURCE_KIND: Record<
 	"AWS::Lambda::Function": {
 		construct: "LambdaFunction",
 		rationale:
-			"LambdaFunction is pawl's opinionated Lambda: powertools wiring, IAM and observability instead of assembling them per function.",
+			"LambdaFunction is bawlt's opinionated Lambda: powertools wiring, IAM and observability instead of assembling them per function.",
 	},
 	"AWS::ApiGatewayV2::Api": {
 		construct: "ApiGateway",
@@ -53,12 +53,12 @@ export const CONSTRUCT_BY_RESOURCE_KIND: Record<
 	"AWS::ApiGateway::RestApi": {
 		construct: "ApiGatewayV1",
 		rationale:
-			"ApiGatewayV1 brings pawl's guardrails to REST APIs that need v1-only features.",
+			"ApiGatewayV1 brings bawlt's guardrails to REST APIs that need v1-only features.",
 	},
 	"AWS::DynamoDB::Table": {
 		construct: "DynamoDbTable",
 		rationale:
-			"DynamoDbTable applies pawl's required table configuration; DynamoDbTableWithStreams adds the stream wiring.",
+			"DynamoDbTable applies bawlt's required table configuration; DynamoDbTableWithStreams adds the stream wiring.",
 	},
 	"AWS::SQS::Queue": {
 		construct: "Sqs",
@@ -67,14 +67,15 @@ export const CONSTRUCT_BY_RESOURCE_KIND: Record<
 	},
 	"AWS::SNS::Topic": {
 		construct: "SnsTopic",
-		rationale: "SnsTopic applies pawl's topic configuration and subscriptions.",
+		rationale:
+			"SnsTopic applies bawlt's topic configuration and subscriptions.",
 	},
 	"AWS::S3::Bucket": {
 		construct: "StaticSite",
 		rationale:
-			"pawl's only S3 construct is StaticSite, which provisions a site bucket plus its CloudFront distribution and access-log bucket.",
+			"bawlt's only S3 construct is StaticSite, which provisions a site bucket plus its CloudFront distribution and access-log bucket.",
 		caveat:
-			"Only suitable if this bucket serves a static site; pawl has no generic bucket construct.",
+			"Only suitable if this bucket serves a static site; bawlt has no generic bucket construct.",
 	},
 	"AWS::Events::EventBus": {
 		construct: "EventBridge",
@@ -84,21 +85,21 @@ export const CONSTRUCT_BY_RESOURCE_KIND: Record<
 	"AWS::CodePipeline::Pipeline": {
 		construct: "CodePipeline",
 		rationale:
-			"CodePipeline builds the pipeline from pawl's fluent stage and action API rather than raw stage definitions.",
+			"CodePipeline builds the pipeline from bawlt's fluent stage and action API rather than raw stage definitions.",
 	},
 	"AWS::CodeBuild::Project": {
 		construct: "CodeBuildProject",
 		rationale:
-			"CodeBuildProject applies pawl's deterministic build configuration and logging.",
+			"CodeBuildProject applies bawlt's deterministic build configuration and logging.",
 	},
 	"AWS::CodeCommit::Repository": {
 		construct: "CodeCommit",
 		rationale:
-			"CodeCommit adds pawl's repository settings and, optionally, the durable reviewer.",
+			"CodeCommit adds bawlt's repository settings and, optionally, the durable reviewer.",
 	},
 	"AWS::BedrockAgentCore::Runtime": {
 		construct: "AgentCore",
-		rationale: "AgentCore is pawl's opinionated Bedrock agent runtime.",
+		rationale: "AgentCore is bawlt's opinionated Bedrock agent runtime.",
 	},
 	"AWS::AppSync::Api": {
 		construct: "Websocket",
@@ -115,7 +116,7 @@ export interface Suggestion {
 	readonly resourceName: string;
 	readonly rationale: string;
 	readonly caveat?: string | undefined;
-	/** True when this project's code declares the resource, but not with pawl. */
+	/** True when this project's code declares the resource, but not with bawlt. */
 	readonly declaredInProject: boolean;
 }
 
@@ -123,7 +124,7 @@ export interface Suggestion {
  * Candidates from a drift report, in report order.
  *
  * A `not-deployed` entry has no deployed side, and an entry with provenance is
- * already pawl's, so both are skipped.
+ * already bawlt's, so both are skipped.
  */
 export function suggestConstructs(
 	entries: readonly DriftEntry[],

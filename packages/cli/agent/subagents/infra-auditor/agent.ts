@@ -1,19 +1,19 @@
 import { defineAgent } from "eve";
 import { z } from "zod";
-import { pawlModelConfig } from "../../lib/bedrock";
+import { bawltModelConfig } from "../../lib/bedrock";
 
 /**
  * Ranks the candidate constructs a resource scan produced.
  *
  * The deterministic rules in `src/infra/suggestions.ts` already decided *what*
- * could move onto pawl; this subagent decides what is *worth* doing and says
+ * could move onto bawlt; this subagent decides what is *worth* doing and says
  * why. Findings are grouped by construct because the user acts per construct,
  * not per resource.
  */
 export default defineAgent({
 	description:
-		"Rank and explain which deployed AWS resources should move onto pawl constructs, given a resource scan report.",
-	...pawlModelConfig(),
+		"Rank and explain which deployed AWS resources should move onto bawlt constructs, given a resource scan report.",
+	...bawltModelConfig(),
 	outputSchema: z.object({
 		findings: z.array(
 			z.object({

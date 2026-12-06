@@ -1,4 +1,4 @@
-# @pawl/lambda — AI Agent Instructions
+# @bawlt/lambda — AI Agent Instructions
 
 This package provides typed AWS Lambda handler wrappers with built-in Powertools integration.
 

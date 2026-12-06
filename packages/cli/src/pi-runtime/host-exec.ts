@@ -55,7 +55,7 @@ export const captureMarker = (
 	stream: "stdout" | "stderr",
 	totalBytes: number,
 ): string =>
-	`\n[pawl: truncated — ${stream} received ${totalBytes} UTF-8 bytes; host capture is capped at ${HOST_CAPTURE_MAX_BYTES} bytes]`;
+	`\n[bawlt: truncated — ${stream} received ${totalBytes} UTF-8 bytes; host capture is capped at ${HOST_CAPTURE_MAX_BYTES} bytes]`;
 
 export interface ControlledExecRequest {
 	readonly command: string;

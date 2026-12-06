@@ -24,7 +24,7 @@ const privatePolicy: CodeBuildProjectProps["networkPolicy"] = {
 	privateSubnetIds: ["subnet-0123456789abcdef0", "subnet-0fedcba9876543210"],
 	packageAccess: {
 		mode: "codeartifact",
-		domain: "pawl-domain",
+		domain: "bawlt-domain",
 		domainOwner: "123456789012",
 		repository: "approved-packages",
 		endpointSecurityGroupIds: ["sg-0123456789abcdef0"],
@@ -93,14 +93,14 @@ describe("CodeBuildProject", () => {
 				Type: "LINUX_CONTAINER",
 				EnvironmentVariables: Match.arrayWith([
 					{
-						Name: "PAWL_PACKAGE_ACCESS_MODE",
+						Name: "BAWLT_PACKAGE_ACCESS_MODE",
 						Type: "PLAINTEXT",
 						Value: "codeartifact",
 					},
 					{
 						Name: "CODEARTIFACT_DOMAIN",
 						Type: "PLAINTEXT",
-						Value: "pawl-domain",
+						Value: "bawlt-domain",
 					},
 					{
 						Name: "CODEARTIFACT_DOMAIN_OWNER",
@@ -132,10 +132,10 @@ describe("CodeBuildProject", () => {
 		}>;
 		expect(variables.every(({ Type }) => Type === "PLAINTEXT")).toBe(true);
 		expect(variables.map(({ Name }) => Name).sort()).toEqual([
+			"BAWLT_PACKAGE_ACCESS_MODE",
 			"CODEARTIFACT_DOMAIN",
 			"CODEARTIFACT_DOMAIN_OWNER",
 			"CODEARTIFACT_REPOSITORY",
-			"PAWL_PACKAGE_ACCESS_MODE",
 		]);
 		expect(JSON.stringify(resource)).not.toContain("SECRETS_MANAGER");
 		expect(JSON.stringify(resource)).not.toContain("PARAMETER_STORE");
@@ -244,7 +244,7 @@ describe("CodeBuildProject", () => {
 							partition: stack.partition,
 							region: stack.region,
 							resource: "domain",
-							resourceName: "pawl-domain",
+							resourceName: "bawlt-domain",
 							service: "codeartifact",
 						},
 						stack,
@@ -265,7 +265,7 @@ describe("CodeBuildProject", () => {
 							partition: stack.partition,
 							region: stack.region,
 							resource: "repository",
-							resourceName: "pawl-domain/approved-packages",
+							resourceName: "bawlt-domain/approved-packages",
 							service: "codeartifact",
 						},
 						stack,
@@ -386,12 +386,12 @@ describe("CodeBuildProject", () => {
 			Environment: {
 				EnvironmentVariables: Match.arrayWith([
 					{
-						Name: "PAWL_PACKAGE_ACCESS_MODE",
+						Name: "BAWLT_PACKAGE_ACCESS_MODE",
 						Type: "PLAINTEXT",
 						Value: "approved-registry",
 					},
 					{
-						Name: "PAWL_APPROVED_REGISTRY_ENDPOINT",
+						Name: "BAWLT_APPROVED_REGISTRY_ENDPOINT",
 						Type: "PLAINTEXT",
 						Value: "https://registry.npmjs.org/",
 					},
@@ -674,7 +674,7 @@ describe("CodeBuildProject", () => {
 					...privatePolicy,
 					packageAccess: {
 						...privatePolicy.packageAccess,
-						domain: "Pawl-domain",
+						domain: "Bawlt-domain",
 					},
 				},
 			},
@@ -944,7 +944,7 @@ describe("CodeBuildProject pipeline mode", () => {
 		}
 	});
 
-	test("accepts an explicit buildspec from the Pawl root export", () => {
+	test("accepts an explicit buildspec from the Bawlt root export", () => {
 		const stack = new Stack(createTestApp(), "ExplicitBuildSpecStack");
 		new CodeBuildProject(stack, "PipelineBuild", {
 			pipelineMode: true,

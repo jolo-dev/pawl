@@ -1,14 +1,15 @@
 // Run explicitly with Bun after both docs builds; requires Chromium and CDN access.
-// No-base: (cd docs && bun run build --base / --outDir "$PAWL_BROWSER_DIR/no-base-site")
-// Then production: (cd docs && bun run build), restoring generated Markdown's /pawl/ base.
-// Set PAWL_BROWSER_DIR for both the no-base build and this test (default below).
+// No-base: (cd docs && bun run build --base / --outDir "$BAWLT_BROWSER_DIR/no-base-site")
+// Then production: (cd docs && bun run build), restoring generated Markdown's /bawlt/ base.
+// Set BAWLT_BROWSER_DIR for both the no-base build and this test (default below).
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dir, "../..");
-const dir = process.env.PAWL_BROWSER_DIR ?? "/tmp/pawl-mermaid-viewer-browser";
+const dir =
+	process.env.BAWLT_BROWSER_DIR ?? "/tmp/bawlt-mermaid-viewer-browser";
 fs.mkdirSync(dir, { recursive: true });
 const server = Bun.serve({
 	port: 0,
@@ -16,10 +17,10 @@ const server = Bun.serve({
 		if (new URL(request.url).pathname === "/__viewer.mjs")
 			return new Response(Bun.file(path.join(root, "docs/mermaid-viewer.mjs")));
 		const pathname = new URL(request.url).pathname;
-		const site = pathname.startsWith("/pawl/")
+		const site = pathname.startsWith("/bawlt/")
 			? path.join(root, "public")
 			: path.join(dir, "no-base-site");
-		let resource = path.join(site, pathname.replace(/^\/pawl\/?/, ""));
+		let resource = path.join(site, pathname.replace(/^\/bawlt\/?/, ""));
 		if (fs.existsSync(resource) && fs.statSync(resource).isDirectory())
 			resource = path.join(resource, "index.html");
 		return fs.existsSync(resource)
@@ -27,7 +28,7 @@ const server = Bun.serve({
 			: new Response("Not found", { status: 404 });
 	},
 });
-const profile = fs.mkdtempSync("/tmp/pawl-contained-chromium-");
+const profile = fs.mkdtempSync("/tmp/bawlt-contained-chromium-");
 const child = Bun.spawn(
 	[
 		"chromium",
@@ -211,7 +212,7 @@ try {
 		await settle();
 	}
 
-	async function navigate(name, base = "/pawl") {
+	async function navigate(name, base = "/bawlt") {
 		await command(
 			"Page.navigate",
 			{
@@ -336,7 +337,7 @@ try {
 	);
 	await check(
 		"only authored pilot node enhanced, links native and same-tab by default",
-		`(()=>{const b=document.querySelector('.mermaid-block');const m=JSON.parse(b.dataset.targetLinks);return m.owner==='ApiGateway'&&m.node==='routes'&&b.querySelectorAll('.mermaid-target').length===2&&b.querySelectorAll('.mermaid-target .architecture-service').length===2&&[...b.querySelectorAll('.mermaid-target .architecture-service')].every(n=>n.id.endsWith('-service-routes'))&&[...b.querySelectorAll('.mermaid-target-chooser a')].map(a=>a.pathname).join(',')==='/pawl/cdk/classes/lambdafunction/,/pawl/cdk/classes/eventbridge/'&&[...b.querySelectorAll('.mermaid-target-chooser a')].every(a=>!a.target&&!a.hasAttribute('onclick'));})()`,
+		`(()=>{const b=document.querySelector('.mermaid-block');const m=JSON.parse(b.dataset.targetLinks);return m.owner==='ApiGateway'&&m.node==='routes'&&b.querySelectorAll('.mermaid-target').length===2&&b.querySelectorAll('.mermaid-target .architecture-service').length===2&&[...b.querySelectorAll('.mermaid-target .architecture-service')].every(n=>n.id.endsWith('-service-routes'))&&[...b.querySelectorAll('.mermaid-target-chooser a')].map(a=>a.pathname).join(',')==='/bawlt/cdk/classes/lambdafunction/,/bawlt/cdk/classes/eventbridge/'&&[...b.querySelectorAll('.mermaid-target-chooser a')].every(a=>!a.target&&!a.hasAttribute('onclick'));})()`,
 	);
 	await check(
 		"chooser visible and keyboard starts at first target",
@@ -504,15 +505,15 @@ try {
 			selector,
 			"left",
 			newTabModifier,
-			`/pawl/cdk/classes/${name}/`,
+			`/bawlt/cdk/classes/${name}/`,
 		);
 		if (!(await evaluate(chooserOpen))) await clickSelector(targetSelector);
-		await newTabClick(selector, "middle", 0, `/pawl/cdk/classes/${name}/`);
+		await newTabClick(selector, "middle", 0, `/bawlt/cdk/classes/${name}/`);
 		if (!(await evaluate(chooserOpen))) await clickSelector(targetSelector);
 		await clickSelector(selector);
 		await check(
 			`${name}: normal click navigates same tab to delivered documentation`,
-			`new Promise(resolve=>{const end=Date.now()+10000;const t=setInterval(()=>{if(location.pathname==='/pawl/cdk/classes/${name}/'&&document.querySelector('h1')){clearInterval(t);resolve(true);}else if(Date.now()>end){clearInterval(t);resolve(false);}},50);})`,
+			`new Promise(resolve=>{const end=Date.now()+10000;const t=setInterval(()=>{if(location.pathname==='/bawlt/cdk/classes/${name}/'&&document.querySelector('h1')){clearInterval(t);resolve(true);}else if(Date.now()>end){clearInterval(t);resolve(false);}},50);})`,
 		);
 		await navigate("ApiGateway");
 	}
@@ -936,12 +937,12 @@ try {
 		if (row.linked.length === 1) {
 			await check(
 				`${row.name}: single supported target is a genuine SVG anchor without a chooser`,
-				`(()=>{const m=JSON.parse(document.querySelector('.mermaid-block').dataset.targetLinks);const a=document.querySelector(${JSON.stringify(targetSelector)});return !!a&&a.tagName==='a'&&a.getAttribute('href').endsWith('/pawl/cdk/classes/${row.linked[0]}/')&&a.getAttribute('aria-label')==='Supported target: '+m.targets[0].name&&!a.hasAttribute('role')&&!document.querySelector('.mermaid-target-chooser');})()`,
+				`(()=>{const m=JSON.parse(document.querySelector('.mermaid-block').dataset.targetLinks);const a=document.querySelector(${JSON.stringify(targetSelector)});return !!a&&a.tagName==='a'&&a.getAttribute('href').endsWith('/bawlt/cdk/classes/${row.linked[0]}/')&&a.getAttribute('aria-label')==='Supported target: '+m.targets[0].name&&!a.hasAttribute('role')&&!document.querySelector('.mermaid-target-chooser');})()`,
 			);
 			await clickSelector(targetSelector);
 			await check(
 				`${row.name}: direct anchor click navigates same tab to delivered documentation`,
-				`new Promise(resolve=>{const end=Date.now()+10000;const t=setInterval(()=>{if(location.pathname==='/pawl/cdk/classes/${row.linked[0]}/'&&document.querySelector('h1')){clearInterval(t);resolve(true);}else if(Date.now()>end){clearInterval(t);resolve(false);}},50);})`,
+				`new Promise(resolve=>{const end=Date.now()+10000;const t=setInterval(()=>{if(location.pathname==='/bawlt/cdk/classes/${row.linked[0]}/'&&document.querySelector('h1')){clearInterval(t);resolve(true);}else if(Date.now()>end){clearInterval(t);resolve(false);}},50);})`,
 			);
 			await navigate(row.name);
 			await evaluate(
@@ -957,19 +958,19 @@ try {
 				targetSelector,
 				"left",
 				newTabModifier,
-				`/pawl/cdk/classes/${row.linked[0]}/`,
+				`/bawlt/cdk/classes/${row.linked[0]}/`,
 			);
 			await newTabClick(
 				targetSelector,
 				"middle",
 				0,
-				`/pawl/cdk/classes/${row.linked[0]}/`,
+				`/bawlt/cdk/classes/${row.linked[0]}/`,
 			);
 		} else {
 			await clickSelector(targetSelector);
 			await check(
-				`${row.name}: chooser lists only its own linked Pawl targets`,
-				`(()=>{const c=document.querySelector('.mermaid-target-chooser:not([hidden])');if(!c)return false;return [...c.querySelectorAll('a')].map(a=>a.pathname).join()===${JSON.stringify(row.linked.map((n) => `/pawl/cdk/classes/${n}/`).join(","))}&&c.getAttribute('aria-label')==='Supported targets'&&document.querySelector(${JSON.stringify(targetSelector)}).getAttribute('aria-label')===${JSON.stringify(`${row.caption}: supported targets`)};})()`,
+				`${row.name}: chooser lists only its own linked Bawlt targets`,
+				`(()=>{const c=document.querySelector('.mermaid-target-chooser:not([hidden])');if(!c)return false;return [...c.querySelectorAll('a')].map(a=>a.pathname).join()===${JSON.stringify(row.linked.map((n) => `/bawlt/cdk/classes/${n}/`).join(","))}&&c.getAttribute('aria-label')==='Supported targets'&&document.querySelector(${JSON.stringify(targetSelector)}).getAttribute('aria-label')===${JSON.stringify(`${row.caption}: supported targets`)};})()`,
 			);
 			await check(
 				`${row.name}: supplied values are labelled text, not links or focus targets`,
@@ -989,7 +990,7 @@ try {
 			);
 			await check(
 				`${row.name}: chooser anchor click navigates same tab to delivered documentation`,
-				`new Promise(resolve=>{const end=Date.now()+10000;const t=setInterval(()=>{if(location.pathname==='/pawl/cdk/classes/${row.linked[0]}/'&&document.querySelector('h1')){clearInterval(t);resolve(true);}else if(Date.now()>end){clearInterval(t);resolve(false);}},50);})`,
+				`new Promise(resolve=>{const end=Date.now()+10000;const t=setInterval(()=>{if(location.pathname==='/bawlt/cdk/classes/${row.linked[0]}/'&&document.querySelector('h1')){clearInterval(t);resolve(true);}else if(Date.now()>end){clearInterval(t);resolve(false);}},50);})`,
 			);
 			await navigate(row.name);
 			await clickSelector(targetSelector);
@@ -997,14 +998,14 @@ try {
 				`.mermaid-target-chooser a[href$="/${row.linked[0]}/"]`,
 				"left",
 				newTabModifier,
-				`/pawl/cdk/classes/${row.linked[0]}/`,
+				`/bawlt/cdk/classes/${row.linked[0]}/`,
 			);
 			if (!(await evaluate(chooserOpen))) await clickSelector(targetSelector);
 			await newTabClick(
 				`.mermaid-target-chooser a[href$="/${row.linked[0]}/"]`,
 				"middle",
 				0,
-				`/pawl/cdk/classes/${row.linked[0]}/`,
+				`/bawlt/cdk/classes/${row.linked[0]}/`,
 			);
 		}
 	}
@@ -1255,7 +1256,7 @@ try {
 	const direct = "#target-fixture .mermaid:not([inert]) .mermaid-target";
 	await check(
 		"single target is a genuine SVG anchor, no chooser",
-		`(()=>{const a=document.querySelector(${JSON.stringify(direct)});return a.tagName==='a'&&a.getAttribute('href').endsWith('/pawl/cdk/classes/lambdafunction/')&&!a.hasAttribute('role')&&!document.querySelector('#target-fixture .mermaid-target-chooser');})()`,
+		`(()=>{const a=document.querySelector(${JSON.stringify(direct)});return a.tagName==='a'&&a.getAttribute('href').endsWith('/bawlt/cdk/classes/lambdafunction/')&&!a.hasAttribute('role')&&!document.querySelector('#target-fixture .mermaid-target-chooser');})()`,
 	);
 	await evaluate(
 		`window.directTransform=document.querySelector('#target-fixture .mermaid-stage').style.transform`,
@@ -1269,14 +1270,14 @@ try {
 		direct,
 		"left",
 		newTabModifier,
-		"/pawl/cdk/classes/lambdafunction/",
+		"/bawlt/cdk/classes/lambdafunction/",
 	);
-	await newTabClick(direct, "middle", 0, "/pawl/cdk/classes/lambdafunction/");
+	await newTabClick(direct, "middle", 0, "/bawlt/cdk/classes/lambdafunction/");
 	const fixtureFactory = await evaluate("makeTargetFixture.toString()");
 	await clickSelector(direct);
 	await check(
 		"single-anchor ordinary click navigates same tab",
-		`new Promise(resolve=>{const end=Date.now()+10000;const t=setInterval(()=>{if(location.pathname==='/pawl/cdk/classes/lambdafunction/'&&document.querySelector('h1')){clearInterval(t);resolve(true);}else if(Date.now()>end){clearInterval(t);resolve(false);}},50);})`,
+		`new Promise(resolve=>{const end=Date.now()+10000;const t=setInterval(()=>{if(location.pathname==='/bawlt/cdk/classes/lambdafunction/'&&document.querySelector('h1')){clearInterval(t);resolve(true);}else if(Date.now()>end){clearInterval(t);resolve(false);}},50);})`,
 	);
 	await navigate("ApiGateway");
 	await evaluate(
@@ -1286,7 +1287,7 @@ try {
 	await key("Enter");
 	await check(
 		"single-anchor native Enter navigates same tab",
-		`new Promise(resolve=>{const end=Date.now()+10000;const t=setInterval(()=>{if(location.pathname==='/pawl/cdk/classes/lambdafunction/'&&document.querySelector('h1')){clearInterval(t);resolve(true);}else if(Date.now()>end){clearInterval(t);resolve(false);}},50);})`,
+		`new Promise(resolve=>{const end=Date.now()+10000;const t=setInterval(()=>{if(location.pathname==='/bawlt/cdk/classes/lambdafunction/'&&document.querySelector('h1')){clearInterval(t);resolve(true);}else if(Date.now()>end){clearInterval(t);resolve(false);}},50);})`,
 	);
 	await navigate("ApiGateway");
 	// Real renderer, malformed neighbor, injected rejection/error SVG, repeated and concurrent setup.

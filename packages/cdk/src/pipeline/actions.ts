@@ -227,7 +227,7 @@ const projectSchema = z.custom<CodeBuildProject>(
 		value instanceof CodeBuildProject &&
 		Construct.isConstruct(value) &&
 		Construct.isConstruct(value.project),
-	"project must be a Pawl CodeBuildProject construct",
+	"project must be a Bawlt CodeBuildProject construct",
 );
 
 const lambdaSchema = z.custom<OrdinaryLambdaFunction>(
@@ -236,7 +236,7 @@ const lambdaSchema = z.custom<OrdinaryLambdaFunction>(
 		Construct.isConstruct(value) &&
 		Construct.isConstruct(value.lambda) &&
 		!("durableFunctionArn" in value),
-	"handler must be an ordinary Pawl LambdaFunction; durable functions cannot be invoked directly",
+	"handler must be an ordinary Bawlt LambdaFunction; durable functions cannot be invoked directly",
 );
 
 function isActionProperties(value: unknown): value is ActionProperties {

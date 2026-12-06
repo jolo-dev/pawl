@@ -3,7 +3,7 @@ import { ZodError, z } from "zod";
 /**
  * Deployment stages accepted by the scaffold.
  *
- * Kept local rather than derived from `@pawl/cdk`'s `BasicTags.shape.stage`:
+ * Kept local rather than derived from `@bawlt/cdk`'s `BasicTags.shape.stage`:
  * authored eve modules bundle their whole import graph, and pulling the CDK
  * library in for one enum drags `aws-cdk-lib` and `cdk-nag` into the agent
  * bundle. `tests/scaffold-stage.test.ts` pins the two in sync.

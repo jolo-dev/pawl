@@ -8,19 +8,19 @@ import {
 } from "../../src/bedrock-models";
 
 /**
- * Reasoning effort pawl asks for. Bedrock maps it per provider.
+ * Reasoning effort bawlt asks for. Bedrock maps it per provider.
  */
 const REASONING_EFFORT = "medium" as const;
 
 /**
- * pawl's Bedrock model configuration, shared by the root agent and every
+ * bawlt's Bedrock model configuration, shared by the root agent and every
  * subagent.
  *
  * Two provider quirks are handled here so the agents stay declarative:
  *
  * 1. `@ai-sdk/amazon-bedrock` does **not** use the AWS SDK credential chain. It
  *    looks only at `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (or explicit
- *    options) and otherwise fails SigV4 signing. pawl's whole auth model is
+ *    options) and otherwise fails SigV4 signing. bawlt's whole auth model is
  *    profile-based — the launcher resolves a profile, runs the SSO device flow
  *    if needed, and exports `AWS_PROFILE` — so `fromNodeProviderChain()` is
  *    wired in explicitly. It resolves environment credentials, `~/.aws/config`
@@ -40,7 +40,7 @@ const REASONING_EFFORT = "medium" as const;
  * Direct provider objects require step scope (session/turn scope is durable
  * and accepts only serializable model ids).
  */
-export function pawlModelConfig() {
+export function bawltModelConfig() {
 	return {
 		model: defineDynamic({
 			events: { "step.started": () => resolveModelSelection() },
@@ -52,7 +52,7 @@ export function pawlModelConfig() {
 function resolveModelSelection() {
 	const region = process.env.AWS_REGION ?? "us-east-1";
 	const modelId =
-		process.env.PAWL_BEDROCK_MODEL?.trim() || DEFAULT_BEDROCK_MODEL_ID;
+		process.env.BAWLT_BEDROCK_MODEL?.trim() || DEFAULT_BEDROCK_MODEL_ID;
 	const { baseId } = splitScope(modelId);
 	const isAnthropic = baseId.startsWith("anthropic.");
 
@@ -63,7 +63,7 @@ function resolveModelSelection() {
 		})(modelId),
 		modelContextWindowTokens: contextWindowForModel(
 			modelId,
-			process.env.PAWL_CONTEXT_WINDOW_TOKENS,
+			process.env.BAWLT_CONTEXT_WINDOW_TOKENS,
 		),
 		...(isAnthropic
 			? {}

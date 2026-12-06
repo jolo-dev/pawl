@@ -664,7 +664,7 @@ export async function initializeMermaidViewers(mermaid, root = document) {
 					document.body.append(host);
 					try {
 						const { svg } = await mermaid.render(
-							`pawl-mermaid-${crypto.randomUUID()}`,
+							`bawlt-mermaid-${crypto.randomUUID()}`,
 							variant.textContent,
 							host,
 						);

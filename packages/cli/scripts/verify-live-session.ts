@@ -20,7 +20,7 @@
  * Exits non-zero when an expectation fails, so it can gate a change.
  */
 
-import { createEveTransport, type PawlSession } from "../src/tui/client";
+import { type BawltSession, createEveTransport } from "../src/tui/client";
 import { INITIAL_TUI_STATE, type TuiState } from "../src/tui/reducer";
 import { consumeTurn, routeInput, type SessionView } from "../src/tui/session";
 
@@ -49,7 +49,7 @@ const view: SessionView = {
 };
 
 /** Records every event type while letting `consumeTurn` consume them. */
-function tee(session: PawlSession): PawlSession {
+function tee(session: BawltSession): BawltSession {
 	return {
 		...session,
 		events() {

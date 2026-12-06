@@ -1,7 +1,7 @@
 /**
- * The scanner set pawl ships.
+ * The scanner set bawlt ships.
  *
- * Bounded deliberately: pawl's constructs centre on a small service set, and the
+ * Bounded deliberately: bawlt's constructs centre on a small service set, and the
  * coverage reporting exists precisely so a missing service shows up as a gap
  * instead of a wrong answer. Add a scanner when a real scan reports a gap, not
  * because a service exists.
@@ -20,7 +20,7 @@ import { scanSqs } from "./sqs";
 import type { ResourceScanner, ScanContext, ScannerFactory } from "./types";
 
 /** v1 coverage. Order is report order. */
-export const PAWL_SCANNER_FACTORIES: readonly ScannerFactory[] = [
+export const BAWLT_SCANNER_FACTORIES: readonly ScannerFactory[] = [
 	scanLambda,
 	scanApiGateway,
 	scanApiGatewayV1,
@@ -47,5 +47,5 @@ export const DEFERRED_SERVICES: readonly string[] = [
 ];
 
 export function buildScanners(context: ScanContext): ResourceScanner[] {
-	return PAWL_SCANNER_FACTORIES.map((factory) => factory(context));
+	return BAWLT_SCANNER_FACTORIES.map((factory) => factory(context));
 }

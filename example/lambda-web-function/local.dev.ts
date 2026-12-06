@@ -1,4 +1,4 @@
-import { defineStacks } from "@pawl/cdk";
+import { defineStacks } from "@bawlt/cdk";
 import { LambdaWebFunctionStack } from "./stacks/stack";
 
 defineStacks(LambdaWebFunctionStack);

@@ -9,7 +9,7 @@ export const scanResourcesInputSchema = z.object({
 		.array(z.string())
 		.optional()
 		.describe(
-			"Limit the scan to these service slugs (for example ['lambda','s3']). Omit to scan everything pawl covers.",
+			"Limit the scan to these service slugs (for example ['lambda','s3']). Omit to scan everything bawlt covers.",
 		),
 	skipSynth: z
 		.boolean()
@@ -35,7 +35,7 @@ export const scanResourcesInputSchema = z.object({
  */
 export default defineTool({
 	description:
-		"Scan the AWS account for deployed resources, and compare them with this project's synthesized CDK output when the project has one. Returns the deployed resources, the coverage the scan achieved, drift, and candidate Pawl constructs for resources Pawl does not already manage. Analysis only: this tool changes nothing. If the directory has no CDK app the scan still runs and reports `driftUnavailable`, so you get the account inventory without a drift comparison. A partial scan is reported with its gaps, so absence of drift is only meaningful when coverage is complete.",
+		"Scan the AWS account for deployed resources, and compare them with this project's synthesized CDK output when the project has one. Returns the deployed resources, the coverage the scan achieved, drift, and candidate Bawlt constructs for resources Bawlt does not already manage. Analysis only: this tool changes nothing. If the directory has no CDK app the scan still runs and reports `driftUnavailable`, so you get the account inventory without a drift comparison. A partial scan is reported with its gaps, so absence of drift is only meaningful when coverage is complete.",
 	inputSchema: scanResourcesInputSchema,
 	async execute({ services, skipSynth, maxEntries }) {
 		const cwd = projectDir();

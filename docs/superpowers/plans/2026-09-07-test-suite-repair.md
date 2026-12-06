@@ -6,7 +6,7 @@
 
 **Architecture:** Use the public `@smithy/core/config` helpers already supplied by the installed AWS SDK, declaring the dependency explicitly in the CLI (user approved). Replace the AgentCore LocalStack deployment test with a bundled fixture running in a Node 22 container and CDK synthesis checks for that same asset. This validates runtime HTTP behavior and infrastructure configuration, not AWS control-plane deployment.
 
-**Tech Stack:** Bun, TypeScript, AWS SDK/Smithy, Docker CLI for Node 22 (existing Testcontainers for LocalStack), @pawl/cdk, @pawl/agentcore, Biome.
+**Tech Stack:** Bun, TypeScript, AWS SDK/Smithy, Docker CLI for Node 22 (existing Testcontainers for LocalStack), @bawlt/cdk, @bawlt/agentcore, Biome.
 
 ## Baseline / completed investigation
 
@@ -31,7 +31,7 @@ Files: `packages/cli/package.json`, `bun.lock`, `packages/cli/src/aws-credential
 Files: `packages/cdk/tests/integration/agentcore.test.ts` and existing `agentcore/index.ts` fixture.
 
 - [x] Bundle the fixture into an owned temporary directory; keep the unused optional S3 peer external.
-- [x] Synthesize @pawl/cdk AgentCore from the same asset and assert Node 22, HTTP, S3 asset configuration, and default endpoint linkage.
+- [x] Synthesize @bawlt/cdk AgentCore from the same asset and assert Node 22, HTTP, S3 asset configuration, and default endpoint linkage.
 - [x] Run the bundle in a Node 22 Docker container without forwarding AWS credentials or LocalStack token.
 - [x] Check health, JSON invocation, and error/route behavior over real HTTP; clean up container and temporary files even on failure.
 
@@ -48,10 +48,10 @@ File: `.github/workflows/ci.yml`.
 
 ## Verification evidence
 
-- Full suite: **1,050 pass, 8 skip, 0 fail**; `/tmp/pawl-tests-final-with-localstack.log`.
-- CI-equivalent suite: **1,034 pass, 8 skip, 0 fail**; `/tmp/pawl-ci-repaired-isolated.log`.
+- Full suite: **1,050 pass, 8 skip, 0 fail**; `/tmp/bawlt-tests-final-with-localstack.log`.
+- CI-equivalent suite: **1,034 pass, 8 skip, 0 fail**; `/tmp/bawlt-ci-repaired-isolated.log`.
 - Parallel verification attempts timed out; both final gates were rerun separately and passed. A generated fixture left by the interrupted run was preserved outside the repository before the final clean lint check.
 - The eight existing live-AWS reviewer tests remain gated; no new test skips were added.
 - `bun lint` and `bun install --frozen-lockfile` pass. Lockfile adds only the approved direct Smithy declaration; no resolved package changes.
-- Focused TypeScript check of credential implementation and AgentCore integration test passes (`/tmp/pawl-repairs-focused-typecheck.log`). Expanding it through the existing prompt module exposes eight pre-existing diagnostics in unchanged prompt validation/return typing, not introduced by this repair (`/tmp/pawl-credentials-typecheck.log`).
+- Focused TypeScript check of credential implementation and AgentCore integration test passes (`/tmp/bawlt-repairs-focused-typecheck.log`). Expanding it through the existing prompt module exposes eight pre-existing diagnostics in unchanged prompt validation/return typing, not introduced by this repair (`/tmp/bawlt-credentials-typecheck.log`).
 - No running test containers or root `undefined/` output remain. Node/LocalStack assets and stale installation artifacts were cleaned up or preserved outside the repository as appropriate.

@@ -1,4 +1,4 @@
-import { useEventbridgeHandler } from "@pawl/lambda";
+import { useEventbridgeHandler } from "@bawlt/lambda";
 import z from "zod";
 
 const userSchema = z.object({

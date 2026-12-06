@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from "bun:test";
-import { pawlModelConfig } from "../agent/lib/bedrock";
+import { bawltModelConfig } from "../agent/lib/bedrock";
 
 const original = {
 	AWS_REGION: process.env.AWS_REGION,
-	PAWL_BEDROCK_MODEL: process.env.PAWL_BEDROCK_MODEL,
-	PAWL_CONTEXT_WINDOW_TOKENS: process.env.PAWL_CONTEXT_WINDOW_TOKENS,
+	BAWLT_BEDROCK_MODEL: process.env.BAWLT_BEDROCK_MODEL,
+	BAWLT_CONTEXT_WINDOW_TOKENS: process.env.BAWLT_CONTEXT_WINDOW_TOKENS,
 };
 afterEach(() => {
 	for (const [key, value] of Object.entries(original)) {
@@ -16,15 +16,15 @@ afterEach(() => {
 test("resolves model and provider options together after compilation-time model changes", async () => {
 	// Eve caches the authored definition. The next launch can select Nova even
 	// when that generation was compiled with Claude in the environment.
-	process.env.PAWL_BEDROCK_MODEL = "eu.anthropic.claude-sonnet-4-6";
-	const config = pawlModelConfig();
+	process.env.BAWLT_BEDROCK_MODEL = "eu.anthropic.claude-sonnet-4-6";
+	const config = bawltModelConfig();
 	expect(config.model).toHaveProperty(["events", "step.started"]);
 	expect(config).not.toHaveProperty("modelOptions");
 	expect(config).not.toHaveProperty("modelContextWindowTokens");
 
 	process.env.AWS_REGION = "eu-central-1";
-	process.env.PAWL_BEDROCK_MODEL = "eu.amazon.nova-2-lite-v1:0";
-	process.env.PAWL_CONTEXT_WINDOW_TOKENS = "64000";
+	process.env.BAWLT_BEDROCK_MODEL = "eu.amazon.nova-2-lite-v1:0";
+	process.env.BAWLT_CONTEXT_WINDOW_TOKENS = "64000";
 	const resolve = config.model.events["step.started"];
 	if (!resolve) throw new Error("missing runtime model resolver");
 	const context = {
@@ -45,7 +45,7 @@ test("resolves model and provider options together after compilation-time model 
 		},
 	});
 
-	process.env.PAWL_BEDROCK_MODEL = "eu.anthropic.claude-sonnet-4-6";
+	process.env.BAWLT_BEDROCK_MODEL = "eu.anthropic.claude-sonnet-4-6";
 	const claude = await resolve(event, context);
 	expect(claude.model.modelId).toBe("eu.anthropic.claude-sonnet-4-6");
 	expect(claude.modelOptions).toBeUndefined();

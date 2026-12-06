@@ -1,7 +1,7 @@
 ---
 applyTo: "packages/cdk/**/*.ts"
 ---
-This is the @pawl/cdk package — an AWS CDK construct library.
+This is the @bawlt/cdk package — an AWS CDK construct library.
 
 Rules:
 - Every construct extends BasicConstruct from src/basic-construct.ts

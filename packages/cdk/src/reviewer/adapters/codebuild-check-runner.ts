@@ -134,7 +134,7 @@ export class CodeBuildCheckRunner implements CheckRunner {
 			buildspecOverride: buildspec,
 			environmentVariablesOverride: [
 				{
-					name: "PAWL_CHECK_RUN_ID",
+					name: "BAWLT_CHECK_RUN_ID",
 					type: "PLAINTEXT",
 					value: this.#clock().toISOString(),
 				},

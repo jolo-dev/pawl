@@ -1,10 +1,10 @@
 ---
 title: Tutorial
-description: A tutorial for using pawl's CDK construct library
+description: A tutorial for using bawlt's CDK construct library
 ---
 
 In this tutorial, we want to understand how to build infrastructure
-with `@pawl/cdk` and how we can deploy it.
+with `@bawlt/cdk` and how we can deploy it.
 
 Let's build a real-world scenario.
 
@@ -22,10 +22,10 @@ This is what we will build in this tutorial.
 
 ## Getting Started
 
-### Install pawl
+### Install bawlt
 
 ```sh
-bun add @pawl/cdk
+bun add @bawlt/cdk
 ```
 
 The Lambda functions in this tutorial run on **Node.js 24.x / ARM64**. `LambdaFunction` bundles TypeScript as ESM with a Node 24 target; you do not need to set a runtime in each handler or stack.
@@ -59,7 +59,7 @@ Everything related to infrastructure aka CDK should go in the `stacks`- folder.
 Open the `stacks/stack.ts` and add following line
 
 ```ts
-import { Stack, type Construct } from "@pawl/cdk"
+import { Stack, type Construct } from "@bawlt/cdk"
 
 export class TutorialStack extends Stack {
   constructor(scope: Construct, id: string){
@@ -68,13 +68,13 @@ export class TutorialStack extends Stack {
 }
 ```
 
-So far, it looks like CDK but imported from `pawl`.
+So far, it looks like CDK but imported from `bawlt`.
 
 First, we add an `Eventbridge`. An `Eventbridge`- construct comes with an
 Eventbus and DLQ (see [here](../cdk/classes/EventBridge.md)).
 
 ```ts
-import { type Construct, Stack, EventBridge } from "@pawl/cdk";
+import { type Construct, Stack, EventBridge } from "@bawlt/cdk";
 
 export class TutorialStack extends Stack {
   constructor(scope: Construct, id: string) {
@@ -90,7 +90,7 @@ Now, your IDE should complaint, because it needs a target in `targets`.
 For that we choose an SQS, so we define it as variable.
 
 ```ts
-import { type Construct, Stack, EventBridge, Sqs } from "@pawl/cdk";
+import { type Construct, Stack, EventBridge, Sqs } from "@bawlt/cdk";
 
 export class TutorialStack extends Stack {
   constructor(scope: Construct, id: string) {
@@ -124,7 +124,7 @@ But still, your IDE still complaints because `EventTarget` of `EventBridge` need
 You can find various event pattern by AWS [here](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html). 
 
 ```ts
-import { type Construct, EventBridge, LambdaFunction, Sqs, Stack } from "@pawl/cdk";
+import { type Construct, EventBridge, LambdaFunction, Sqs, Stack } from "@bawlt/cdk";
 
 export class TutorialStack extends Stack {
   constructor(scope: Construct, id: string) {
@@ -170,7 +170,7 @@ Let's call it `messageProcessorHandler.ts`.
 
 ```ts
 // in src/messageProcessorHandler.ts
-import { useSqsHandler } from "@pawl/lambda";
+import { useSqsHandler } from "@bawlt/lambda";
 
 export const handler = useSqsHandler("messageProcessorHandler", async (event, logger) => {
   logger.info(event.Records[0].messageId);
@@ -180,7 +180,7 @@ export const handler = useSqsHandler("messageProcessorHandler", async (event, lo
 Let's point in the `stacks/stack.ts` to this function.
 ```ts
 // in stacks/stack.ts
-import { LambdaFunction, Sqs, EventBridge } from "@pawl/cdk"
+import { LambdaFunction, Sqs, EventBridge } from "@bawlt/cdk"
 
 const messageProcessorHandler = new LambdaFunction(this, "messageProcessorHandler", {
   entry: "src/messageProcessorHandler.ts". // That's all
@@ -214,7 +214,7 @@ You may have noticed the `local.dev.ts` in the root of this project
 
 ```ts
 // local.dev.ts
-import { defineStacks } from "@pawl/cdk";
+import { defineStacks } from "@bawlt/cdk";
 import { TutorialStack } from "./stacks/stack";
 
 defineStacks(TutorialStack);
@@ -272,7 +272,7 @@ which points to the respective handler function.
 
 ```ts
 // in stacks/stack.ts
-import { DynamoDbTableWithStreams, Sqs, EventBridge, LambdaFunction } from '@pawl/cdk'
+import { DynamoDbTableWithStreams, Sqs, EventBridge, LambdaFunction } from '@bawlt/cdk'
 
 // inside the Stack class
 
@@ -313,7 +313,7 @@ Now, is the question how can the `messageProcessorHandler` get the
 information of the DynamoDB Table and how do we give permission to that LambdaFunction
 to write into the DynamoDB.
 
-Every Construct from `@pawl/cdk` has a `permissions`- property.
+Every Construct from `@bawlt/cdk` has a `permissions`- property.
 That `permissions` take an array of constructs.
 That gives permission to the construct to allow for example read or write to it.
 In this case, we need to say that `messageProcessorHandler` has permission
@@ -340,7 +340,7 @@ const streams = new DynamoDbTableWithStreams(this,  'MessageEvent', {
 })
 ```
 
-In the background, the `pawl` applies the correct IAM policies between these constructs.
+In the background, the `bawlt` applies the correct IAM policies between these constructs.
 
 However, we have a little problem. How does the `messageProcessorHandler` know about the
 DynamoDbTableWithStreams?
@@ -357,7 +357,7 @@ import { Steps } from '@astrojs/starlight/components';
 1. Imports
 
    ```ts
-    import { DynamoDbTableWithStreams, Sqs, EventBridge, LambdaFunction } from '@pawl/cdk'
+    import { DynamoDbTableWithStreams, Sqs, EventBridge, LambdaFunction } from '@bawlt/cdk'
    ```
 
 2. Implement the `sendWelcomeMessageHandler`
@@ -440,6 +440,6 @@ Let's deploy it again locally.
 npm run deploy:local
 ```
 
-Congratulations! You have mastered pawl's CDK 🎉.
+Congratulations! You have mastered bawlt's CDK 🎉.
 
-If you want to learn more about pawl's Lambda, check this out.
+If you want to learn more about bawlt's Lambda, check this out.

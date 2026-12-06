@@ -7,7 +7,7 @@ const entry = (status: DriftEntry["status"], name: string): DriftEntry => ({
 	...(status === "not-deployed"
 		? {
 				synthesized: {
-					stackName: "PawlStack",
+					stackName: "BawltStack",
 					logicalId: name,
 					resourceKind: "AWS::Lambda::Function",
 				},
@@ -116,7 +116,7 @@ describe("buildScanReport", () => {
 		const deployed: DeployedResource = {
 			service: "s3",
 			resourceKind: "AWS::S3::Bucket",
-			physicalName: "pawlstack-sitebucket-abc",
+			physicalName: "bawltstack-sitebucket-abc",
 			tags: { team: "platform", stage: "dev" },
 		};
 		const report = buildScanReport({
@@ -126,12 +126,12 @@ describe("buildScanReport", () => {
 					status: "foreign",
 					deployed,
 					basis: "provenance",
-					reason: "tagged by pawl",
+					reason: "tagged by bawlt",
 				},
 			],
 		});
 
 		expect(report.entries[0]?.resourceKind).toBe("AWS::S3::Bucket");
-		expect(report.entries[0]?.name).toBe("pawlstack-sitebucket-abc");
+		expect(report.entries[0]?.name).toBe("bawltstack-sitebucket-abc");
 	});
 });

@@ -370,7 +370,7 @@ export interface RecoveredSessionContext {
 }
 
 const interruptedNoticeBase =
-	"[pawl: interrupted — this tool result was never recorded; its outcome is unknown]";
+	"[bawlt: interrupted — this tool result was never recorded; its outcome is unknown]";
 
 /**
  * Recovers model context and display history from decoded records.

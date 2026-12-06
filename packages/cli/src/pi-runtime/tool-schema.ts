@@ -11,7 +11,7 @@ type ObjectSchema = z.ZodObject<z.core.$ZodShape, z.core.$ZodObjectConfig>;
 
 export class UnsupportedToolSchemaError extends Error {
 	constructor(reason: string) {
-		super(`Unsupported Pawl tool schema: ${reason}`);
+		super(`Unsupported Bawlt tool schema: ${reason}`);
 		this.name = "UnsupportedToolSchemaError";
 	}
 }
@@ -114,7 +114,7 @@ export function toolParameters(schema: ObjectSchema): Tool["parameters"] {
 	return z.toJSONSchema(schema, { io: "input" });
 }
 
-type PawlToolDefinition<S extends ObjectSchema, Details> = Pick<
+type BawltToolDefinition<S extends ObjectSchema, Details> = Pick<
 	AgentTool<Tool["parameters"], Details>,
 	"name" | "label" | "description" | "executionMode" | "replay"
 > & {
@@ -127,8 +127,8 @@ type PawlToolDefinition<S extends ObjectSchema, Details> = Pick<
 	) => Promise<AgentToolResult<Details>>;
 };
 
-export function definePawlTool<S extends ObjectSchema, Details>(
-	definition: PawlToolDefinition<S, Details>,
+export function defineBawltTool<S extends ObjectSchema, Details>(
+	definition: BawltToolDefinition<S, Details>,
 ): AgentTool<Tool["parameters"], Details> {
 	const { schema, execute, ...metadata } = definition;
 	return {

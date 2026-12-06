@@ -1,46 +1,46 @@
-# Pawl-owned harness with a local Pi runtime
+# Bawlt-owned harness with a local Pi runtime
 
 ## Approved direction
 
-Replace Eve with an embedded runtime built on `@earendil-works/pi-agent-core` and `@earendil-works/pi-ai`. Pi runs the model/tool-call loop; Pawl owns product behavior, permissions, resource loading, session persistence and orchestration. Keep OpenTUI, Clack, project-local startup settings and existing AWS operations.
+Replace Eve with an embedded runtime built on `@earendil-works/pi-agent-core` and `@earendil-works/pi-ai`. Pi runs the model/tool-call loop; Bawlt owns product behavior, permissions, resource loading, session persistence and orchestration. Keep OpenTUI, Clack, project-local startup settings and existing AWS operations.
 
-The owner selected **local resumable chat**, not durable background execution. Closing Pawl stops its local execution. Restart restores conversation context but never automatically resumes an unfinished operation. AWS operations already accepted by the service may continue independently; closing a terminal cannot undo them.
+The owner selected **local resumable chat**, not durable background execution. Closing Bawlt stops its local execution. Restart restores conversation context but never automatically resumes an unfinished operation. AWS operations already accepted by the service may continue independently; closing a terminal cannot undo them.
 
 Implement in two gated stages: first prove the critical runtime contracts without removing Eve; then cut over production and remove Eve-specific code. These should have separate bounded implementation plans, not one unverified wholesale rewrite.
 
 ## Alternatives considered
 
-- **Embed the complete `pi-coding-agent` SDK:** supports explicit tools and a custom resource loader, and includes session/compaction behavior. Viable, but adds higher-level coding-agent policies Pawl does not currently want to adopt implicitly.
-- **Use `pi-agent-core` plus `pi-ai` — selected:** Pi owns iteration and provider streaming; Pawl controls the surrounding harness without forking Pi internals.
-- **Use only `pi-ai`:** gives Pawl the entire loop, but the owner explicitly chose not to maintain it.
+- **Embed the complete `pi-coding-agent` SDK:** supports explicit tools and a custom resource loader, and includes session/compaction behavior. Viable, but adds higher-level coding-agent policies Bawlt does not currently want to adopt implicitly.
+- **Use `pi-agent-core` plus `pi-ai` — selected:** Pi owns iteration and provider streaming; Bawlt controls the surrounding harness without forking Pi internals.
+- **Use only `pi-ai`:** gives Bawlt the entire loop, but the owner explicitly chose not to maintain it.
 
 ## Ownership and module interfaces
 
 ```text
 Clack startup + OpenTUI
           |
-Pawl conversation interface
+Bawlt conversation interface
           |
-Pawl session lifecycle, policy, persistence and orchestration
+Bawlt session lifecycle, policy, persistence and orchestration
           |
 Pi Agent loop -> explicit pi-ai Bedrock adapter -> AWS Bedrock
           |
-Pawl tool adapters -> existing AWS/scaffold/deploy operations
+Bawlt tool adapters -> existing AWS/scaffold/deploy operations
 ```
 
 - **Pi:** model/tool iteration, streaming messages, tool lifecycle events, abort propagation, steering and follow-up queue mechanics.
-- **Pawl:** application-level run state; queue policy exposed by the UI; session records; trusted instructions/skills; tool authorization; questions and approvals; account binding; context policy; finite execution limits; specialist-agent orchestration.
+- **Bawlt:** application-level run state; queue policy exposed by the UI; session records; trusted instructions/skills; tool authorization; questions and approvals; account binding; context policy; finite execution limits; specialist-agent orchestration.
 - **Existing AWS modules:** remain the implementation of resource scanning, synthesis, provenance, suggestions, cost/WAF review, code generation and deployment where they are already runtime-independent.
 
-Define a small Pawl-owned conversation interface around send, answer, cancel, subscription and disposal. Define its ordering/error semantics alongside the types: send acceptance is distinct from run completion; subscriptions must exist before the first run; abort and shutdown settle pending input requests; exactly one terminal application-level outcome is emitted per run.
+Define a small Bawlt-owned conversation interface around send, answer, cancel, subscription and disposal. Define its ordering/error semantics alongside the types: send acceptance is distinct from run completion; subscriptions must exist before the first run; abort and shutdown settle pending input requests; exactly one terminal application-level outcome is emitted per run.
 
-Do not expose Eve or Pi event/input unions to the UI. Map Pi events into Pawl-owned text/reasoning/tool/input/run events. Existing reducer, presenter, scrollback, busy pulse and fixed composer are retained but consume the new event contract. Pi's `turn_end` is one model iteration, not necessarily the end of a user's request. Pawl must not announce idle merely because a model response or tool batch ended.
+Do not expose Eve or Pi event/input unions to the UI. Map Pi events into Bawlt-owned text/reasoning/tool/input/run events. Existing reducer, presenter, scrollback, busy pulse and fixed composer are retained but consume the new event contract. Pi's `turn_end` is one model iteration, not necessarily the end of a user's request. Bawlt must not announce idle merely because a model response or tool batch ended.
 
 Use the Pi `Agent` class, not a second hand-written loop and not a CLI/RPC child process. Its awaited subscription and pre-tool hooks provide the control points needed for persistence and policy. Provider adapters must respect Pi's streaming-error contract rather than unexpectedly rejecting outside the event stream.
 
 ## Explicit model, credentials and resources
 
-Keep `.pawl/settings.json` version 1 and its current allowed fields/Continue/Change settings behavior. Do not migrate user settings into `.pi` or write global Pi configuration.
+Keep `.bawlt/settings.json` version 1 and its current allowed fields/Continue/Change settings behavior. Do not migrate user settings into `.pi` or write global Pi configuration.
 
 Resolve the exact selected Bedrock model/inference-profile ID. Keep region, model metadata, reasoning options and credentials consistent for every request, including specialist requests. Preserve the default `eu.amazon.nova-2-lite-v1:0`. Do not silently substitute a base model, another scope, or an available fallback.
 
@@ -50,13 +50,13 @@ For SDK calls, inject the context's credential provider and region explicitly. F
 
 Continue existing SSO refresh and resolved-credential checks. Ambient API keys, bearer tokens or another profile must not silently override the selected account. The proof stage must verify the actual installed Pi provider and SDK/subprocess credential behavior before committing to their integration shapes. This is explicit credential plumbing, not an OS sandbox or a new IAM provisioning feature.
 
-Use explicit provider registration and model metadata; do not inherit a user's Pi model registry, authentication store, settings, personal extensions or package discovery. No automatic network model-catalog refresh beyond Pawl's existing chosen-region discovery policy.
+Use explicit provider registration and model metadata; do not inherit a user's Pi model registry, authentication store, settings, personal extensions or package discovery. No automatic network model-catalog refresh beyond Bawlt's existing chosen-region discovery policy.
 
-Load only Pawl's approved instructions, tools and skills. Preserve project instruction support through an explicitly defined, documented trust policy, not implicit execution of project extensions. Do not enable generic Pi `bash`, `write` or package-loading tools by default. Reuse named Pawl tools and narrowly scoped file operations needed by the generator.
+Load only Bawlt's approved instructions, tools and skills. Preserve project instruction support through an explicitly defined, documented trust policy, not implicit execution of project extensions. Do not enable generic Pi `bash`, `write` or package-loading tools by default. Reuse named Bawlt tools and narrowly scoped file operations needed by the generator.
 
 ## Tool schemas and execution policy
 
-Keep Zod as the authoritative runtime schema definition for Pawl tools. The installed Pi tool types use TypeBox `TSchema`; prove a bounded schema adapter for the actual input shapes before converting every tool. Test optional/default/enum/array/object arguments and validation errors. Avoid duplicate independently maintained schemas or a cast that merely hides incompatible validation behavior.
+Keep Zod as the authoritative runtime schema definition for Bawlt tools. The installed Pi tool types use TypeBox `TSchema`; prove a bounded schema adapter for the actual input shapes before converting every tool. Test optional/default/enum/array/object arguments and validation errors. Avoid duplicate independently maintained schemas or a cast that merely hides incompatible validation behavior.
 
 Treat the two selected Pi packages as the intended dependency additions for the migration, with versions pinned after the proof. Any additional direct dependency (including TypeBox if required by the bridge) needs explicit approval; do not silently add it or rely on an undeclared transitive import.
 
@@ -75,9 +75,9 @@ Preview and deployment stay separate. No generic shell shortcut may bypass the d
 
 ## Local session records and resumption
 
-Store private, versioned records under `.pawl/sessions/`, with files created as `0600`. Extend existing `.pawl/.gitignore` protection idempotently to ignore sessions and owned temporary files without churn between settings/session ignore blocks. Preserve plans and existing ignore rules. Refuse unsafe symlink paths rather than redirecting session IO outside the selected project.
+Store private, versioned records under `.bawlt/sessions/`, with files created as `0600`. Extend existing `.bawlt/.gitignore` protection idempotently to ignore sessions and owned temporary files without churn between settings/session ignore blocks. Preserve plans and existing ignore rules. Refuse unsafe symlink paths rather than redirecting session IO outside the selected project.
 
-Each session records its identity, format/codec version, project, authenticated AWS account and region, model selection, conversation history and operation outcomes. A profile name alone is not an account identity. Preserve provider-required opaque reasoning/signature content and tool-call/result IDs through a validated internal codec; the public UI interface still remains Pawl-owned.
+Each session records its identity, format/codec version, project, authenticated AWS account and region, model selection, conversation history and operation outcomes. A profile name alone is not an account identity. Preserve provider-required opaque reasoning/signature content and tool-call/result IDs through a validated internal codec; the public UI interface still remains Bawlt-owned.
 
 Session content can contain sensitive project/AWS information or user-supplied secrets. Private permissions and Git exclusion do not make it suitable for sharing; do not claim all transcripts are secret-free. Do not persist SDK credential objects, environment dumps or authentication tokens as runtime metadata.
 
@@ -98,13 +98,13 @@ Existing Eve conversations are not automatically imported. Leave old runtime dat
 
 ## Context and specialist-agent policy
 
-Retain the four specialist roles: planner, generator, well-architected and infra-auditor. Pawl creates their Pi agents explicitly with scoped tools/resources and the same authenticated account/region. Keep orchestration local and bounded; root cancellation propagates to children, and child work cannot outlive the parent process as a durable job.
+Retain the four specialist roles: planner, generator, well-architected and infra-auditor. Bawlt creates their Pi agents explicitly with scoped tools/resources and the same authenticated account/region. Keep orchestration local and bounded; root cancellation propagates to children, and child work cannot outlive the parent process as a durable job.
 
-Serialize mutating operations through one session-wide coordinator shared by the root and all specialists, not merely Pi's per-agent sequential tool setting. Never hold the mutation permit across a parent delegation wait when the delegated child must acquire it; acquire around actual mutation execution after approval and release on success, failure or cancellation. Read-only service scans may keep their existing bounded concurrency. No unbounded recursive delegation; the first migration supports root-to-specialist calls only, with no nested specialist delegation. Do not install or inherit the developer's `pi-subagents` extension into Pawl.
+Serialize mutating operations through one session-wide coordinator shared by the root and all specialists, not merely Pi's per-agent sequential tool setting. Never hold the mutation permit across a parent delegation wait when the delegated child must acquire it; acquire around actual mutation execution after approval and release on success, failure or cancellation. Read-only service scans may keep their existing bounded concurrency. No unbounded recursive delegation; the first migration supports root-to-specialist calls only, with no nested specialist delegation. Do not install or inherit the developer's `pi-subagents` extension into Bawlt.
 
 The runtime factory must supply finite model-call/deadline limits shared across root and specialist work. Exhaustion produces a visible stopped/error outcome without beginning another tool/model call. Exact conservative defaults belong in the implementation plan; this slice adds no budget-settings UI.
 
-Initial context policy is conservative: retain the complete on-disk history, bound tool output, and stop with an actionable context-limit message rather than silently dropping history or splitting tool-call/result groups. Automatic lossy compaction is disabled for the initial migration. A future compaction implementation remains Pawl policy, not an implicitly inherited coding-agent behavior.
+Initial context policy is conservative: retain the complete on-disk history, bound tool output, and stop with an actionable context-limit message rather than silently dropping history or splitting tool-call/result groups. Automatic lossy compaction is disabled for the initial migration. A future compaction implementation remains Bawlt policy, not an implicitly inherited coding-agent behavior.
 
 ## Stage 1: proof without production cutover
 
@@ -125,7 +125,7 @@ If provider authentication, schema compatibility or policy enforcement cannot be
 
 ## Stage 2: cutover after the proof gate
 
-Adapt the current client/reducer/session driver to Pawl-owned events and input requests, wire the embedded runtime into startup, and port authored Eve tools/specialist definitions into explicit Pawl runtime modules. Reuse existing domain modules instead of rewriting infrastructure operations, but explicitly replace ambient SDK/host-exec credential wiring with the session execution context. Adapt the preview/deploy seam so execution consumes the approved integrity-checked artifact; retaining the current separate project-based `cdk diff`/`cdk deploy` calls does not satisfy approval parity.
+Adapt the current client/reducer/session driver to Bawlt-owned events and input requests, wire the embedded runtime into startup, and port authored Eve tools/specialist definitions into explicit Bawlt runtime modules. Reuse existing domain modules instead of rewriting infrastructure operations, but explicitly replace ambient SDK/host-exec credential wiring with the session execution context. Adapt the preview/deploy seam so execution consumes the approved integrity-checked artifact; retaining the current separate project-based `cdk diff`/`cdk deploy` calls does not satisfy approval parity.
 
 Remove production Eve server launch, health polling, HTTP transport, authored-runtime bundling and obsolete Eve scripts/dependencies only after parity tests pass. Update the CLI Node requirement based on the selected Pi versions and OpenTUI compatibility, not simply because Eve is gone. Remove Vercel AI SDK packages only if a dependency/use audit proves they are no longer required.
 
@@ -141,13 +141,13 @@ Last verified working-checkout baseline was 640 CLI tests passing, clean lint, r
 
 ## Current checkout and source evidence
 
-Planning is against local `main` at `1fba562802c7bb338ed3f9799dc8360c881fe38d`. Prior approved UI/model/pulse changes remain uncommitted. `packages/cli/package.json` and `bun.lock` now also have a pre-existing `microsandbox` development-dependency change; this design neither introduces nor removes it and does not authorize a sandbox integration. Preserve unrelated `.pi`, `.kiro`, skills-lock and `.pawl` files.
+Planning is against local `main` at `1fba562802c7bb338ed3f9799dc8360c881fe38d`. Prior approved UI/model/pulse changes remain uncommitted. `packages/cli/package.json` and `bun.lock` now also have a pre-existing `microsandbox` development-dependency change; this design neither introduces nor removes it and does not authorize a sandbox integration. Preserve unrelated `.pi`, `.kiro`, skills-lock and `.bawlt` files.
 
 Installed reference packages inspected: Pi coding-agent, agent-core and pi-ai **0.85.1**. Relevant sources:
 
 - `@earendil-works/pi-coding-agent/docs/sdk.md` and `examples/sdk/12-full-control.ts`: explicit embedding/resource-loader alternative.
 - `@earendil-works/pi-agent-core/README.md` and `dist/types.d.ts`: Agent events, awaited subscribers, tool policy hooks, cancellation and TypeBox tool-schema requirement.
 - `@earendil-works/pi-ai/dist/api/bedrock-converse-stream.d.ts`: Bedrock profile/region options; actual simple-stream forwarding/auth behavior still requires the proof gate.
-- Pawl `src/tui/client.ts`, `src/tui/session.ts`, `src/tui/reducer.ts`, `src/tui/preflight-validation.ts`, `agent/tools/*` and `agent/subagents/*`: current runtime coupling and reusable operations.
+- Bawlt `src/tui/client.ts`, `src/tui/session.ts`, `src/tui/reducer.ts`, `src/tui/preflight-validation.ts`, `agent/tools/*` and `agent/subagents/*`: current runtime coupling and reusable operations.
 
 No Pi dependencies or runtime code are changed by this design document.

@@ -20,9 +20,9 @@ import {
 	type ApprovalGrant,
 } from "./approval";
 import {
-	type PawlAnswer,
-	type PawlConversation,
-	type PawlConversationEvent,
+	type BawltAnswer,
+	type BawltConversation,
+	type BawltConversationEvent,
 	QUEUED_PROMPT_LIMIT,
 } from "./conversation";
 import type { MutationCoordinator } from "./mutation";
@@ -39,12 +39,12 @@ import { toolIntentDigest } from "./session-record";
 import type { SessionStore } from "./session-store";
 
 /**
- * The real Pi-backed implementation of the Pawl conversation boundary.
+ * The real Pi-backed implementation of the Bawlt conversation boundary.
  *
  * The installed Pi `Agent` (constructed with explicit model, messages, tools
  * and system prompt) runs the loop; this module owns everything around it:
  *
- * - A single awaited subscriber projects Pi events into the Pawl-owned event
+ * - A single awaited subscriber projects Pi events into the Bawlt-owned event
  *   union and checkpoints persisted state. Completed assistant messages are
  *   recorded before Pi's preflight barrier lets a tool run; tool results are
  *   recorded when their message ends. A checkpoint failure becomes shared
@@ -77,12 +77,12 @@ import type { SessionStore } from "./session-store";
  *   start a new conversation instead of trimming history.
  */
 
-export class PawlRuntimeAgentError extends Error {
+export class BawltRuntimeAgentError extends Error {
 	readonly code: string;
 
 	constructor(code: string, message: string) {
 		super(message);
-		this.name = "PawlRuntimeAgentError";
+		this.name = "BawltRuntimeAgentError";
 		this.code = code;
 	}
 }
@@ -137,7 +137,7 @@ export interface RuntimeRunContext {
 
 export type AuthorizerFactory = (run: RuntimeRunContext) => ToolAuthorizer;
 
-export interface PawlRuntimeAgentOptions {
+export interface BawltRuntimeAgentOptions {
 	readonly id?: string;
 	readonly systemPrompt: string;
 	readonly model: Model<Api>;
@@ -175,7 +175,7 @@ interface ActiveRun {
 	settled: boolean;
 }
 
-type TerminalEvent = Extract<PawlConversationEvent, { type: "run_terminal" }>;
+type TerminalEvent = Extract<BawltConversationEvent, { type: "run_terminal" }>;
 
 const CONTEXT_GUIDANCE =
 	" History is never trimmed; start a new conversation to continue.";
@@ -295,10 +295,10 @@ function classifyRun(run: ActiveRun): TerminalEvent {
 	return terminal("completed");
 }
 
-export function createPawlRuntimeConversation(
-	options: PawlRuntimeAgentOptions,
-): PawlConversation {
-	const id = options.id ?? "pawl-pi-conversation";
+export function createBawltRuntimeConversation(
+	options: BawltRuntimeAgentOptions,
+): BawltConversation {
+	const id = options.id ?? "bawlt-pi-conversation";
 	const store = options.store;
 	const now = options.policyDependencies?.now ?? Date.now;
 	const scheduleTimeout: PolicyDependencies["scheduleTimeout"] =
@@ -319,10 +319,10 @@ export function createPawlRuntimeConversation(
 
 	let iteratorDone = false;
 	let waiter:
-		| ((result: IteratorResult<PawlConversationEvent>) => void)
+		| ((result: IteratorResult<BawltConversationEvent>) => void)
 		| undefined;
-	const pendingEvents: PawlConversationEvent[] = [];
-	const emit = (event: PawlConversationEvent): void => {
+	const pendingEvents: BawltConversationEvent[] = [];
+	const emit = (event: BawltConversationEvent): void => {
 		if (iteratorDone) return;
 		const wake = waiter;
 		if (wake) {
@@ -337,7 +337,7 @@ export function createPawlRuntimeConversation(
 		iteratorDone = true;
 		const wake = waiter;
 		waiter = undefined;
-		wake?.({ done: true } as IteratorResult<PawlConversationEvent>);
+		wake?.({ done: true } as IteratorResult<BawltConversationEvent>);
 	};
 
 	// ---- Run creation and settlement ----
@@ -413,7 +413,7 @@ export function createPawlRuntimeConversation(
 		// Settle pending approvals and revoke un-consumed grants with the run,
 		// after awaited cleanup and durable checkpoints.
 		run.abort.abort(
-			new PawlRuntimeAgentError("run_settled", "The run settled"),
+			new BawltRuntimeAgentError("run_settled", "The run settled"),
 		);
 		run.policy.dispose();
 		emit(classifyRun(run));
@@ -502,7 +502,7 @@ export function createPawlRuntimeConversation(
 			requestTimerClear = scheduleTimeout(() => {
 				run.requestTimedOut = true;
 				requestDeadline.abort(
-					new PawlRuntimeAgentError(
+					new BawltRuntimeAgentError(
 						"model_request_timeout",
 						"The model request exceeded its budget",
 					),
@@ -563,13 +563,13 @@ export function createPawlRuntimeConversation(
 		execute: async (toolCallId, params, signal, onUpdate) => {
 			const run = currentRun;
 			if (!run || run.settled) {
-				throw new PawlRuntimeAgentError(
+				throw new BawltRuntimeAgentError(
 					"no_active_run",
 					"No active run owns this tool execution; refusing to execute",
 				);
 			}
 			if (run.fatal) {
-				throw new PawlRuntimeAgentError(
+				throw new BawltRuntimeAgentError(
 					"run_failed",
 					`The run already failed (${run.fatal.code}); no further tool execution`,
 				);
@@ -583,7 +583,7 @@ export function createPawlRuntimeConversation(
 				});
 			}
 			if (run.abort.signal.aborted) {
-				throw new PawlRuntimeAgentError(
+				throw new BawltRuntimeAgentError(
 					"run_cancelled",
 					"The run was cancelled; tool execution refused",
 				);
@@ -592,7 +592,7 @@ export function createPawlRuntimeConversation(
 			const authorization = run.authorizations.get(toolCallId);
 			run.authorizations.delete(toolCallId);
 			if (!authorization) {
-				throw new PawlRuntimeAgentError(
+				throw new BawltRuntimeAgentError(
 					"unauthorized",
 					`${tool.name} has no recorded preflight authorization; refusing to execute`,
 				);
@@ -601,7 +601,7 @@ export function createPawlRuntimeConversation(
 				// One-use consumption at the actual executor/write boundary.
 				const consumption = authorization.grant.consume(authorization.binding);
 				if (!consumption.ok) {
-					throw new PawlRuntimeAgentError(
+					throw new BawltRuntimeAgentError(
 						"grant_unusable",
 						`The approval grant could not be consumed at the executor boundary: ${consumption.message}`,
 					);
@@ -683,7 +683,7 @@ export function createPawlRuntimeConversation(
 				run.fatal ??= { code: "unexpected_failure", message };
 				agent.abort();
 				run.abort.abort(
-					new PawlRuntimeAgentError("unexpected_failure", message),
+					new BawltRuntimeAgentError("unexpected_failure", message),
 				);
 				return { block: true, reason: message };
 			}
@@ -776,7 +776,7 @@ export function createPawlRuntimeConversation(
 				run.fatal = { code: "checkpoint_failed", message };
 			}
 			agent.abort();
-			run.abort.abort(new PawlRuntimeAgentError("checkpoint_failed", message));
+			run.abort.abort(new BawltRuntimeAgentError("checkpoint_failed", message));
 			try {
 				// The outcome is unknown/interrupted; never retried automatically.
 				await store.recordInterrupted({
@@ -793,16 +793,19 @@ export function createPawlRuntimeConversation(
 
 	const send = async (text: string): Promise<{ runId: string }> => {
 		if (disposed) {
-			throw new PawlRuntimeAgentError("disposed", "The conversation is closed");
+			throw new BawltRuntimeAgentError(
+				"disposed",
+				"The conversation is closed",
+			);
 		}
 		if (!subscribed) {
-			throw new PawlRuntimeAgentError(
+			throw new BawltRuntimeAgentError(
 				"not_subscribed",
 				"Subscribe via events() before the first send so no event is lost",
 			);
 		}
 		if (text.trim().length === 0) {
-			throw new PawlRuntimeAgentError(
+			throw new BawltRuntimeAgentError(
 				"empty_input",
 				"An empty prompt is not a conversation input",
 			);
@@ -810,7 +813,7 @@ export function createPawlRuntimeConversation(
 		// send accepts and persists the input; it never awaits model completion.
 		if (currentRun && !currentRun.settled) {
 			if (queued.length >= QUEUED_PROMPT_LIMIT) {
-				throw new PawlRuntimeAgentError(
+				throw new BawltRuntimeAgentError(
 					"queue_full",
 					`The in-memory prompt queue is full (${QUEUED_PROMPT_LIMIT} queued); wait for the active run to settle`,
 				);
@@ -836,13 +839,16 @@ export function createPawlRuntimeConversation(
 		return { runId };
 	};
 
-	const answer = async (answer: PawlAnswer): Promise<void> => {
+	const answer = async (answer: BawltAnswer): Promise<void> => {
 		if (disposed) {
-			throw new PawlRuntimeAgentError("disposed", "The conversation is closed");
+			throw new BawltRuntimeAgentError(
+				"disposed",
+				"The conversation is closed",
+			);
 		}
 		const run = currentRun;
 		if (!run) {
-			throw new PawlRuntimeAgentError(
+			throw new BawltRuntimeAgentError(
 				"no_pending_request",
 				"There is no active run waiting for an answer",
 			);
@@ -858,11 +864,14 @@ export function createPawlRuntimeConversation(
 
 	const cancel = async (runId?: string): Promise<void> => {
 		if (disposed) {
-			throw new PawlRuntimeAgentError("disposed", "The conversation is closed");
+			throw new BawltRuntimeAgentError(
+				"disposed",
+				"The conversation is closed",
+			);
 		}
 		const cancelRun = (target: ActiveRun): void => {
 			target.abort.abort(
-				new PawlRuntimeAgentError("run_cancelled", "The run was cancelled"),
+				new BawltRuntimeAgentError("run_cancelled", "The run was cancelled"),
 			);
 		};
 		if (runId !== undefined) {
@@ -883,15 +892,15 @@ export function createPawlRuntimeConversation(
 		if (currentRun && !currentRun.settled) cancelRun(currentRun);
 	};
 
-	const events = (): AsyncIterable<PawlConversationEvent> => {
+	const events = (): AsyncIterable<BawltConversationEvent> => {
 		if (subscribed) {
-			throw new PawlRuntimeAgentError(
+			throw new BawltRuntimeAgentError(
 				"already_subscribed",
 				"A single event consumer must subscribe via events(); a second subscription is not supported",
 			);
 		}
 		subscribed = true;
-		async function* pump(): AsyncGenerator<PawlConversationEvent> {
+		async function* pump(): AsyncGenerator<BawltConversationEvent> {
 			while (true) {
 				const next = pendingEvents.shift();
 				if (next) {
@@ -899,11 +908,11 @@ export function createPawlRuntimeConversation(
 					continue;
 				}
 				if (iteratorDone) return;
-				const result = await new Promise<IteratorResult<PawlConversationEvent>>(
-					(resolve) => {
-						waiter = resolve;
-					},
-				);
+				const result = await new Promise<
+					IteratorResult<BawltConversationEvent>
+				>((resolve) => {
+					waiter = resolve;
+				});
 				if (result.done) return;
 				yield result.value;
 			}
@@ -919,7 +928,7 @@ export function createPawlRuntimeConversation(
 		const run = currentRun;
 		if (run && !run.settled) {
 			run.abort.abort(
-				new PawlRuntimeAgentError("disposed", "The conversation was disposed"),
+				new BawltRuntimeAgentError("disposed", "The conversation was disposed"),
 			);
 			await run.finished;
 		}

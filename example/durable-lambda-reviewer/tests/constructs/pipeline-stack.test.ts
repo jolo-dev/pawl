@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { LambdaFunction } from "@pawl/cdk";
+import { LambdaFunction } from "@bawlt/cdk";
 import { App, Aspects } from "aws-cdk-lib";
 import { Annotations, Match, Template } from "aws-cdk-lib/assertions";
 import { AwsSolutionsChecks, NagSuppressions } from "cdk-nag";

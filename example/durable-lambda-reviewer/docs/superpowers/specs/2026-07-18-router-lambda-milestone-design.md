@@ -13,13 +13,13 @@ The milestone produces a `cdk synth`-clean stack that deploys a working router L
 ## 2. Confirmed decisions
 
 - Router Lambda instantiates a real `useEventbridgeHandler` composition root backed by `EventRouter`; reviewer Durable Lambda is referenced by name without being instantiated this milestone.
-- DynamoDB state table uses `partitionKey = pk (STRING)`, `sortKey = sk (STRING)`, `timeToLiveAttribute = "expiresAt"`, PITR on, retention on; table name derived from `team`+`stage` via the Pawl `BasicConstruct` prefix.
+- DynamoDB state table uses `partitionKey = pk (STRING)`, `sortKey = sk (STRING)`, `timeToLiveAttribute = "expiresAt"`, PITR on, retention on; table name derived from `team`+`stage` via the Bawlt `BasicConstruct` prefix.
 - Router role gets DynamoDB CRUD on the state table + CodeCommit `grantRead` + `grantConfigRead`; no `grantComment` this milestone.
 - Router role gets Lambda invoke/list/status/callback IAM against the future reviewer function ARN, derived from the `team`+`stage` + `id: "Reviewer"` convention.
 - Single CodeCommit repository from CDK context (`repositoryName`); multi-repo deferred.
 - Stack configuration comes from CDK context (Zod-validated inside the stack), not stack props.
 - `reviewerFunctionName` is derived from `team`+`stage` + `id: "Reviewer"` (not from context); `reviewerArn` defaults to the derived alias ARN; `reviewerAlias` defaults `"live"`; `botArnPatterns` optional, empty by default; TTL and lease settings left to adapter defaults.
-- Observability relies on Pawl construct defaults (DLQ depth, Lambda P99); no custom router metrics or alarms this milestone.
+- Observability relies on Bawlt construct defaults (DLQ depth, Lambda P99); no custom router metrics or alarms this milestone.
 - No live-AWS integration tests this milestone; verification is `cdk synth`, focused unit tests, and frozen install.
 
 ## 3. Scope
@@ -38,10 +38,10 @@ The milestone produces a `cdk synth`-clean stack that deploys a working router L
 
 - Reviewer Durable Lambda instantiation (deferred to the next milestone).
 - The durable reviewer handler, workflow, Bedrock engine, finding reconciler, CodeBuild check runner, and AWS integration tests.
-- Custom CloudWatch metrics, dashboards, and alarms beyond Pawl construct defaults.
+- Custom CloudWatch metrics, dashboards, and alarms beyond Bawlt construct defaults.
 - Multi-repository support.
 - Live AWS deployment or live CodeCommit event validation.
-- Repository configuration schema enforcement (`.pawl/reviewer.json`) and check runner.
+- Repository configuration schema enforcement (`.bawlt/reviewer.json`) and check runner.
 
 ## 4. Architecture
 
@@ -53,7 +53,7 @@ The milestone produces a `cdk synth`-clean stack that deploys a working router L
 2. `LambdaFunction` named `${projectName}-router`, with the handler entry pointing to `src/handlers/event-router-handler.ts`, environment variables for table name, reviewer function name/alias, reviewer ARN, repository name, and bot-ARN patterns.
 3. `CodeCommitReviewEvents` targeting the router, with `grantRead(router)` and `grantConfigRead(router)` applied. No `grantComment` this milestone.
 
-The router role additionally gets an inline IAM policy granting durable-execution Lambda invoke/list/status/callback against the future reviewer function's physical name. Physical names follow Pawl's `BasicConstruct` convention `${prefix}${id}-lambda`, where `prefix = ${team}-${stage}-` is derived from `BasicTags` (`team` and `stage` CDK context, not `projectName`). The future reviewer `DurableLambdaFunction` will be constructed with `id: "Reviewer"`, yielding physical name `${team}-${stage}-Reviewer-lambda` and alias `${team}-${stage}-Reviewer-lambda:${reviewerAlias}`. The next milestone's reviewer construct must use this exact `id` and `aliasName` so the IAM scope and bot-filter ARN match. This milestone does not instantiate the reviewer construct.
+The router role additionally gets an inline IAM policy granting durable-execution Lambda invoke/list/status/callback against the future reviewer function's physical name. Physical names follow Bawlt's `BasicConstruct` convention `${prefix}${id}-lambda`, where `prefix = ${team}-${stage}-` is derived from `BasicTags` (`team` and `stage` CDK context, not `projectName`). The future reviewer `DurableLambdaFunction` will be constructed with `id: "Reviewer"`, yielding physical name `${team}-${stage}-Reviewer-lambda` and alias `${team}-${stage}-Reviewer-lambda:${reviewerAlias}`. The next milestone's reviewer construct must use this exact `id` and `aliasName` so the IAM scope and bot-filter ARN match. This milestone does not instantiate the reviewer construct.
 
 ### 4.2 Handler composition root
 
@@ -91,7 +91,7 @@ The router inherits the existing `EventRouter` race-free protocol (persist-befor
 
 ### 5.1 New application files
 
-- `src/handlers/event-router-handler.ts`: EventBridge composition root. Imports `useEventbridgeHandler` from `@pawl/lambda`, `EventRouter` from `../router/event-router`, `DynamoDbStateStore` from `../adapters/dynamodb-state-store`, `AwsLambdaTransport` from `../router/lambda-transport`, `CodeCommitProvider` from `../adapters/codecommit-provider`. Exports `buildEventRouter` and `handler`. The `EventRouter` method used is `routeCodeCommit(value)` (the existing public API; there is no `routeCodeCommitEvent`).
+- `src/handlers/event-router-handler.ts`: EventBridge composition root. Imports `useEventbridgeHandler` from `@bawlt/lambda`, `EventRouter` from `../router/event-router`, `DynamoDbStateStore` from `../adapters/dynamodb-state-store`, `AwsLambdaTransport` from `../router/lambda-transport`, `CodeCommitProvider` from `../adapters/codecommit-provider`. Exports `buildEventRouter` and `handler`. The `EventRouter` method used is `routeCodeCommit(value)` (the existing public API; there is no `routeCodeCommitEvent`).
 - `tests/unit/handlers/event-router-handler.test.ts`: focused unit test using `buildEventRouter` with injected fakes; verifies the handler routes a native CodeCommit event, deduplicates irrelevant events, and logs the outcome.
 
 ### 5.2 Modified application files
@@ -99,17 +99,17 @@ The router inherits the existing `EventRouter` race-free protocol (persist-befor
 - `stacks/reviewer-stack.ts`: replace the empty stack with construct assembly per §4.1.
 - `tests/constructs/reviewer-stack.test.ts` (create): focused CDK assertions. New tests directory `tests/constructs/`.
 - `cdk.json`: add `repositoryName` context key (required). Per §6, `reviewerFunctionName` is **not** configurable — it is derived from `team`+`stage` + `id: "Reviewer"`.
-- `package.json`: add `aws-cdk`, `aws-cdk-lib`, `constructs`, `cdk-nag`, `cdk-monitoring-constructs`, and `esbuild` as devDependencies so the construct test imports resolve and `cdk synth` bundles with local esbuild (CDK's `aws-lambda-nodejs` Bundling falls back to Docker when esbuild is missing — explicitly avoided per §9 criterion 9). Version pins match `@pawl/cdk`'s transitive resolutions; `esbuild` is pinned to `^0.28.0` to satisfy `aws-cdk-lib@2.261.0`'s declared `"esbuild": "^0.28.0"` range. Add a `cdk:synth` script for verification convenience if absent. `@aws-lambda-powertools/logger` etc. are already transitive through `@pawl/lambda` and need not be added directly.
+- `package.json`: add `aws-cdk`, `aws-cdk-lib`, `constructs`, `cdk-nag`, `cdk-monitoring-constructs`, and `esbuild` as devDependencies so the construct test imports resolve and `cdk synth` bundles with local esbuild (CDK's `aws-lambda-nodejs` Bundling falls back to Docker when esbuild is missing — explicitly avoided per §9 criterion 9). Version pins match `@bawlt/cdk`'s transitive resolutions; `esbuild` is pinned to `^0.28.0` to satisfy `aws-cdk-lib@2.261.0`'s declared `"esbuild": "^0.28.0"` range. Add a `cdk:synth` script for verification convenience if absent. `@aws-lambda-powertools/logger` etc. are already transitive through `@bawlt/lambda` and need not be added directly.
 
 ### 5.3 Out-of-scope files
 
 - `src/handlers/durable-reviewer-handler.ts`: deferred.
 - `src/workflows/reviewer-workflow.ts`: deferred.
-- The Pawl library: this milestone adds no Pawl constructs. The existing `CodeCommitReviewEvents`, `DynamoDbTable`, and `LambdaFunction` are used unmodified.
+- The Bawlt library: this milestone adds no Bawlt constructs. The existing `CodeCommitReviewEvents`, `DynamoDbTable`, and `LambdaFunction` are used unmodified.
 
 ## 6. CDK context surface
 
-Computed defaults (following Pawl `BasicConstruct` naming `${prefix}${id}-...`, `prefix = ${team}-${stage}-`):
+Computed defaults (following Bawlt `BasicConstruct` naming `${prefix}${id}-...`, `prefix = ${team}-${stage}-`):
 
 - `stateTableName` = `${team}-${stage}-ReviewerState-table` (derived from `id: "ReviewerState"`; not configurable this milestone).
 - `routerFunctionName` = `${team}-${stage}-router-lambda` (derived from `id: "router"`).
@@ -143,15 +143,15 @@ Validation: a Zod schema parses the context map and produces a typed `StackConfi
 - CodeCommit: `codecommit-review-events.grantRead(router)` (GetPullRequest, GetDifferences, GetCommentsForPullRequest, GetCommit, BatchGetCommits) and `grantConfigRead(router)` (GetFile). No `grantComment` this milestone.
 - Lambda durable execution (inline policy against the future reviewer function):
   - `lambda:InvokeFunction` on the alias ARN `arn:aws:lambda:<region>:<account>:function:${team}-${stage}-Reviewer-lambda:${reviewerAlias}`
-  - `lambda:ListDurableExecutionsByFunction` on the same alias ARN (matches Pawl's `grantReadDurableExecutions` helper, which uses `this.alias.functionArn`)
-  - `lambda:GetDurableExecution` on `${reviewerFunctionArn}/durable-execution/*/*` (function-alias-ARN suffixed with `durable-execution/*/*`, matching Pawl's `grantReadDurableExecutions` helper at `packages/cdk/src/durable-lambda-function.ts`)
-  - `lambda:SendDurableExecutionCallbackSuccess` on `"*"` (Lambda callback APIs accept only an opaque `CallbackId` and do not support resource-level IAM; this mirrors Pawl's existing `grantSendDurableExecutionCallbacks` helper at `packages/cdk/src/durable-lambda-function.ts`)
+  - `lambda:ListDurableExecutionsByFunction` on the same alias ARN (matches Bawlt's `grantReadDurableExecutions` helper, which uses `this.alias.functionArn`)
+  - `lambda:GetDurableExecution` on `${reviewerFunctionArn}/durable-execution/*/*` (function-alias-ARN suffixed with `durable-execution/*/*`, matching Bawlt's `grantReadDurableExecutions` helper at `packages/cdk/src/durable-lambda-function.ts`)
+  - `lambda:SendDurableExecutionCallbackSuccess` on `"*"` (Lambda callback APIs accept only an opaque `CallbackId` and do not support resource-level IAM; this mirrors Bawlt's existing `grantSendDurableExecutionCallbacks` helper at `packages/cdk/src/durable-lambda-function.ts`)
 
 The exact IAM action names and ARN patterns are confirmed against the AWS SDK v3 `@aws-sdk/client-lambda` commands the existing `AwsLambdaTransport` invokes (`InvokeCommand`, `ListDurableExecutionsByFunctionCommand`, `GetDurableExecutionCommand`, `SendDurableExecutionCallbackSuccessCommand`). If the pinned SDK uses non-standard action names, the stack test must surface it and the spec updates to match.
 
-When the next milestone instantiates the reviewer `DurableLambdaFunction`, the hand-written inline policy is replaced by Pawl's `grantInvokeDurable`/`grantReadDurableExecutions`/`grantSendDurableExecutionCallbacks` helpers to keep one IAM source of truth and avoid drift. This milestone's inline policy is intentional because the reviewer construct does not yet exist.
+When the next milestone instantiates the reviewer `DurableLambdaFunction`, the hand-written inline policy is replaced by Bawlt's `grantInvokeDurable`/`grantReadDurableExecutions`/`grantSendDurableExecutionCallbacks` helpers to keep one IAM source of truth and avoid drift. This milestone's inline policy is intentional because the reviewer construct does not yet exist.
 
-The exact durable-execution resource ARN follows Pawl's helper convention at `packages/cdk/src/durable-lambda-function.ts`: `${reviewerFunctionArn}/durable-execution/*/*` (a function-alias-ARN suffixed with `durable-execution/*/*`), not a service-relative `durable-execution:` ARN.
+The exact durable-execution resource ARN follows Bawlt's helper convention at `packages/cdk/src/durable-lambda-function.ts`: `${reviewerFunctionArn}/durable-execution/*/*` (a function-alias-ARN suffixed with `durable-execution/*/*`), not a service-relative `durable-execution:` ARN.
 
 ### 7.2 EventBridge
 
@@ -159,9 +159,9 @@ The exact durable-execution resource ARN follows Pawl's helper convention at `pa
 
 ### 7.3 cdk-nag
 
-The construct test applies `AwsSolutionsChecks` and uses targeted `NagSuppressions` only where Pawl construct defaults already document suppressions. New suppressions introduced by this milestone's router inline policy are pre-listed here and must each cite a concrete reason:
+The construct test applies `AwsSolutionsChecks` and uses targeted `NagSuppressions` only where Bawlt construct defaults already document suppressions. New suppressions introduced by this milestone's router inline policy are pre-listed here and must each cite a concrete reason:
 
-- `AwsSolutions-IAM5` on the inline Lambda policy, for the `"*"` resource on `lambda:SendDurableExecutionCallbackSuccess` (Lambda callback APIs do not support resource-level IAM; Pawl's own `grantSendDurableExecutionCallbacks` helper uses the same `*` with the same reason).
+- `AwsSolutions-IAM5` on the inline Lambda policy, for the `"*"` resource on `lambda:SendDurableExecutionCallbackSuccess` (Lambda callback APIs do not support resource-level IAM; Bawlt's own `grantSendDurableExecutionCallbacks` helper uses the same `*` with the same reason).
 
 `InvokeFunction`, `ListDurableExecutionsByFunction`, and `GetDurableExecution` use exact alias/version-derived ARNs (no wildcards), so they do not require `AwsSolutions-IAM5` suppressions.
 
@@ -203,7 +203,7 @@ The test asserts zero unsuppressed findings outside this explicit list.
 
 ## 9. Acceptance criteria
 
-1. `stacks/reviewer-stack.ts` instantiates `DynamoDbTable`, `LambdaFunction` (router), and `CodeCommitReviewEvents` from `@pawl/cdk`.
+1. `stacks/reviewer-stack.ts` instantiates `DynamoDbTable`, `LambdaFunction` (router), and `CodeCommitReviewEvents` from `@bawlt/cdk`.
 2. The router role has DynamoDB CRUD, CodeCommit read + config-read, and Lambda durable-execution invoke/list/status/callback IAM scoped to the future reviewer function ARN pattern.
 3. The router role does not have CodeCommit comment permissions this milestone.
 4. The stack reads `repositoryName` from CDK context and validates it with Zod; `reviewerFunctionName` is derived from `team`+`stage` + `id: "Reviewer"`; missing required `repositoryName` context fails synthesis.
@@ -214,4 +214,4 @@ The test asserts zero unsuppressed findings outside this explicit list.
 9. `cdk synth` produces a CloudFormation template with exactly one state table, one router function, and the expected `CodeCommitReviewEvents` resources; synth uses local esbuild, not Docker.
 10. `cdk-nag AwsSolutionsChecks` passes with documented suppressions only.
 11. Existing unit tests (`event-router.test.ts`, `dynamodb-state-store.test.ts`, etc.) remain green; no regression in the 174-test baseline.
-12. No Pawl library changes and no live AWS calls.
+12. No Bawlt library changes and no live AWS calls.

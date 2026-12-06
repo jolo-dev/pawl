@@ -2,29 +2,29 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A single `CodeCommit` construct in `@pawl/cdk` that manages a CodeCommit repository's review lifecycle. When `autoReview` is active, the construct deploys the full durable auto-reviewer — durable reviewer Lambda, router Lambda, DynamoDB state table, CodeBuild project, Bedrock IAM, event routing, and all grants — alongside the event routing. Any Pawl app opts into automated PR review with one prop.
+**Goal:** A single `CodeCommit` construct in `@bawlt/cdk` that manages a CodeCommit repository's review lifecycle. When `autoReview` is active, the construct deploys the full durable auto-reviewer — durable reviewer Lambda, router Lambda, DynamoDB state table, CodeBuild project, Bedrock IAM, event routing, and all grants — alongside the event routing. Any Bawlt app opts into automated PR review with one prop.
 
-**Problem:** Today `CodeCommitReviewEvents` (Pawl) only routes events and grants comment/read IAM. The entire reviewer infrastructure is hand-wired in the app's `stacks/reviewer-stack.ts` (~150 lines), and the reviewer runtime code (handlers, workflow, adapters, services, domain, ports) lives in the app repo (`durable-lambda-reviewer/src/`). No other Pawl consumer can reuse the reviewer without copy-pasting all of that.
+**Problem:** Today `CodeCommitReviewEvents` (Bawlt) only routes events and grants comment/read IAM. The entire reviewer infrastructure is hand-wired in the app's `stacks/reviewer-stack.ts` (~150 lines), and the reviewer runtime code (handlers, workflow, adapters, services, domain, ports) lives in the app repo (`durable-lambda-reviewer/src/`). No other Bawlt consumer can reuse the reviewer without copy-pasting all of that.
 
-**Architecture:** Everything stays in `@pawl/cdk` — no new package. The reviewer runtime code (handlers, workflow, adapters, services, domain, ports, router) moves from the app into `packages/cdk/src/reviewer/`. `@pawl/cdk` gains the runtime SDK deps (`@aws-sdk/client-bedrock-runtime`, `@aws-sdk/client-codecommit`, `@aws-sdk/client-codebuild`, `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`, `@aws/durable-execution-sdk-js`). A new `CodeCommit` construct wraps `CodeCommitReviewEvents` and, when `autoReview` is set, creates a `CodeCommitAutoReviewer` (an internal sub-construct) that wires all the reviewer infrastructure using the bundled handler entry points.
+**Architecture:** Everything stays in `@bawlt/cdk` — no new package. The reviewer runtime code (handlers, workflow, adapters, services, domain, ports, router) moves from the app into `packages/cdk/src/reviewer/`. `@bawlt/cdk` gains the runtime SDK deps (`@aws-sdk/client-bedrock-runtime`, `@aws-sdk/client-codecommit`, `@aws-sdk/client-codebuild`, `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`, `@aws/durable-execution-sdk-js`). A new `CodeCommit` construct wraps `CodeCommitReviewEvents` and, when `autoReview` is set, creates a `CodeCommitAutoReviewer` (an internal sub-construct) that wires all the reviewer infrastructure using the bundled handler entry points.
 
-**Tech Stack:** Bun, TypeScript 6, AWS CDK, `@pawl/cdk`, `@pawl/lambda`, `@aws/durable-execution-sdk-js`, AWS SDK v3, DynamoDB, CodeBuild, EventBridge, CodeCommit, Amazon Bedrock Converse, Zod, cdk-nag, Bun test.
+**Tech Stack:** Bun, TypeScript 6, AWS CDK, `@bawlt/cdk`, `@bawlt/lambda`, `@aws/durable-execution-sdk-js`, AWS SDK v3, DynamoDB, CodeBuild, EventBridge, CodeCommit, Amazon Bedrock Converse, Zod, cdk-nag, Bun test.
 
 ---
 
 ## Design decisions
 
-### D1. Runtime code moves into `@pawl/cdk` (no new package)
+### D1. Runtime code moves into `@bawlt/cdk` (no new package)
 
-The reviewer runtime (everything under `durable-lambda-reviewer/src/` except `stacks/`) moves into `packages/cdk/src/reviewer/`. `@pawl/cdk` gains the runtime SDK deps in its `package.json`. The two Lambda handler entry points live at `packages/cdk/src/reviewer/handlers/reviewer.ts` and `packages/cdk/src/reviewer/handlers/router.ts`, resolved by the construct via `path.resolve(__dirname, "reviewer/handlers/reviewer.ts")`.
+The reviewer runtime (everything under `durable-lambda-reviewer/src/` except `stacks/`) moves into `packages/cdk/src/reviewer/`. `@bawlt/cdk` gains the runtime SDK deps in its `package.json`. The two Lambda handler entry points live at `packages/cdk/src/reviewer/handlers/reviewer.ts` and `packages/cdk/src/reviewer/handlers/router.ts`, resolved by the construct via `path.resolve(__dirname, "reviewer/handlers/reviewer.ts")`.
 
-**Rationale:** `NodejsFunction` needs a file-system `entry` path. Keeping the runtime inside `@pawl/cdk` makes the construct fully self-contained — a consumer declares `@pawl/cdk` and nothing else. esbuild bundles the handlers at synth time, resolving the SDK deps from the consumer's `node_modules` (where `@pawl/cdk`'s transitive deps are hoisted).
+**Rationale:** `NodejsFunction` needs a file-system `entry` path. Keeping the runtime inside `@bawlt/cdk` makes the construct fully self-contained — a consumer declares `@bawlt/cdk` and nothing else. esbuild bundles the handlers at synth time, resolving the SDK deps from the consumer's `node_modules` (where `@bawlt/cdk`'s transitive deps are hoisted).
 
-**Note on package weight:** `@pawl/cdk` currently has no runtime SDK deps. Adding them (`@aws-sdk/*`, `@aws/durable-execution-sdk-js`) increases install size, but these are only bundled into the two reviewer Lambdas — they don't affect non-reviewer consumers' bundles.
+**Note on package weight:** `@bawlt/cdk` currently has no runtime SDK deps. Adding them (`@aws-sdk/*`, `@aws/durable-execution-sdk-js`) increases install size, but these are only bundled into the two reviewer Lambdas — they don't affect non-reviewer consumers' bundles.
 
 ### D2. `CodeCommit` construct — the high-level entry point
 
-A new `@pawl/cdk` construct that a consumer creates per repository:
+A new `@bawlt/cdk` construct that a consumer creates per repository:
 
 ```typescript
 new CodeCommit(this, "Repo", {
@@ -115,13 +115,13 @@ export class DurableLambdaReviewerStack extends Stack {
 }
 ```
 
-The app's `src/` directory is deleted (all code moved to `@pawl/cdk/src/reviewer/`). The app retains `cdk.json`, `index.ts`, `stacks/`, `tests/` (integration + security tests stay app-local).
+The app's `src/` directory is deleted (all code moved to `@bawlt/cdk/src/reviewer/`). The app retains `cdk.json`, `index.ts`, `stacks/`, `tests/` (integration + security tests stay app-local).
 
 ---
 
 ## File and responsibility map
 
-### Pawl library (`/Users/jolo/Development/pawl`)
+### Bawlt library (`/Users/jolo/Development/bawlt`)
 
 | File                                                        | Responsibility                                                                  |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -148,7 +148,7 @@ The app's `src/` directory is deleted (all code moved to `@pawl/cdk/src/reviewer
 | File                                   | Responsibility                                              |
 | -------------------------------------- | ----------------------------------------------------------- |
 | `stacks/reviewer-stack.ts` (rewritten) | Thin consumer: `new CodeCommit(...)` per repo               |
-| `src/` (deleted)                       | All code moved to `@pawl/cdk/src/reviewer/`                 |
+| `src/` (deleted)                       | All code moved to `@bawlt/cdk/src/reviewer/`                 |
 | `tests/aws/` (stays)                   | Live AWS integration tests (app-local)                      |
 | `tests/security/` (stays)              | Synth-based security assertions against the app stack       |
 | `cdk.json` (unchanged)                 | Context: repositories, modelId, team, stage, botArnPatterns |
@@ -157,18 +157,18 @@ The app's `src/` directory is deleted (all code moved to `@pawl/cdk/src/reviewer
 
 ## Tasks
 
-### Task 1: Move reviewer runtime into `@pawl/cdk/src/reviewer/`
+### Task 1: Move reviewer runtime into `@bawlt/cdk/src/reviewer/`
 
 - [ ] 1.1 Create `packages/cdk/src/reviewer/` with subdirs: `handlers/`, `workflows/`, `adapters/`, `services/`, `domain/`, `ports/`, `router/`.
 - [ ] 1.2 Move from `durable-lambda-reviewer/src/` to `packages/cdk/src/reviewer/`, preserving structure:
   - `handlers/durable-reviewer-handler.ts` → `handlers/reviewer.ts`
   - `handlers/event-router-handler.ts` → `handlers/router.ts`
   - `workflows/`, `adapters/`, `services/`, `domain/`, `ports/`, `router/` → same names
-- [ ] 1.3 Fix all import paths. `@pawl/lambda` imports resolve from `@pawl/cdk`'s deps. Relative imports stay relative.
+- [ ] 1.3 Fix all import paths. `@bawlt/lambda` imports resolve from `@bawlt/cdk`'s deps. Relative imports stay relative.
 - [ ] 1.4 Add runtime SDK deps to `packages/cdk/package.json`: `@aws-sdk/client-bedrock-runtime`, `@aws-sdk/client-codebuild`, `@aws-sdk/client-codecommit`, `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`, `@aws/durable-execution-sdk-js` (via catalog/workspace).
 - [ ] 1.5 Move unit tests + fakes from `durable-lambda-reviewer/tests/unit/` and `tests/fakes/` to `packages/cdk/tests/reviewer/`, fixing import paths.
 - [ ] 1.6 Run `bunx tsc --noEmit` + `bun test` in `packages/cdk/` — all moved tests pass.
-- [ ] 1.7 `bun install` at Pawl root to update lockfile.
+- [ ] 1.7 `bun install` at Bawlt root to update lockfile.
 
 ### Task 2: Create `CodeCommitAutoReviewer` construct
 
@@ -212,15 +212,15 @@ The app's `src/` directory is deleted (all code moved to `@pawl/cdk/src/reviewer
 
 ## Execution preconditions
 
-- Pawl on branch `feat/cli-harness-extraction` (or a new `feat/codecommit-construct` branch off it). Existing Pawl fixes (KMS key policy, BatchGetBuilds scope, `grantComment` reply/reaction actions) preserved.
+- Bawlt on branch `feat/cli-harness-extraction` (or a new `feat/codecommit-construct` branch off it). Existing Bawlt fixes (KMS key policy, BatchGetBuilds scope, `grantComment` reply/reaction actions) preserved.
 - App `main` HEAD has conversation-memory + 👍 reaction + beginCycle fix commits.
 - All gates pass (264 tests, tsc/lint/fmt/synth clean) in both repos.
 - Deployed stack `DurableLambdaReviewerStack` is live on `durable-reviewer-demo` — Task 5 must not disrupt it.
 
 ## Risks
 
-- **`@pawl/cdk` package weight:** Adding runtime SDK deps increases install size for all `@pawl/cdk` consumers, even those not using `autoReview`. Mitigation: the deps are only bundled into the reviewer Lambdas (esbuild tree-shakes); non-reviewer consumers' Lambda bundles are unaffected. If this is a concern, the runtime could be a peer dep or the entry points could be optional.
-- **Entry path resolution:** `path.resolve(__dirname, "reviewer/handlers/reviewer.ts")` must resolve at synth time. Since the files are inside `@pawl/cdk` itself, this is reliable as long as the package isn't restructured. The `tsconfig.build.json` must include the `reviewer/` dir in its compilation output (or the entry references the `.ts` source, which `NodejsFunction` handles via esbuild).
+- **`@bawlt/cdk` package weight:** Adding runtime SDK deps increases install size for all `@bawlt/cdk` consumers, even those not using `autoReview`. Mitigation: the deps are only bundled into the reviewer Lambdas (esbuild tree-shakes); non-reviewer consumers' Lambda bundles are unaffected. If this is a concern, the runtime could be a peer dep or the entry points could be optional.
+- **Entry path resolution:** `path.resolve(__dirname, "reviewer/handlers/reviewer.ts")` must resolve at synth time. Since the files are inside `@bawlt/cdk` itself, this is reliable as long as the package isn't restructured. The `tsconfig.build.json` must include the `reviewer/` dir in its compilation output (or the entry references the `.ts` source, which `NodejsFunction` handles via esbuild).
 - **cdk-nag suppressions:** The Bedrock wildcard suppression moves into the construct and must pass synth with nag checks.
 - **Test migration:** ~264 tests move to `packages/cdk/tests/reviewer/`. Import paths and `bun:test` setup must be verified.
-- **Lockfile:** Adding runtime deps to `@pawl/cdk` shifts `bun.lock` at the Pawl root.
+- **Lockfile:** Adding runtime deps to `@bawlt/cdk` shifts `bun.lock` at the Bawlt root.

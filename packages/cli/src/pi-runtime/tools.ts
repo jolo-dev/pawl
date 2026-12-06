@@ -14,10 +14,10 @@ import {
 	previewArtifact,
 } from "./deploy-artifact";
 import type { MutationCoordinator } from "./mutation";
-import { definePawlTool } from "./tool-schema";
+import { defineBawltTool } from "./tool-schema";
 
 /**
- * Representative Pawl tools behind the runtime policy (Task 11).
+ * Representative Bawlt tools behind the runtime policy (Task 11).
  *
  * These adapters are runtime-independent: they import no Eve wrappers and no
  * ambient credential/project discovery. Every AWS or filesystem capability is
@@ -58,19 +58,19 @@ import { definePawlTool } from "./tool-schema";
  * truncation counts) are preserved in the result, never dropped.
  */
 
-export class PawlToolError extends Error {
+export class BawltToolError extends Error {
 	readonly code: string;
 
 	constructor(code: string, message: string) {
 		super(message);
-		this.name = "PawlToolError";
+		this.name = "BawltToolError";
 		this.code = code;
 	}
 }
 
 // ---- Tool name registry (single spelling per concept) ------------------- //
 
-export const PAWL_TOOL_NAMES = {
+export const BAWLT_TOOL_NAMES = {
 	askQuestion: "ask_question",
 	scanResources: "scan_resources",
 	generate: "generate",
@@ -111,7 +111,7 @@ export type ProposedFile = z.output<typeof generateSchema>["files"][number];
 // ---- Injected domain seams ----------------------------------------------- //
 
 /** The session's explicit scan operation (execution context, no ambient fallback). */
-export interface PawlScanDependency {
+export interface BawltScanDependency {
 	scan(request: {
 		services?: readonly string[];
 		maxEntries?: number;
@@ -126,7 +126,7 @@ export interface PawlScanDependency {
  * only controlled fixture paths; a future real writer plugs in here behind
  * the same policy boundary).
  */
-export interface PawlGenerateDependency {
+export interface BawltGenerateDependency {
 	approvedPlanDigest(): Promise<string>;
 	currentIdentity(): DeployTarget;
 	write(
@@ -140,7 +140,7 @@ export interface PawlGenerateDependency {
  * this dependency the deploy tools are not registered at all — the proof
  * factory carries no production deployment capability.
  */
-export interface PawlDeploymentDependency {
+export interface BawltDeploymentDependency {
 	/** Trusted-code synthesis into a frozen, validated artifact (Task 9). */
 	prepare(request: {
 		stacks?: readonly string[];
@@ -152,15 +152,15 @@ export interface PawlDeploymentDependency {
 	currentIdentity(): DeployTarget;
 }
 
-export interface PawlToolsetOptions {
+export interface BawltToolsetOptions {
 	readonly projectDir: string;
 	readonly mutations: MutationCoordinator;
-	readonly scan: PawlScanDependency;
-	readonly generate?: PawlGenerateDependency;
-	readonly deployment?: PawlDeploymentDependency;
+	readonly scan: BawltScanDependency;
+	readonly generate?: BawltGenerateDependency;
+	readonly deployment?: BawltDeploymentDependency;
 }
 
-export interface PawlToolset {
+export interface BawltToolset {
 	readonly tools: readonly AgentTool<Tool["parameters"], unknown>[];
 	/**
 	 * Per-run authorizer factory. It grants this toolset's registered tools
@@ -176,7 +176,7 @@ export interface PawlToolset {
 const MAX_PREPARED_PREVIEWS = 8;
 
 /** Runtime-owned project material that is never model-writable in this proof. */
-const RUNTIME_OWNED_PATHS = [".pawl/sessions", ".pawl/artifacts"] as const;
+const RUNTIME_OWNED_PATHS = [".bawlt/sessions", ".bawlt/artifacts"] as const;
 
 /**
  * Validates one proposed write path BEFORE any approval is surfaced: relative,
@@ -185,7 +185,7 @@ const RUNTIME_OWNED_PATHS = [".pawl/sessions", ".pawl/artifacts"] as const;
  */
 function assertWritablePath(projectDir: string, requested: string): void {
 	if (isAbsolute(requested)) {
-		throw new PawlToolError(
+		throw new BawltToolError(
 			"invalid_write_path",
 			`Refusing absolute write path "${requested}"; proposed files must be relative to the project`,
 		);
@@ -193,7 +193,7 @@ function assertWritablePath(projectDir: string, requested: string): void {
 	const resolved = resolve(projectDir, requested);
 	const rel = relative(projectDir, resolved);
 	if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) {
-		throw new PawlToolError(
+		throw new BawltToolError(
 			"invalid_write_path",
 			`Refusing write path "${requested}"; it escapes the project directory`,
 		);
@@ -201,9 +201,9 @@ function assertWritablePath(projectDir: string, requested: string): void {
 	const normalized = rel.split(sep).join("/");
 	for (const owned of RUNTIME_OWNED_PATHS) {
 		if (normalized === owned || normalized.startsWith(`${owned}/`)) {
-			throw new PawlToolError(
+			throw new BawltToolError(
 				"invalid_write_path",
-				`Refusing write path "${requested}"; runtime-owned .pawl material is never model-writable`,
+				`Refusing write path "${requested}"; runtime-owned .bawlt material is never model-writable`,
 			);
 		}
 	}
@@ -219,7 +219,7 @@ function yesNo(value: boolean): string {
 
 // ---- Toolset factory ------------------------------------------------------ //
 
-export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
+export function createBawltToolset(options: BawltToolsetOptions): BawltToolset {
 	const { projectDir, mutations } = options;
 	/**
 	 * The run context captured by the per-run authorizer factory. Tools need
@@ -231,9 +231,9 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 
 	const requireRun = (): RuntimeRunContext => {
 		if (!activeRun) {
-			throw new PawlToolError(
+			throw new BawltToolError(
 				"no_active_run",
-				"Pawl tools execute only inside an active approved run; a direct call outside the runtime cannot ask, write or deploy",
+				"Bawlt tools execute only inside an active approved run; a direct call outside the runtime cannot ask, write or deploy",
 			);
 		}
 		return activeRun;
@@ -259,8 +259,8 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 
 	// ---- ask_question ----
 
-	const askQuestionTool = definePawlTool({
-		name: PAWL_TOOL_NAMES.askQuestion,
+	const askQuestionTool = defineBawltTool({
+		name: BAWLT_TOOL_NAMES.askQuestion,
 		label: "Ask the user",
 		description:
 			"Ask the human a freeform question and wait for their typed answer. Use this when you need information or a decision that is not an approval.",
@@ -271,7 +271,7 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 			const run = requireRun();
 			const outcome = await run.broker.ask(input.question);
 			if (!outcome.answered) {
-				throw new PawlToolError(outcome.reason, outcome.message);
+				throw new BawltToolError(outcome.reason, outcome.message);
 			}
 			return toolResult(outcome.text);
 		},
@@ -279,8 +279,8 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 
 	// ---- scan_resources ----
 
-	const scanResourcesTool = definePawlTool({
-		name: PAWL_TOOL_NAMES.scanResources,
+	const scanResourcesTool = defineBawltTool({
+		name: BAWLT_TOOL_NAMES.scanResources,
 		label: "Scan resources",
 		description:
 			"Scan the selected AWS account for deployed resources and compare them with the project's existing synthesized CDK output. Analysis only: this tool changes nothing. The result reports the coverage the scan achieved and the services it could not read, so absence of drift is only meaningful when coverage is complete.",
@@ -303,8 +303,8 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 
 	// ---- generate (approval-gated write) ----
 
-	const generateTool = definePawlTool({
-		name: PAWL_TOOL_NAMES.generate,
+	const generateTool = defineBawltTool({
+		name: BAWLT_TOOL_NAMES.generate,
 		label: "Generate infrastructure code",
 		description:
 			"Write infrastructure code files into the project from the approved plan. This needs an explicit human approval bound to the exact file set before anything is written.",
@@ -315,14 +315,14 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 			const run = requireRun();
 			const generate = options.generate;
 			if (!generate) {
-				throw new PawlToolError(
+				throw new BawltToolError(
 					"no_generation_capability",
 					"Generation is not available in this runtime",
 				);
 			}
 			// Validate the write set BEFORE surfacing any approval.
 			if (input.files.length === 0) {
-				throw new PawlToolError(
+				throw new BawltToolError(
 					"empty_write_set",
 					"Generation proposed no files; nothing to approve",
 				);
@@ -335,7 +335,7 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 			const binding = (): ApprovalBinding => ({
 				runId: run.runId,
 				toolCallId,
-				toolName: PAWL_TOOL_NAMES.generate,
+				toolName: BAWLT_TOOL_NAMES.generate,
 				input: input.files,
 				planDigest,
 				projectDir,
@@ -344,7 +344,7 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 			});
 			const outcome = await run.broker.request(binding());
 			if (!outcome.granted) {
-				throw new PawlToolError(
+				throw new BawltToolError(
 					"generation_not_approved",
 					`Generation was not approved: ${outcome.message}`,
 				);
@@ -359,7 +359,7 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 						current.accountId !== identity.accountId ||
 						current.region !== identity.region
 					) {
-						throw new PawlToolError(
+						throw new BawltToolError(
 							"identity_changed",
 							`The checked AWS identity changed (${identity.accountId} → ${current.accountId}); generation must be approved again for the current identity`,
 						);
@@ -368,14 +368,14 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 					// binding also enforces expiry and any argument/plan change.
 					const consumption = outcome.grant.consume(binding());
 					if (!consumption.ok) {
-						throw new PawlToolError(
+						throw new BawltToolError(
 							"grant_unusable",
 							`The generation approval could not be consumed: ${consumption.message}`,
 						);
 					}
 					await generate.write(input.files, { signal: lease.signal });
 				},
-				{ owner: PAWL_TOOL_NAMES.generate, ...(signal ? { signal } : {}) },
+				{ owner: BAWLT_TOOL_NAMES.generate, ...(signal ? { signal } : {}) },
 			);
 			return toolResult(
 				`Wrote ${input.files.length} file(s) under the approved plan ${planDigest}: ${input.files.map((file) => file.path).join(", ")}`,
@@ -385,8 +385,8 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 
 	// ---- deploy_preview ----
 
-	const deployPreviewTool = definePawlTool({
-		name: PAWL_TOOL_NAMES.deployPreview,
+	const deployPreviewTool = defineBawltTool({
+		name: BAWLT_TOOL_NAMES.deployPreview,
 		label: "Preview deployment",
 		description:
 			"Prepare the frozen deployment artifact and show a read-only diff of what deploying would change. Read-only: this tool changes nothing. Call deploy_infra with the returned artifact id only after the human agrees to exactly this diff.",
@@ -396,7 +396,7 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 		execute: async (_toolCallId, input, signal) => {
 			const deployment = options.deployment;
 			if (!deployment) {
-				throw new PawlToolError(
+				throw new BawltToolError(
 					"no_deployment_capability",
 					"Deployment tooling is not available in this runtime",
 				);
@@ -421,8 +421,8 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 
 	// ---- deploy_infra (approval-gated deploy through Task 9's chain) ----
 
-	const deployInfraTool = definePawlTool({
-		name: PAWL_TOOL_NAMES.deployInfra,
+	const deployInfraTool = defineBawltTool({
+		name: BAWLT_TOOL_NAMES.deployInfra,
 		label: "Deploy infrastructure",
 		description:
 			"Deploy the previously previewed frozen artifact to AWS. This changes real infrastructure and needs an explicit human approval of the exact previewed diff. Call deploy_preview first.",
@@ -433,14 +433,14 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 			const run = requireRun();
 			const deployment = options.deployment;
 			if (!deployment) {
-				throw new PawlToolError(
+				throw new BawltToolError(
 					"no_deployment_capability",
 					"Deployment tooling is not available in this runtime",
 				);
 			}
 			const entry = prepared.get(input.artifactId);
 			if (!entry) {
-				throw new PawlToolError(
+				throw new BawltToolError(
 					"no_prepared_preview",
 					`No prepared preview for artifact "${input.artifactId}"; run deploy_preview first. Previews never survive a restart.`,
 				);
@@ -455,7 +455,7 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 				request: {
 					runId: run.runId,
 					toolCallId,
-					toolName: PAWL_TOOL_NAMES.deployInfra,
+					toolName: BAWLT_TOOL_NAMES.deployInfra,
 					input,
 				},
 			});
@@ -485,7 +485,7 @@ export function createPawlToolset(options: PawlToolsetOptions): PawlToolset {
 				if (!allowedNames.has(request.toolName)) {
 					return {
 						granted: false,
-						reason: `${request.toolName} is not a registered Pawl tool`,
+						reason: `${request.toolName} is not a registered Bawlt tool`,
 					};
 				}
 				// Execution permission only: the approval decisions for the gated

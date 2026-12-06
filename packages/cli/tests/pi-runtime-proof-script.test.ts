@@ -24,7 +24,7 @@ import { FIXTURE_MODEL } from "./fixtures/pi-runtime-stream";
 const cleanups: string[] = [];
 
 async function emptyProject(): Promise<string> {
-	const dir = await mkdtemp(join(tmpdir(), "pawl-proof-runner-"));
+	const dir = await mkdtemp(join(tmpdir(), "bawlt-proof-runner-"));
 	cleanups.push(dir);
 	return dir;
 }
@@ -59,16 +59,16 @@ async function assertOfflineEvidence(
 	expect(sessionStat.isFile()).toBe(true);
 	expect(
 		session.path.startsWith(
-			join(realpathSync(projectDir), ".pawl", "sessions"),
+			join(realpathSync(projectDir), ".bawlt", "sessions"),
 		),
 	).toBe(true);
 }
 
-const LIVE_ENV = { PAWL_PI_PROOF_LIVE: "1" };
+const LIVE_ENV = { BAWLT_PI_PROOF_LIVE: "1" };
 
 const fullLiveArgs = [
 	"--project-dir",
-	"/tmp/pawl-proof-live",
+	"/tmp/bawlt-proof-live",
 	"--live",
 	"--confirm-live-bedrock",
 	"--profile",
@@ -118,9 +118,9 @@ describe("proof runner argument parsing", () => {
 		).toMatch(/mutually exclusive|--live/);
 	});
 
-	test("live mode is refused without PAWL_PI_PROOF_LIVE=1", () => {
+	test("live mode is refused without BAWLT_PI_PROOF_LIVE=1", () => {
 		const error = parseError(["--project-dir", "/tmp/proof", "--live"]);
-		expect(error).toMatch(/PAWL_PI_PROOF_LIVE=1/);
+		expect(error).toMatch(/BAWLT_PI_PROOF_LIVE=1/);
 	});
 
 	test("live mode is refused without --confirm-live-bedrock even with the env gate", () => {
@@ -273,7 +273,7 @@ describe("proof runner module import", () => {
 		);
 		expect(source).toContain("createCliRenderer");
 		expect(source).toContain("createTuiView");
-		expect(source).toContain("createPawlApp");
+		expect(source).toContain("createBawltApp");
 	});
 });
 
@@ -283,7 +283,7 @@ describe("offline proof run", () => {
 		// Garbage ambient AWS configuration must be irrelevant to offline mode.
 		const previousProfile = process.env.AWS_PROFILE;
 		const previousRegion = process.env.AWS_DEFAULT_REGION;
-		process.env.AWS_PROFILE = "pawl-proof-nonexistent-profile";
+		process.env.AWS_PROFILE = "bawlt-proof-nonexistent-profile";
 		process.env.AWS_DEFAULT_REGION = "us-invalid-1";
 		try {
 			const evidence = await runProof({
@@ -372,8 +372,8 @@ describe("offline proof run", () => {
 
 describe("live execution gate", () => {
 	test("runProof refuses a directly constructed live config without the env gate", async () => {
-		const previous = process.env.PAWL_PI_PROOF_LIVE;
-		delete process.env.PAWL_PI_PROOF_LIVE;
+		const previous = process.env.BAWLT_PI_PROOF_LIVE;
+		delete process.env.BAWLT_PI_PROOF_LIVE;
 		try {
 			const config: ProofConfig = {
 				mode: "live",
@@ -388,9 +388,9 @@ describe("live execution gate", () => {
 			throw new Error("expected live execution to be refused");
 		} catch (error) {
 			expect(error).toBeInstanceOf(ProofRefusedError);
-			expect((error as Error).message).toMatch(/PAWL_PI_PROOF_LIVE=1/);
+			expect((error as Error).message).toMatch(/BAWLT_PI_PROOF_LIVE=1/);
 		} finally {
-			if (previous !== undefined) process.env.PAWL_PI_PROOF_LIVE = previous;
+			if (previous !== undefined) process.env.BAWLT_PI_PROOF_LIVE = previous;
 		}
 	});
 });

@@ -1,7 +1,7 @@
 export {
+	BAWLT_SCANNER_FACTORIES,
 	buildScanners,
 	DEFERRED_SERVICES,
-	PAWL_SCANNER_FACTORIES,
 } from "./registry";
 export { classifyScanFailure, coverageSummary, runScanners } from "./run";
 export {

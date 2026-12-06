@@ -1,6 +1,6 @@
 # Repository Configuration
 
-Each reviewed repository may commit a `.pawl/reviewer.json` file at its root to
+Each reviewed repository may commit a `.bawlt/reviewer.json` file at its root to
 configure the reviewer's checks, install step, and review limits. The file is
 read from the **destination commit** (the protected mainline), so a pull
 request cannot weaken its own review policy.
@@ -52,7 +52,7 @@ request cannot weaken its own review policy.
 
 ## Onboarding steps
 
-1. Create `.pawl/reviewer.json` at the repository root on the mainline branch.
+1. Create `.bawlt/reviewer.json` at the repository root on the mainline branch.
 2. Commit and push.
 3. Open a pull request — the reviewer reads the config from the destination
    commit and runs the configured checks.

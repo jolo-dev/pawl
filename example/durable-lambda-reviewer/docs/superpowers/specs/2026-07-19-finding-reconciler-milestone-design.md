@@ -42,7 +42,7 @@ The reconciler implements the reserve → provider-write → confirm sequence ag
 - Full `RetryPolicy` integration for provider writes (single retry this milestone; the durable SDK's step retry + the reserve/confirm idempotency cover correctness).
 - Summary/cross-cutting findings (`postSummaryFinding`) — this milestone posts only inline findings via `postInlineFinding`. Summary findings deferred (the engine produces only inline findings today).
 - Pending-comments-across-rate-windows (the master plan's rate-limit case) — deferred; the reserve/confirm sequence handles a single cycle's batch.
-- `.pawl/reviewer.json` runtime loading.
+- `.bawlt/reviewer.json` runtime loading.
 
 ## 4. Architecture
 
@@ -90,7 +90,7 @@ for each candidate in input.candidates:
 
 ### 4.4 Uncertain-retry recovery
 
-When `postInlineFinding` throws, the reconciler catches and checks: is there already a posted comment for this finding? It calls `provider.listComments(request)` and looks for a comment whose body contains the finding's `issueIdentity` watermark (the `<!-- pawl:<issueIdentity> -->` marker that `CodeCommitProvider.contentForFinding` emits). If found, confirm with that comment's id; otherwise re-throw so the durable step retries. This prevents duplicate posts after a timeout where the provider actually succeeded.
+When `postInlineFinding` throws, the reconciler catches and checks: is there already a posted comment for this finding? It calls `provider.listComments(request)` and looks for a comment whose body contains the finding's `issueIdentity` watermark (the `<!-- bawlt:<issueIdentity> -->` marker that `CodeCommitProvider.contentForFinding` emits). If found, confirm with that comment's id; otherwise re-throw so the durable step retries. This prevents duplicate posts after a timeout where the provider actually succeeded.
 
 ## 5. File responsibilities
 
@@ -108,7 +108,7 @@ When `postInlineFinding` throws, the reconciler catches and checks: is there alr
 
 ### 5.3 Out of scope
 
-- `src/adapters/codebuild-check-runner.ts` (Task 12), summary findings, full retry-policy integration, rate-window pending comments, `.pawl/reviewer.json` loading.
+- `src/adapters/codebuild-check-runner.ts` (Task 12), summary findings, full retry-policy integration, rate-window pending comments, `.bawlt/reviewer.json` loading.
 
 ## 6. IAM (delta)
 
@@ -153,7 +153,7 @@ Cases:
 6. The reviewer role has `codecommit:PostCommentForPullRequest` + `codecommit:UpdateComment` scoped to the repo ARN; cdk-nag clean.
 7. The workflow passes `existingFindings` + `changedFiles` into the reconciler; the handler's env path constructs the real reconciler.
 8. `cdk synth` clean; existing 212 tests remain green; new reconciler + construct tests added on top.
-9. No Pawl library changes and no live AWS calls.
+9. No Bawlt library changes and no live AWS calls.
 
 ## 9. Decisions (approved by user — use judgment on all 3)
 

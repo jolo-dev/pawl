@@ -1,6 +1,6 @@
 ---
 title: README
-description: Overview of the @pawl/lambda handler library.
+description: Overview of the @bawlt/lambda handler library.
 ---
 
 import Lambda from '../../../../../packages/lambda/README.md'

@@ -5,7 +5,7 @@
 
 ## Goal
 
-Add a standalone `pawl init codepipeline` CLI command and a `CodePipeline` `@pawl/cdk` construct that creates a CI/CD pipeline for a CodeCommit repository, with optional durable auto-review. The pipeline runs CI stages on branch pushes (default) or PR events (`--on-pr`), and optionally runs AI review in parallel — all coordinated through an extended router Lambda backed by a shared runtime module.
+Add a standalone `bawlt init codepipeline` CLI command and a `CodePipeline` `@bawlt/cdk` construct that creates a CI/CD pipeline for a CodeCommit repository, with optional durable auto-review. The pipeline runs CI stages on branch pushes (default) or PR events (`--on-pr`), and optionally runs AI review in parallel — all coordinated through an extended router Lambda backed by a shared runtime module.
 
 ## Decisions
 
@@ -18,12 +18,12 @@ Add a standalone `pawl init codepipeline` CLI command and a `CodePipeline` `@paw
 - **PR-to-pipeline mapping via DynamoDB:** `StartPipelineExecution` has no metadata parameter. The router persists `executionId → { pullRequestId, repositoryName, sourceCommitId, destinationCommitId }` in the DynamoDB state table after starting an execution. Pipeline execution state change events are resolved through this mapping.
 - **Pipeline-compatible build projects:** The existing `CodeBuildProject` uses `Source.codeCommit(...)` which is incompatible with CodePipeline. A `pipelineMode` option on `CodeBuildProject` uses a placeholder `Source.s3(...)` (CodeBuild requires a source prop, but CodePipeline's `CodeBuildAction` overrides it at execution time) and suppresses the internal buildspec.
 - **Initial action set:** `codebuild`, `manualApproval`, `lambda`, `s3Deploy`, `cloudFormationDeploy`. `codeBuildDeploy`, `ecsDeploy`, `appConfig` deferred.
-- **Separate CLI command:** `pawl init codepipeline` imports an existing CodeCommit repository by name.
+- **Separate CLI command:** `bawlt init codepipeline` imports an existing CodeCommit repository by name.
 
 ## Non-goals
 
 - Replacing the existing event-only `CodeCommitAutoReviewer` (it's refactored, not removed).
-- Adding a `--pipeline` flag to `pawl init codecommit` (separate command instead).
+- Adding a `--pipeline` flag to `bawlt init codecommit` (separate command instead).
 - CodePipeline cross-account deployments in the initial version.
 - `codeBuildDeploy`, `ecsDeploy`, or `appConfig` actions in the initial version.
 - Local source seeding (the pipeline command imports an existing repository).
@@ -310,12 +310,12 @@ export * from "./src/reviewer/pipeline-review-common";
 export * from "./src/codepipeline";
 ```
 
-## CLI — `pawl init codepipeline`
+## CLI — `bawlt init codepipeline`
 
 ### Command
 
 ```bash
-pawl init codepipeline \
+bawlt init codepipeline \
   --source codecommit \
   --source-name my-repo \
   --source-branch main \
@@ -343,8 +343,8 @@ pawl init codepipeline \
 | `--on-pr` / `--on-pull-request` | PR-gated mode: pipeline only triggers on PR events. Default: push-triggered. |
 | `--autoreviewer` / `--no-autoreviewer` | Enable/disable auto-review. |
 | `--model <model-id>` | Anthropic Bedrock model ID. Required with `--autoreviewer` in non-TTY. |
-| `--team <team>` | Pawl resource tag. Required in non-TTY. |
-| `--stage <dev\|qa\|prod>` | Pawl stage. Default: `dev`. |
+| `--team <team>` | Bawlt resource tag. Required in non-TTY. |
+| `--stage <dev\|qa\|prod>` | Bawlt stage. Default: `dev`. |
 | `--install` / `--no-install` | Install dependencies. |
 | `--deploy` / `--no-deploy` | Deploy after installation. |
 | `--aws-profile <profile>` | Deployment profile. |
@@ -409,7 +409,7 @@ packages/cli/src/codepipeline-init/
 └── index.ts
 ```
 
-Reuses `layout.ts` and `deploy.ts` from `codecommit-init/`. CLI entrypoint dispatches `pawl init codepipeline` before generic `pawl init`.
+Reuses `layout.ts` and `deploy.ts` from `codecommit-init/`. CLI entrypoint dispatches `bawlt init codepipeline` before generic `bawlt init`.
 
 ## Error Handling
 
@@ -463,6 +463,6 @@ The router fetches execution details via `GetPipelineExecution`. The formatted c
 ## Documentation
 
 - JSDoc on all exported constructs, interfaces, action types, and common module functions.
-- CLI README section for `pawl init codepipeline`.
+- CLI README section for `bawlt init codepipeline`.
 - CHANGELOG entry.
 - Generated project README explains the pipeline structure, stages, trigger modes, and CI result comment format.

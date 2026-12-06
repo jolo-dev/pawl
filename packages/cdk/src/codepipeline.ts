@@ -94,13 +94,13 @@ export const CodePipelineNameSchema = z
 /**
  * Physical-name ownership for a CodePipeline.
  *
- * `pawl` derives the name from the `team` and `stage` CDK context, `explicit`
+ * `bawlt` derives the name from the `team` and `stage` CDK context, `explicit`
  * uses the supplied name, and `cloudFormation` leaves the physical name to
  * CloudFormation. Active PR-review coordination also requires a stable
  * `coordinationName` when CloudFormation owns the physical name.
  */
 export const CodePipelineNamingSchema = z.discriminatedUnion("mode", [
-	z.object({ mode: z.literal("pawl") }).strict(),
+	z.object({ mode: z.literal("bawlt") }).strict(),
 	z
 		.object({ mode: z.literal("explicit"), name: CodePipelineNameSchema })
 		.strict(),
@@ -142,23 +142,23 @@ export type PipelineStageDefinitionList = readonly [
  *
  * Pinned `PipelineProps` behavior:
  *
- * | Key | Pawl behavior |
+ * | Key | Bawlt behavior |
  * | --- | --- |
  * | `artifactBucket` | Pass through in external-storage mode; conflicts with cross-region buckets. |
  * | `role`, `restartExecutionOnUpdate` | Pass through. |
  * | `pipelineName` | Pass through after applying the `pipelineNaming` matrix. |
- * | `crossRegionReplicationBuckets` | Pass through without creating a Pawl primary bucket. |
+ * | `crossRegionReplicationBuckets` | Pass through without creating a Bawlt primary bucket. |
  * | `stages`, `triggers` | Omit from the type and reject at runtime. |
  * | `crossAccountKeys` | Pass through. |
  * | `enableKeyRotation` | Pass through; `true` requires `crossAccountKeys: true`. |
  * | `reuseCrossRegionSupportStacks` | Pass through. |
  * | `pipelineType` | Omit/reject and force V2. |
- * | `variables` | Merge by name while reserving `PAWL_*`. |
+ * | `variables` | Merge by name while reserving `BAWLT_*`. |
  * | `executionMode`, `usePipelineRoleForActions` | Pass through. |
  *
- * When no external storage is supplied, Pawl creates a retained, rotating
+ * When no external storage is supplied, Bawlt creates a retained, rotating
  * KMS key and artifact bucket. `artifactEncryptionKey` applies only to that
- * Pawl-managed storage and conflicts with external or cross-region storage.
+ * Bawlt-managed storage and conflicts with external or cross-region storage.
  */
 export interface CodePipelineProps
 	extends Omit<
@@ -174,16 +174,16 @@ export interface CodePipelineProps
 	readonly reviewActionTimeoutMinutes?: number;
 }
 
-const PAWL_PIPELINE_VARIABLE_NAMES = [
-	"PAWL_PROVIDER",
-	"PAWL_REPOSITORY",
-	"PAWL_REQUEST_ID",
-	"PAWL_GENERATION",
-	"PAWL_SOURCE_REVISION",
-	"PAWL_DESTINATION_REVISION",
+const BAWLT_PIPELINE_VARIABLE_NAMES = [
+	"BAWLT_PROVIDER",
+	"BAWLT_REPOSITORY",
+	"BAWLT_REQUEST_ID",
+	"BAWLT_GENERATION",
+	"BAWLT_SOURCE_REVISION",
+	"BAWLT_DESTINATION_REVISION",
 ] as const;
 
-type PawlVariableName = (typeof PAWL_PIPELINE_VARIABLE_NAMES)[number];
+type BawltVariableName = (typeof BAWLT_PIPELINE_VARIABLE_NAMES)[number];
 
 interface PlannedStage {
 	readonly name: string;
@@ -223,7 +223,7 @@ function normalizeStages(
  * artifact. CodeBuild also produces `<SanitizedActionName>Output` by default.
  * After parallel producers create multiple frontier artifacts, a consuming
  * action must select one explicitly with `input` (or `inputs`, as applicable),
- * otherwise Pawl throws `PipelineDefinitionError` with
+ * otherwise Bawlt throws `PipelineDefinitionError` with
  * `ARTIFACT_INPUT_AMBIGUOUS`.
  *
  * `onPullRequest` and `autoReviewer` are independent:
@@ -247,7 +247,7 @@ function normalizeStages(
  *
  * Create source mode provisions a repository, with an initial ZIP asset only when
  * sourcePath is set. Import and supplied modes create no repository resource.
- * Pawl creates an artifact bucket only without artifactBucket or
+ * Bawlt creates an artifact bucket only without artifactBucket or
  * crossRegionReplicationBuckets; it creates the key only when artifactEncryptionKey
  * is also absent. Supplied storage and CDK-managed cross-region support are omitted.
  * Undirected edges show configuration, not action execution order.
@@ -415,7 +415,7 @@ export class CodePipeline extends BasicConstruct {
 		const naming =
 			props.pipelineNaming === undefined
 				? props.pipelineName === undefined
-					? ({ mode: "pawl" } as const)
+					? ({ mode: "bawlt" } as const)
 					: ({ mode: "explicit", name: props.pipelineName } as const)
 				: CodePipelineNamingSchema.parse(props.pipelineNaming);
 		if (
@@ -452,10 +452,10 @@ export class CodePipeline extends BasicConstruct {
 
 		const variables = new Map<string, Variable>();
 		for (const [index, variable] of (props.variables ?? []).entries()) {
-			if (variable.variableName.startsWith("PAWL_")) {
+			if (variable.variableName.startsWith("BAWLT_")) {
 				throw new PipelineDefinitionError(
 					"RESERVED_VARIABLE_CONFLICT",
-					`Pipeline variable '${variable.variableName}' uses the reserved PAWL_ prefix`,
+					`Pipeline variable '${variable.variableName}' uses the reserved BAWLT_ prefix`,
 					`variables[${index}]`,
 				);
 			}
@@ -468,7 +468,7 @@ export class CodePipeline extends BasicConstruct {
 			variables.set(variable.variableName, variable);
 		}
 		if (props.onPullRequest === true) {
-			for (const name of PAWL_PIPELINE_VARIABLE_NAMES) {
+			for (const name of BAWLT_PIPELINE_VARIABLE_NAMES) {
 				variables.set(
 					name,
 					new Variable({ variableName: name, defaultValue: "UNSET" }),
@@ -763,7 +763,7 @@ export class CodePipeline extends BasicConstruct {
 				"autoReviewer",
 			);
 		}
-		const variable = (name: PawlVariableName): string => {
+		const variable = (name: BawltVariableName): string => {
 			const value = this.reviewVariables.get(name);
 			if (value === undefined) {
 				throw new PipelineDefinitionError(
@@ -789,12 +789,12 @@ export class CodePipeline extends BasicConstruct {
 					),
 				stageName,
 				actionName: "AIReview",
-				provider: variable("PAWL_PROVIDER"),
-				repository: variable("PAWL_REPOSITORY"),
-				requestId: variable("PAWL_REQUEST_ID"),
-				generation: variable("PAWL_GENERATION"),
-				sourceRevision: variable("PAWL_SOURCE_REVISION"),
-				destinationRevision: variable("PAWL_DESTINATION_REVISION"),
+				provider: variable("BAWLT_PROVIDER"),
+				repository: variable("BAWLT_REPOSITORY"),
+				requestId: variable("BAWLT_REQUEST_ID"),
+				generation: variable("BAWLT_GENERATION"),
+				sourceRevision: variable("BAWLT_SOURCE_REVISION"),
+				destinationRevision: variable("BAWLT_DESTINATION_REVISION"),
 			},
 		};
 	}

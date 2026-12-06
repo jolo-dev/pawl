@@ -1,6 +1,6 @@
 <div align="center">
 
-# @pawl/lambda
+# @bawlt/lambda
 
 Typed AWS Lambda handler wrappers with built-in Powertools (Logger, Tracer, Metrics).
 
@@ -8,18 +8,18 @@ Typed AWS Lambda handler wrappers with built-in Powertools (Logger, Tracer, Metr
 
 ## About
 
-`@pawl/lambda` provides correctly typed Lambda handler functions that automatically wire up [AWS Lambda Powertools](https://docs.powertools.aws.dev/lambda/typescript/latest/) for observability. No boilerplate — just write your business logic.
+`@bawlt/lambda` provides correctly typed Lambda handler functions that automatically wire up [AWS Lambda Powertools](https://docs.powertools.aws.dev/lambda/typescript/latest/) for observability. No boilerplate — just write your business logic.
 
 ## Runtime
 
-When deployed with `@pawl/cdk`, standard and durable Lambda handlers run on **Node.js 24.x / ARM64**, bundled as ESM. Runtime selection belongs to the CDK constructs; `@pawl/lambda` itself only wraps handlers and has no CDK dependency.
+When deployed with `@bawlt/cdk`, standard and durable Lambda handlers run on **Node.js 24.x / ARM64**, bundled as ESM. Runtime selection belongs to the CDK constructs; `@bawlt/lambda` itself only wraps handlers and has no CDK dependency.
 
 Re-deploy existing functions after upgrading the constructs, and rebuild native dependencies for Node.js 24/ARM64 if your handlers use them.
 
 ## Installation
 
 ```bash
-bun add @pawl/lambda
+bun add @bawlt/lambda
 ```
 
 ## Usage
@@ -27,7 +27,7 @@ bun add @pawl/lambda
 The handler must be `export`-ed. The first parameter is the service name (used for CloudWatch identification). The second parameter is an async callback with the typed `event` and an optional `logger`.
 
 ```typescript
-import { useApiHandler } from "@pawl/lambda";
+import { useApiHandler } from "@bawlt/lambda";
 
 export const handler = useApiHandler("my-service", async (event, logger) => {
   logger.info("Request received");

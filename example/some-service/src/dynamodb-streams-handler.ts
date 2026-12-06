@@ -1,4 +1,4 @@
-import { useDynamoDbStreamsHandler } from "@pawl/lambda";
+import { useDynamoDbStreamsHandler } from "@bawlt/lambda";
 
 const dynamoDbTypes: Record<string, string> = {
 	NEW_IMAGE: "insert",

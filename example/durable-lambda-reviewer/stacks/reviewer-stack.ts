@@ -1,11 +1,11 @@
-import type { Construct } from "@pawl/cdk";
-import { CodeCommitAutoReviewer, Stack } from "@pawl/cdk";
+import type { Construct } from "@bawlt/cdk";
+import { CodeCommitAutoReviewer, Stack } from "@bawlt/cdk";
 
 /**
  * Thin consumer stack: a single `CodeCommitAutoReviewer` shared across all
  * repositories (matching the original architecture). All reviewer infrastructure
  * (durable Lambda, router, state table, CodeBuild, Bedrock IAM, event routing)
- * is encapsulated in the `@pawl/cdk` construct.
+ * is encapsulated in the `@bawlt/cdk` construct.
  */
 export class DurableLambdaReviewerStack extends Stack {
   constructor(scope: Construct, id: string) {

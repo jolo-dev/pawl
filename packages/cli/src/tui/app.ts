@@ -1,5 +1,5 @@
 /**
- * The pawl terminal shell: two panes under a compact wordmark header.
+ * The bawlt terminal shell: two panes under a compact wordmark header.
  *
  * Left: the account's deployed resources, as a resource scan reports them.
  * Right: the chat transcript and one input line.
@@ -17,8 +17,8 @@ import {
 	ScrollBoxRenderable,
 	TextRenderable,
 } from "@opentui/core";
-import { PAWL_ASCII_LOGO } from "./ascii-logo";
-import { PAWL_TAGLINE, THEME } from "./theme";
+import { BAWLT_ASCII_LOGO } from "./ascii-logo";
+import { BAWLT_TAGLINE, THEME } from "./theme";
 import { createWatermarkPulse } from "./watermark-pulse";
 
 export type TranscriptRole =
@@ -61,7 +61,7 @@ export interface ChoiceOption {
 	readonly description?: string;
 }
 
-export interface PawlAppOptions {
+export interface BawltAppOptions {
 	readonly renderer: CliRenderer;
 	readonly onSubmit?: (text: string) => void;
 	readonly placeholder?: string;
@@ -72,7 +72,7 @@ export interface ResourceLine {
 	readonly kind: "service" | "resource" | "empty" | "error";
 }
 
-export interface PawlApp {
+export interface BawltApp {
 	readonly root: BoxRenderable;
 	readonly transcript: ScrollBoxRenderable;
 	readonly input: InputRenderable;
@@ -92,7 +92,7 @@ export interface PawlApp {
 /** Text-only branding; the artwork lives behind the chat output. */
 function brandHeader(ctx: RenderContext): BoxRenderable {
 	const header = new BoxRenderable(ctx, {
-		id: "pawl-header",
+		id: "bawlt-header",
 		height: 1,
 		flexShrink: 0,
 		flexDirection: "row",
@@ -103,26 +103,26 @@ function brandHeader(ctx: RenderContext): BoxRenderable {
 
 	header.add(
 		new TextRenderable(ctx, {
-			id: "pawl-wordmark",
-			content: "pawl",
+			id: "bawlt-wordmark",
+			content: "bawlt",
 			fg: THEME.accent,
 		}),
 	);
 	header.add(
 		new TextRenderable(ctx, {
-			id: "pawl-tagline",
-			content: THEME.muted ? PAWL_TAGLINE : PAWL_TAGLINE,
+			id: "bawlt-tagline",
+			content: THEME.muted ? BAWLT_TAGLINE : BAWLT_TAGLINE,
 			fg: THEME.muted,
 		}),
 	);
 	return header;
 }
 
-export function createPawlApp(options: PawlAppOptions): PawlApp {
+export function createBawltApp(options: BawltAppOptions): BawltApp {
 	const { renderer } = options;
 
 	const root = new BoxRenderable(renderer, {
-		id: "pawl-root",
+		id: "bawlt-root",
 		flexDirection: "column",
 		width: "100%",
 		height: "100%",
@@ -132,7 +132,7 @@ export function createPawlApp(options: PawlAppOptions): PawlApp {
 	root.add(brandHeader(renderer));
 
 	const body = new BoxRenderable(renderer, {
-		id: "pawl-body",
+		id: "bawlt-body",
 		flexDirection: "row",
 		flexGrow: 1,
 		minHeight: 0,
@@ -143,7 +143,7 @@ export function createPawlApp(options: PawlAppOptions): PawlApp {
 	// Left: deployed resources. Bordered and titled, so each pane reads as its
 	// own region rather than as two halves of one screen.
 	const resources = new BoxRenderable(renderer, {
-		id: "pawl-resources",
+		id: "bawlt-resources",
 		padding: 1,
 		title: "Cloudformation Stacks",
 		titleColor: THEME.box,
@@ -160,7 +160,7 @@ export function createPawlApp(options: PawlAppOptions): PawlApp {
 
 	// Right: chat, which is the conversation and the input.
 	const chat = new BoxRenderable(renderer, {
-		id: "pawl-chat",
+		id: "bawlt-chat",
 		padding: 1,
 		title: "Chat with your Cloud",
 		titleColor: THEME.box,
@@ -179,18 +179,18 @@ export function createPawlApp(options: PawlAppOptions): PawlApp {
 
 	// The artwork is outside the scrolling content, clipped to the output area.
 	const output = new BoxRenderable(renderer, {
-		id: "pawl-output",
+		id: "bawlt-output",
 		flexGrow: 1,
 		flexBasis: 0,
 		minHeight: 0,
 		overflow: "hidden",
 	});
 	chat.add(output);
-	const artworkRows = PAWL_ASCII_LOGO.split("\n");
+	const artworkRows = BAWLT_ASCII_LOGO.split("\n");
 	// Anchor a box so fractional pane widths round to the same cell edge as
 	// the viewport. Text nodes alone round their negative left offsets down.
 	const watermarkAnchor = new BoxRenderable(renderer, {
-		id: "pawl-watermark-anchor",
+		id: "bawlt-watermark-anchor",
 		position: "absolute",
 		right: 0,
 		bottom: 0,
@@ -200,8 +200,8 @@ export function createPawlApp(options: PawlAppOptions): PawlApp {
 	});
 	output.add(watermarkAnchor);
 	const watermark = new TextRenderable(renderer, {
-		id: "pawl-watermark",
-		content: PAWL_ASCII_LOGO,
+		id: "bawlt-watermark",
+		content: BAWLT_ASCII_LOGO,
 		width: "100%",
 		height: "100%",
 		wrapMode: "none",
@@ -212,7 +212,7 @@ export function createPawlApp(options: PawlAppOptions): PawlApp {
 	const setBusy = createWatermarkPulse(renderer, watermark);
 
 	const transcript = new ScrollBoxRenderable(renderer, {
-		id: "pawl-transcript",
+		id: "bawlt-transcript",
 		zIndex: 1,
 		rootOptions: { backgroundColor: "transparent" },
 		wrapperOptions: { backgroundColor: "transparent" },
@@ -237,7 +237,7 @@ export function createPawlApp(options: PawlAppOptions): PawlApp {
 
 	// A box keeps the fixed controls aligned with the padded output viewport.
 	const composer = new BoxRenderable(renderer, {
-		id: "pawl-composer",
+		id: "bawlt-composer",
 		flexShrink: 0,
 		flexDirection: "column",
 		backgroundColor: THEME.background,
@@ -245,7 +245,7 @@ export function createPawlApp(options: PawlAppOptions): PawlApp {
 	chat.add(composer);
 
 	const status = new TextRenderable(renderer, {
-		id: "pawl-status",
+		id: "bawlt-status",
 		height: 1,
 		flexShrink: 0,
 		content: "",
@@ -255,7 +255,7 @@ export function createPawlApp(options: PawlAppOptions): PawlApp {
 
 	// These controls live outside the scrolling output viewport.
 	const separator = new TextRenderable(renderer, {
-		id: "pawl-input-separator",
+		id: "bawlt-input-separator",
 		height: 1,
 		flexShrink: 0,
 		content: "─",
@@ -265,7 +265,7 @@ export function createPawlApp(options: PawlAppOptions): PawlApp {
 	composer.add(separator);
 
 	const input = new InputRenderable(renderer, {
-		id: "pawl-input",
+		id: "bawlt-input",
 		width: "100%",
 		flexShrink: 0,
 		cursorColor: THEME.box,

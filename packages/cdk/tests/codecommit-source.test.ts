@@ -25,7 +25,9 @@ import {
 const temporaryDirectories: string[] = [];
 
 function makeTemporaryDirectory(): string {
-	const directory = mkdtempSync(path.join(tmpdir(), "pawl-codecommit-source-"));
+	const directory = mkdtempSync(
+		path.join(tmpdir(), "bawlt-codecommit-source-"),
+	);
 	temporaryDirectories.push(directory);
 	return directory;
 }

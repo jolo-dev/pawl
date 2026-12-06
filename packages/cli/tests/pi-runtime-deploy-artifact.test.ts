@@ -36,7 +36,7 @@ import { createMutationCoordinator } from "../src/pi-runtime/mutation";
  * Task 9: immutable deployment artifact proof.
  *
  * `prepareArtifact` freezes one synthesized assembly in an exclusive private
- * directory under `.pawl/artifacts/` after validating the supported subset
+ * directory under `.bawlt/artifacts/` after validating the supported subset
  * (top-level stacks + materialized regular-file assets). `previewArtifact`
  * runs a read-only template diff against the frozen assembly, and
  * `deployApprovedArtifact` revalidates identity, integrity, approval and
@@ -53,7 +53,7 @@ const TARGET = { accountId: ACCOUNT, region: REGION };
 
 const directories: string[] = [];
 const scratch = () => {
-	const path = mkdtempSync(join(tmpdir(), "pawl-deploy-artifact-test-"));
+	const path = mkdtempSync(join(tmpdir(), "bawlt-deploy-artifact-test-"));
 	directories.push(path);
 	return path;
 };
@@ -84,7 +84,7 @@ function writeProjectAssembly(
 	assemblyDir: string,
 	options: FixtureOptions = {},
 ) {
-	const stacks = options.stacks ?? ["PawlStack"];
+	const stacks = options.stacks ?? ["BawltStack"];
 	const environment =
 		options.environment === null
 			? undefined
@@ -308,7 +308,7 @@ const deployRequest = {
 	runId: "run_1",
 	toolCallId: "call_1",
 	toolName: "deploy_infra",
-	input: { stackName: "PawlStack" },
+	input: { stackName: "BawltStack" },
 };
 
 async function approveAndDeploy(options: {
@@ -332,7 +332,7 @@ async function approveAndDeploy(options: {
 		});
 	const preview = await previewArtifact(
 		options.artifact,
-		fakeDiffExec("Stack PawlStack\n[+] AWS::SQS::Queue Orders OrdersABC\n")
+		fakeDiffExec("Stack BawltStack\n[+] AWS::SQS::Queue Orders OrdersABC\n")
 			.exec,
 	);
 	const pending = (async () =>
@@ -361,7 +361,7 @@ async function approveAndDeploy(options: {
 // ---- tests -------------------------------------------------------------- //
 
 describe("prepareArtifact", () => {
-	test("synthesizes into an exclusive private .pawl/artifacts assembly and never touches cdk.out", async () => {
+	test("synthesizes into an exclusive private .bawlt/artifacts assembly and never touches cdk.out", async () => {
 		const projectDir = scratch();
 		writeFileSync(
 			join(projectDir, "cdk.out.sentinel"),
@@ -374,14 +374,14 @@ describe("prepareArtifact", () => {
 		const assemblyStat = statSync(artifact.assemblyDir);
 		expect(assemblyStat.isDirectory()).toBe(true);
 		expect(assemblyStat.mode & 0o777).toBe(0o700);
-		expect(artifact.assemblyDir).toContain(".pawl/artifacts/");
+		expect(artifact.assemblyDir).toContain(".bawlt/artifacts/");
 		// prepareArtifact realpaths the project (macOS /tmp → /private/tmp), so
-		// compare against the resolved .pawl path rather than the raw argument.
+		// compare against the resolved .bawlt path rather than the raw argument.
 		expect(artifact.assemblyDir.startsWith(artifact.projectDir)).toBe(true);
 		expect(artifact.projectDir).not.toBe(projectDir);
 		expect(artifact.target).toEqual(TARGET);
 		expect(artifact.files.map((file) => file.path)).toEqual([
-			"PawlStack.template.json",
+			"BawltStack.template.json",
 			"assets.json",
 			"assets/handler.js",
 			"manifest.json",
@@ -430,15 +430,15 @@ describe("prepareArtifact", () => {
 
 	test("stack selection is part of the digest", async () => {
 		const { artifact: both, projectDir } = await preparedArtifact({
-			stacks: ["PawlStack", "SecondStack"],
+			stacks: ["BawltStack", "SecondStack"],
 		});
-		expect(both.stacks).toEqual(["PawlStack", "SecondStack"]);
+		expect(both.stacks).toEqual(["BawltStack", "SecondStack"]);
 		const only = await prepareArtifact({
 			projectDir,
 			target: TARGET,
 			stacks: ["SecondStack"],
 			synthesize: synthesizeWith({
-				stacks: ["PawlStack", "SecondStack"],
+				stacks: ["BawltStack", "SecondStack"],
 			}),
 		});
 		expect(only.stacks).toEqual(["SecondStack"]);
@@ -583,10 +583,10 @@ describe("prepareArtifact", () => {
 				target: TARGET,
 				synthesize: async (assemblyDir) => {
 					writeProjectAssembly(assemblyDir);
-					rmSync(join(assemblyDir, "PawlStack.template.json"));
+					rmSync(join(assemblyDir, "BawltStack.template.json"));
 				},
 			}),
-		).rejects.toThrow(/PawlStack\.template\.json/i);
+		).rejects.toThrow(/BawltStack\.template\.json/i);
 	});
 
 	test("rejects unapproved destinations: assume-role targets and region mismatches", async () => {
@@ -652,7 +652,7 @@ describe("prepareArtifact", () => {
 				cloudFormationExecutionRoleArn: `arn:aws:iam::${ACCOUNT}:role/cdk-hnb659fds-cfn-exec-role-${ACCOUNT}-${REGION}`,
 			},
 		});
-		expect(artifact.stacks).toEqual(["PawlStack"]);
+		expect(artifact.stacks).toEqual(["BawltStack"]);
 	});
 
 	test("rejects unknown and account-agnostic target environments", async () => {
@@ -734,7 +734,7 @@ describe("previewArtifact", () => {
 		// directory, so no re-synthesis happens.
 		const { artifact } = await preparedArtifact();
 		const fake = fakeDiffExec(
-			"Stack PawlStack\n[+] AWS::SQS::Queue Orders OrdersABC\n",
+			"Stack BawltStack\n[+] AWS::SQS::Queue Orders OrdersABC\n",
 		);
 		const preview = await previewArtifact(artifact, fake.exec);
 		const call = fake.calls[0];
@@ -746,7 +746,7 @@ describe("previewArtifact", () => {
 			artifact.assemblyDir,
 			"--change-set",
 			"false",
-			"PawlStack",
+			"BawltStack",
 		]);
 		expect(preview.changed).toBe(true);
 		expect(preview.complete).toBe(true);
@@ -760,7 +760,7 @@ describe("previewArtifact", () => {
 		const { artifact } = await preparedArtifact();
 		const preview = await previewArtifact(
 			artifact,
-			fakeDiffExec("Stack PawlStack\nThere were no differences\n").exec,
+			fakeDiffExec("Stack BawltStack\nThere were no differences\n").exec,
 		);
 		expect(preview.changed).toBe(false);
 	});
@@ -791,7 +791,7 @@ describe("deployApprovedArtifact", () => {
 		});
 		const preview = await previewArtifact(
 			artifact,
-			fakeDiffExec("Stack PawlStack\n[+] AWS::SQS::Queue Orders OrdersABC\n")
+			fakeDiffExec("Stack BawltStack\n[+] AWS::SQS::Queue Orders OrdersABC\n")
 				.exec,
 		);
 		const pending = deployApprovedArtifact({
@@ -823,7 +823,7 @@ describe("deployApprovedArtifact", () => {
 			artifact.assemblyDir,
 			"--require-approval",
 			"never",
-			"PawlStack",
+			"BawltStack",
 		]);
 		// The executor never re-synthesizes: no synth argument, and the --app
 		// target is the frozen artifact assembly, not the project.
@@ -859,7 +859,7 @@ describe("deployApprovedArtifact", () => {
 		});
 		const preview = await previewArtifact(
 			artifact,
-			fakeDiffExec("Stack PawlStack\n[+] AWS::SQS::Queue Orders\n").exec,
+			fakeDiffExec("Stack BawltStack\n[+] AWS::SQS::Queue Orders\n").exec,
 		);
 		const pending = deployApprovedArtifact({
 			artifact,
@@ -920,7 +920,7 @@ describe("deployApprovedArtifact", () => {
 		});
 		const preview = await previewArtifact(
 			artifact,
-			fakeDiffExec("Stack PawlStack\nThere were no differences\n").exec,
+			fakeDiffExec("Stack BawltStack\nThere were no differences\n").exec,
 		);
 		await expect(
 			deployApprovedArtifact({
@@ -949,7 +949,7 @@ describe("deployApprovedArtifact", () => {
 		});
 		const preview = await previewArtifact(
 			artifact,
-			fakeDiffExec("Stack PawlStack\n[+] AWS::SQS::Queue Orders\n").exec,
+			fakeDiffExec("Stack BawltStack\n[+] AWS::SQS::Queue Orders\n").exec,
 		);
 		const pending = deployApprovedArtifact({
 			artifact,
@@ -1001,7 +1001,7 @@ describe("deployApprovedArtifact", () => {
 		});
 		const preview = await previewArtifact(
 			artifact,
-			fakeDiffExec("Stack PawlStack\n[+] AWS::SQS::Queue Orders\n").exec,
+			fakeDiffExec("Stack BawltStack\n[+] AWS::SQS::Queue Orders\n").exec,
 		);
 		const pending = deployApprovedArtifact({
 			artifact,
@@ -1036,7 +1036,7 @@ describe("deployApprovedArtifact", () => {
 		});
 		const preview = await previewArtifact(
 			artifact,
-			fakeDiffExec("Stack PawlStack\n[+] AWS::SQS::Queue Orders\n").exec,
+			fakeDiffExec("Stack BawltStack\n[+] AWS::SQS::Queue Orders\n").exec,
 		);
 		const pending = deployApprovedArtifact({
 			artifact,
@@ -1077,7 +1077,7 @@ describe("deployApprovedArtifact", () => {
 		});
 		const preview = await previewArtifact(
 			artifact,
-			fakeDiffExec("Stack PawlStack\n[+] AWS::SQS::Queue Orders\n").exec,
+			fakeDiffExec("Stack BawltStack\n[+] AWS::SQS::Queue Orders\n").exec,
 		);
 		const pending = deployApprovedArtifact({
 			artifact,
@@ -1127,7 +1127,7 @@ describe("approval binding", () => {
 			runId: "run_1",
 			toolCallId: "call_1",
 			toolName: "deploy_infra",
-			input: { stackName: "PawlStack" },
+			input: { stackName: "BawltStack" },
 			planDigest: artifact.digest,
 			projectDir: artifact.projectDir,
 			identity: {

@@ -22,7 +22,7 @@ The pinned runtime exports `withDurableExecution` and the `DurableContext` type.
 - `context.waitForCallback<T>(name, submitter, { timeout })` to create, submit, and await a typed callback; and
 - `context.executionContext.durableExecutionArn` to identify the active durable execution.
 
-The Pawl contract test proves `step`, named `wait`, and `waitForCallback<string>` together. `LocalDurableTestRunner.setupTestEnvironment({ skipTime: true })` skips durable time locally; an operation can be awaited at `WaitingOperationStatus.SUBMITTED` and completed through `sendCallbackSuccess`. Environment setup is paired with teardown in `finally`, and the workflow returns `review:commit`.
+The Bawlt contract test proves `step`, named `wait`, and `waitForCallback<string>` together. `LocalDurableTestRunner.setupTestEnvironment({ skipTime: true })` skips durable time locally; an operation can be awaited at `WaitingOperationStatus.SUBMITTED` and completed through `sendCallbackSuccess`. Environment setup is paired with teardown in `finally`, and the workflow returns `review:commit`.
 
 The pinned Lambda client exposes these control-plane contracts:
 

@@ -5,7 +5,7 @@ import {
 	LambdaFunction,
 	Sqs,
 	Stack,
-} from "@pawl/cdk";
+} from "@bawlt/cdk";
 
 export class TutorialStack extends Stack {
 	constructor(scope: Construct, id: string) {

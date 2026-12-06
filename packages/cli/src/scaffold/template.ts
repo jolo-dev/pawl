@@ -12,7 +12,7 @@ const TEMPLATE_ROOT = join(
 	"..",
 	"..",
 	"templates",
-	"pawl-init",
+	"bawlt-init",
 );
 
 export function getTemplateManifest(options: {
@@ -130,7 +130,7 @@ function getLocalstackScripts(config: ScaffoldConfig): string {
 	const tokenPrefix = getTokenPrefix(config);
 	const appCommand = getAppCommand(config);
 	return [
-		`,\n\t\t"localstack": "${tokenPrefix}docker compose -f ./node_modules/@pawl/cdk/docker-compose.yml up -d",`,
+		`,\n\t\t"localstack": "${tokenPrefix}docker compose -f ./node_modules/@bawlt/cdk/docker-compose.yml up -d",`,
 		`"cdklocal": "${tokenPrefix}AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 ${exec} cdklocal --app '${appCommand}'",`,
 		`"bootstrap:local": "${run} localstack && ${run} cdklocal bootstrap --all",`,
 		`"deploy:local": "${run} localstack && ${run} bootstrap:local && ${run} cdklocal deploy -- --all",`,

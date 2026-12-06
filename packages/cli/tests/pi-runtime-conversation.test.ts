@@ -1,37 +1,37 @@
 import { describe, expect, test } from "bun:test";
 import {
-	type PawlAnswer,
-	PawlAnswerSchema,
-	type PawlConversationEvent,
-	PawlConversationEventSchema,
-	type PawlInputRequest,
+	type BawltAnswer,
+	BawltAnswerSchema,
+	type BawltConversationEvent,
+	BawltConversationEventSchema,
+	type BawltInputRequest,
 	parseConversationEvent,
 	QUEUED_PROMPT_LIMIT,
 } from "../src/pi-runtime/conversation";
 
 /**
- * The conversation boundary is Pawl-owned: every event and answer is a Zod
+ * The conversation boundary is Bawlt-owned: every event and answer is a Zod
  * schema so a vendor shape can only enter the UI through an explicitly defined
  * variant. Eve and Pi unions must never leak through this file, which is why
  * unknown shapes must fail closed instead of being coerced into requests.
  */
 
-const freeformQuestion: PawlInputRequest = {
+const freeformQuestion: BawltInputRequest = {
 	requestId: "q1",
 	prompt: "What should the stack be named?",
 	options: [],
 };
 
-const approval: PawlInputRequest = {
+const approval: BawltInputRequest = {
 	requestId: "r1",
-	prompt: "Deploy PawlStack?",
+	prompt: "Deploy BawltStack?",
 	options: [
 		{ id: "approve", label: "Approve" },
 		{ id: "deny", label: "Deny" },
 	],
 };
 
-const events: PawlConversationEvent[] = [
+const events: BawltConversationEvent[] = [
 	{ type: "user_message", runId: "run_1", text: "deploy now", queued: false },
 	{ type: "user_message", runId: "run_2", text: "and scan", queued: true },
 	{ type: "run_started", runId: "run_1" },
@@ -84,7 +84,7 @@ describe("event schemas", () => {
 	test.each(
 		events.map((event) => [event.type, event] as const),
 	)("parses %s", (_type, event) => {
-		const parsed = PawlConversationEventSchema.parse(event);
+		const parsed = BawltConversationEventSchema.parse(event);
 		expect(parsed).toEqual(event);
 	});
 
@@ -134,33 +134,33 @@ describe("unknown vendor events", () => {
 
 describe("answer schema", () => {
 	test("accepts an option answer", () => {
-		const answer: PawlAnswer = {
+		const answer: BawltAnswer = {
 			requestId: "r1",
 			choice: { kind: "option", value: "approve" },
 		};
-		expect(PawlAnswerSchema.parse(answer)).toEqual(answer);
+		expect(BawltAnswerSchema.parse(answer)).toEqual(answer);
 	});
 
 	test("accepts a freeform answer", () => {
 		expect(
-			PawlAnswerSchema.parse({
+			BawltAnswerSchema.parse({
 				requestId: "q1",
-				choice: { kind: "text", value: "PawlStack" },
+				choice: { kind: "text", value: "BawltStack" },
 			}),
 		).toEqual({
 			requestId: "q1",
-			choice: { kind: "text", value: "PawlStack" },
+			choice: { kind: "text", value: "BawltStack" },
 		});
 	});
 
 	test("rejects answers without a request id or with an unknown kind", () => {
 		expect(
-			PawlAnswerSchema.safeParse({
+			BawltAnswerSchema.safeParse({
 				choice: { kind: "option", value: "approve" },
 			}).success,
 		).toBe(false);
 		expect(
-			PawlAnswerSchema.safeParse({
+			BawltAnswerSchema.safeParse({
 				requestId: "r1",
 				choice: { kind: "guess", value: "approve" },
 			}).success,

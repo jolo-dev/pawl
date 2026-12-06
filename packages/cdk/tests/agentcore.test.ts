@@ -33,8 +33,8 @@ describe("AgentCore", () => {
 	let template: Template;
 
 	beforeAll(() => {
-		fixtureRoot = mkdtempSync(path.join(tmpdir(), "pawl-agentcore-unit-"));
-		assetPath = path.join(fixtureRoot, ".pawl", "agentcore");
+		fixtureRoot = mkdtempSync(path.join(tmpdir(), "bawlt-agentcore-unit-"));
+		assetPath = path.join(fixtureRoot, ".bawlt", "agentcore");
 		mkdirSync(assetPath, { recursive: true });
 		writeFileSync(path.join(assetPath, "index.js"), "export {};\n");
 		stack = new AgentCoreTestStack(
@@ -67,7 +67,7 @@ describe("AgentCore", () => {
 			{ cwd: fixtureRoot, stdout: "pipe", stderr: "pipe" },
 		);
 		expect(result.exitCode).toBe(0);
-		expect(result.stdout.toString().trim()).toBe(".pawl/agentcore");
+		expect(result.stdout.toString().trim()).toBe(".bawlt/agentcore");
 	});
 
 	test("creates a Node 22 HTTP AgentCore runtime from a code asset", () => {

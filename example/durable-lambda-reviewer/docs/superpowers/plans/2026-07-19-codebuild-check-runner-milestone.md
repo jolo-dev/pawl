@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans.
 
-**Goal:** Replace `NoopCheckRunner` with a real `CodeBuildCheckRunner` that runs repository-configured checks at the exact immutable source commit via CodeBuild, polls, and returns bounded/scrubbed logs. Instantiate a Pawl `CodeBuildProject` and grant the reviewer `grantRunAndRead`.
+**Goal:** Replace `NoopCheckRunner` with a real `CodeBuildCheckRunner` that runs repository-configured checks at the exact immutable source commit via CodeBuild, polls, and returns bounded/scrubbed logs. Instantiate a Bawlt `CodeBuildProject` and grant the reviewer `grantRunAndRead`.
 
 **Architecture:** `CodeBuildCheckRunner` implements the existing `CheckRunner.run` synchronously (internal poll loop). It generates a buildspec from `checks` + `installCommand`, calls `StartBuild` with `sourceVersion = snapshot.sourceRevision`, polls `BatchGetBuilds` until terminal, reads CloudWatch logs (bounded + scrubbed), and maps status. Runs inside the workflow's durable `run-review` step.
 
@@ -14,12 +14,12 @@
 
 ```text
 APP=/Users/jolo/Development/worktrees/durable-lambda-reviewer-codebuild-milestone
-PAWL=/Users/jolo/Development/worktrees/pawl
+BAWLT=/Users/jolo/Development/worktrees/bawlt
 ```
 
 - Branch: `feat/codebuild-check-runner-milestone` (from `main` at `4830248`)
 - App baseline: 220 tests passing on 23 files; tsc clean; cdk synth clean
-- Pawl baseline HEAD: `794e286990533ef965f0961f0c3b27e47e09d783` (read-only)
+- Bawlt baseline HEAD: `794e286990533ef965f0961f0c3b27e47e09d783` (read-only)
 - All shell commands use the `rtk` extension; follow `@superpowers:test-driven-development`
 - `cdk synth`/construct tests prepend `PATH="$PWD/node_modules/.bin:$PATH"`
 
@@ -49,7 +49,7 @@ PAWL=/Users/jolo/Development/worktrees/pawl
 
 ### Out of scope
 
-- `.pawl/reviewer.json` runtime loading, multi-repo stack (Task 16), AWS integration tests (Task 17), start/poll/resume durable split.
+- `.bawlt/reviewer.json` runtime loading, multi-repo stack (Task 16), AWS integration tests (Task 17), start/poll/resume durable split.
 
 ---
 
@@ -72,7 +72,7 @@ Create `tests/unit/codebuild-check-runner.test.ts` with a fake `CodeBuildTranspo
 6. Poll timeout → `timed-out`.
 7. Log bounding (exceeds 4096 → truncated + flag).
 8. Log scrubbing (`AKIA...` redacted).
-9. No secrets in `environmentVariablesOverride` (only `PAWL_CHECK_RUN_ID`).
+9. No secrets in `environmentVariablesOverride` (only `BAWLT_CHECK_RUN_ID`).
 
 - [ ] **Step 2: Implement the adapter**
 
@@ -152,6 +152,6 @@ rtk git -C "$APP" commit -m 'feat: wire CodeBuild project and grant reviewer run
 
 - [ ] **Step 1: Final gate** (lint, fmt, test, tsc, synth, frozen install, diff-check).
 - [ ] **Step 2: Acceptance criteria** (spec §9, 1–8).
-- [ ] **Step 3: Pawl boundary** (`794e286`, only `.pi-subagents/` untracked).
+- [ ] **Step 3: Bawlt boundary** (`794e286`, only `.pi-subagents/` untracked).
 - [ ] **Step 4: Commit scope** (`git diff 4830248..HEAD --stat`).
 - [ ] **Step 5: Self-review** against spec §4–§8.

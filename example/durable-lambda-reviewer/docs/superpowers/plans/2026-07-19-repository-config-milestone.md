@@ -2,7 +2,7 @@
 
 > **For agentic workers:** Use superpowers:test-driven-development.
 
-**Goal:** Load `.pawl/reviewer.json` from the reviewed repository at the immutable destination commit and thread it through the check runner + review engine, replacing the hardcoded `DEFAULT_REPOSITORY_CONFIG`. Safe-defaults on absent/malformed.
+**Goal:** Load `.bawlt/reviewer.json` from the reviewed repository at the immutable destination commit and thread it through the check runner + review engine, replacing the hardcoded `DEFAULT_REPOSITORY_CONFIG`. Safe-defaults on absent/malformed.
 
 **Tech Stack:** Bun 1.3.x, TypeScript 6, Zod 4, Oxlint/Oxfmt, Bun test, `rtk`.
 
@@ -10,12 +10,12 @@
 
 ```text
 APP=/Users/jolo/Development/worktrees/durable-lambda-reviewer-config-milestone
-PAWL=/Users/jolo/Development/worktrees/pawl
+BAWLT=/Users/jolo/Development/worktrees/bawlt
 ```
 
 - Branch: `feat/repository-config-milestone` (from `main` at `80efb3d`)
 - App baseline: 232 tests passing; tsc clean; cdk synth clean
-- Pawl baseline: `794e286` (read-only)
+- Bawlt baseline: `794e286` (read-only)
 
 ## File map
 
@@ -32,7 +32,7 @@ PAWL=/Users/jolo/Development/worktrees/pawl
 ### Task 1: Implement the `RepositoryConfigLoader` (TDD)
 
 - [ ] **Step 1: Write failing loader tests (RED)** — `tests/unit/repository-config-loader.test.ts` with a fake `SourceControlProvider`. Cases: present+valid, absent, malformed JSON, schema-invalid, read at destination commit.
-- [ ] **Step 2: Implement** `src/services/repository-config-loader.ts`: port + `ProviderRepositoryConfigLoader({ provider, logger })` reading `.pawl/reviewer.json` at the destination commit, parsing with `repositoryConfigSchema`, falling back to `DEFAULT_REPOSITORY_CONFIG` + warn on error.
+- [ ] **Step 2: Implement** `src/services/repository-config-loader.ts`: port + `ProviderRepositoryConfigLoader({ provider, logger })` reading `.bawlt/reviewer.json` at the destination commit, parsing with `repositoryConfigSchema`, falling back to `DEFAULT_REPOSITORY_CONFIG` + warn on error.
 - [ ] **Step 3: GREEN + regression + commit**
 
 ```bash
@@ -58,6 +58,6 @@ rtk git -C "$APP" commit -m 'feat: load repository config in reviewer workflow'
 
 - [ ] **Step 1: Final gate** (lint, fmt, test, tsc, synth, frozen install, diff-check).
 - [ ] **Step 2: Acceptance criteria** (spec §7, 1–7).
-- [ ] **Step 3: Pawl boundary** (`794e286`).
+- [ ] **Step 3: Bawlt boundary** (`794e286`).
 - [ ] **Step 4: Commit scope**.
 - [ ] **Step 5: Self-review**.

@@ -1,7 +1,7 @@
 /**
  * S3 scanner.
  *
- * S3 is the weakest case for name-based provenance: pawl's `StaticSite`
+ * S3 is the weakest case for name-based provenance: bawlt's `StaticSite`
  * construct lets CDK generate its bucket names (`SiteBucket`, `AccessLogsBucket`
  * with no `bucketName`), so a bucket's name does not identify the construct.
  * Only the `team` and `stage` tags establish ownership, which is why S3

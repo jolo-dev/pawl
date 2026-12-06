@@ -4,9 +4,9 @@
 
 **Goal:** Wire the durable reviewer router Lambda into the AWS stack — instantiate a DynamoDB state table, a router Lambda, and a `CodeCommitReviewEvents` construct, with a real `useEventbridgeHandler` composition root that routes native CodeCommit events through the existing `EventRouter`. The reviewer Durable Lambda is referenced by name but not instantiated this milestone.
 
-**Architecture:** Pawl `BasicConstruct` naming uses `${prefix}${id}-…` where `prefix = ${team}-${stage}-` from CDK context. The router Lambda role gets DynamoDB CRUD on the state table, CodeCommit read + config-read, and inline Lambda durable-execution IAM against the future reviewer function's alias/version-derived ARNs. The handler is a thin composition root over the already-implemented `EventRouter`; runtime behavior is unchanged.
+**Architecture:** Bawlt `BasicConstruct` naming uses `${prefix}${id}-…` where `prefix = ${team}-${stage}-` from CDK context. The router Lambda role gets DynamoDB CRUD on the state table, CodeCommit read + config-read, and inline Lambda durable-execution IAM against the future reviewer function's alias/version-derived ARNs. The handler is a thin composition root over the already-implemented `EventRouter`; runtime behavior is unchanged.
 
-**Tech Stack:** Bun 1.3.x, TypeScript 6, `@pawl/cdk` (`DynamoDbTable`, `LambdaFunction`, `CodeCommitReviewEvents`), `@pawl/lambda` (`useEventbridgeHandler`), AWS CDK 2.261 (`aws-cdk-lib`), `constructs`, `cdk-nag`, `cdk-monitoring-constructs`, `esbuild ^0.28.0` (local bundling), Zod 4, Oxlint 1.74.0 / Oxfmt 0.59.0, Bun test, `rtk`
+**Tech Stack:** Bun 1.3.x, TypeScript 6, `@bawlt/cdk` (`DynamoDbTable`, `LambdaFunction`, `CodeCommitReviewEvents`), `@bawlt/lambda` (`useEventbridgeHandler`), AWS CDK 2.261 (`aws-cdk-lib`), `constructs`, `cdk-nag`, `cdk-monitoring-constructs`, `esbuild ^0.28.0` (local bundling), Zod 4, Oxlint 1.74.0 / Oxfmt 0.59.0, Bun test, `rtk`
 
 ---
 
@@ -21,8 +21,8 @@ APP=/Users/jolo/Development/worktrees/durable-lambda-reviewer-router-milestone
 - Branch: `feat/router-lambda-milestone`
 - Baseline HEAD (post-spec): `09ba6f9384b110075dee50b7afeb426cf854bdc5`
 - App baseline tests: 174 passing on 15 files
-- Pawl baseline HEAD: `794e286990533ef965f0961f0c3b27e47e09d783` (post-CodeCommit-runtime-package removal); the consumed constructs (`CodeCommitReviewEvents`, `DynamoDbTable`, `LambdaFunction`, `DurableLambdaFunction`, `useEventbridgeHandler`) remain intact and unmodified this milestone.
-- Pawl is read-only this milestone; do not modify `../pawl` or `/Users/jolo/Development/pawl`
+- Bawlt baseline HEAD: `794e286990533ef965f0961f0c3b27e47e09d783` (post-CodeCommit-runtime-package removal); the consumed constructs (`CodeCommitReviewEvents`, `DynamoDbTable`, `LambdaFunction`, `DurableLambdaFunction`, `useEventbridgeHandler`) remain intact and unmodified this milestone.
+- Bawlt is read-only this milestone; do not modify `../bawlt` or `/Users/jolo/Development/bawlt`
 - All shell commands use the `rtk` extension
 - Follow `@superpowers:test-driven-development` for runtime and construct code where a behavior is being asserted; skip TDD only for pure CDK wiring with no observable behavior beyond the synth/cdk-nag output
 
@@ -50,7 +50,7 @@ APP=/Users/jolo/Development/worktrees/durable-lambda-reviewer-router-milestone
 ### Out of scope
 
 - `src/handlers/durable-reviewer-handler.ts`, `src/workflows/reviewer-workflow.ts`, the Bedrock engine, finding reconciler, CodeBuild check runner, and AWS integration tests — all deferred.
-- Any Pawl library change. The Pawl constructs are consumed unmodified.
+- Any Bawlt library change. The Bawlt constructs are consumed unmodified.
 
 ---
 
@@ -67,7 +67,7 @@ Run:
 
 ```bash
 APP=/Users/jolo/Development/worktrees/durable-lambda-reviewer-router-milestone
-PAWL=/Users/jolo/Development/worktrees/pawl
+BAWLT=/Users/jolo/Development/worktrees/bawlt
 rtk git -C "$APP" status --short --branch
 rtk git -C "$APP" rev-parse HEAD
 rtk bun run lint
@@ -75,10 +75,10 @@ rtk bun run fmt:check
 rtk test bun test
 rtk tsc --noEmit
 rtk bun install --frozen-lockfile
-rtk git -C "$PAWL" rev-parse HEAD
+rtk git -C "$BAWLT" rev-parse HEAD
 ```
 
-Expected: app is clean at `09ba6f9` on `feat/router-lambda-milestone`; lint clean; fmt clean; 174 tests pass; typecheck clean; frozen install clean. Pawl baseline unchanged at `794e286990533ef965f0961f0c3b27e47e09d783` (only untracked `.pi-subagents/` is acceptable).
+Expected: app is clean at `09ba6f9` on `feat/router-lambda-milestone`; lint clean; fmt clean; 174 tests pass; typecheck clean; frozen install clean. Bawlt baseline unchanged at `794e286990533ef965f0961f0c3b27e47e09d783` (only untracked `.pi-subagents/` is acceptable).
 
 - [ ] **Step 2: Verify the CDK imports cannot resolve yet (RED)**
 
@@ -90,7 +90,7 @@ bun -e 'try { require.resolve("aws-cdk-lib"); console.log("aws-cdk-lib RESOLVED"
 bun -e 'try { require.resolve("esbuild"); console.log("esbuild RESOLVED") } catch (e) { console.log("esbuild NOT at top node_modules") }'
 ```
 
-Expected: both print `NOT at top node_modules` because they only exist under `node_modules/@pawl/cdk/node_modules/` and are not hoisted. A direct `import { App } from "aws-cdk-lib"` from `stacks/` or `tests/constructs/` would fail to resolve under Bun's workspace unless the app declares them. This is the tooling-migration RED.
+Expected: both print `NOT at top node_modules` because they only exist under `node_modules/@bawlt/cdk/node_modules/` and are not hoisted. A direct `import { App } from "aws-cdk-lib"` from `stacks/` or `tests/constructs/` would fail to resolve under Bun's workspace unless the app declares them. This is the tooling-migration RED.
 
 - [ ] **Step 3: Add the devDependencies**
 
@@ -105,7 +105,7 @@ Add these to `devDependencies` in `package.json`:
 "esbuild": "^0.28.0"
 ```
 
-Pinned versions match `@pawl/cdk`'s transitive resolutions (verified via `bun.lock` and `packages/cdk/package.json`); `esbuild ^0.28.0` satisfies `aws-cdk-lib@2.261.0`'s declared `"esbuild": "^0.28.0"` range. Do not add a `catalog:` entry for `esbuild` — it is a devDependency local to this app, not a shared Pawl catalog tool.
+Pinned versions match `@bawlt/cdk`'s transitive resolutions (verified via `bun.lock` and `packages/cdk/package.json`); `esbuild ^0.28.0` satisfies `aws-cdk-lib@2.261.0`'s declared `"esbuild": "^0.28.0"` range. Do not add a `catalog:` entry for `esbuild` — it is a devDependency local to this app, not a shared Bawlt catalog tool.
 
 Add a `cdk:synth` script:
 
@@ -175,7 +175,7 @@ Create `tests/unit/handlers/event-router-handler.test.ts` covering:
    - the command's `Qualifier` equals the configured `reviewerAlias` (default `"live"`),
    - the returned `RouteResult.started` is `true`.
 2. **drops reviewer-self comment events without invoking Lambda**: builds `buildEventRouter` with `reviewerArn` set equal to the comment author; calls `routeCodeCommit` with a synthetic `CodeCommit Comment on Pull Request` event whose author equals `reviewerArn`; asserts the handler returns `undefined` and no `lambda.send` was called.
-3. **handler shape**: `handler` is the return of `useEventbridgeHandler(...)` — assert `typeof handler === "function"` and `handler.length === 1`. (Pawl's `handlerFactory` returns `async (event) => …` with one positional parameter and ignores Lambda's `context`; AWS Lambda still invokes with `(event, context)` at runtime, but the constructed function's `.length` is 1.)
+3. **handler shape**: `handler` is the return of `useEventbridgeHandler(...)` — assert `typeof handler === "function"` and `handler.length === 1`. (Bawlt's `handlerFactory` returns `async (event) => …` with one positional parameter and ignores Lambda's `context`; AWS Lambda still invokes with `(event, context)` at runtime, but the constructed function's `.length` is 1.)
 
 Do not exercise real AWS clients. The test imports the in-memory state store from `tests/fakes/in-memory-state-store`, the fake `LambdaTransport` defined inline in the test, and `buildEventRouter` from `src/handlers/event-router-handler`.
 
@@ -278,14 +278,14 @@ Create `tests/constructs/reviewer-stack.test.ts` covering:
 3. **router Lambda env vars (default path)**: assert the router Lambda's `Environment.Variables` includes `STATE_TABLE_NAME` = the derived state table name, `REVIEWER_FUNCTION_NAME` = `${team}-${stage}-Reviewer-lambda`, `REVIEWER_FUNCTION_ALIAS` = `"live"`, `REVIEWER_FUNCTION_ARN` = `arn:aws:lambda:<region>:<account>:function:${team}-${stage}-Reviewer-lambda:live`, `REPOSITORY_NAME` = `"test-repo"`, `BOT_ARN_PATTERNS` = `""` (or absent). Use CloudFormation pseudo-parameter references (`{ "Ref": "AWS::Region" }`, `{ "Ref": "AWS::AccountId" }`) in expected ARN assertions, not literal region/account strings.
 4. **router Lambda env vars (override path)**: construct a separate stack with context `reviewerArn = "arn:aws:lambda:eu-west-1:123456789012:function:custom-reviewer:prod-alias"` and assert that the synthesized `REVIEWER_FUNCTION_ARN` equals that override — proving the context override is honored and does not fall back to the derived convention ARN.
 5. **router role IAM — CodeCommit**: assert the role has a statement with `Action` = the exact read + config-read action list (`codecommit:GetPullRequest`, `codecommit:GetDifferences`, `codecommit:GetCommentsForPullRequest`, `codecommit:GetCommit`, `codecommit:BatchGetCommits`, `codecommit:GetFile`) scoped to `arn:aws:codecommit:<region>:<account>:test-repo`. Assert no `codecommit:PostCommentForPullRequest` or `codecommit:UpdateComment` action is granted.
-6. **router role IAM — DynamoDB**: assert the role has `dynamodb:*` (or the specific CRUD action set Pawl's `grantReadWriteData` produces) scoped to the state table ARN only.
+6. **router role IAM — DynamoDB**: assert the role has `dynamodb:*` (or the specific CRUD action set Bawlt's `grantReadWriteData` produces) scoped to the state table ARN only.
 7. **router role IAM — Lambda durable execution**: assert the role has an inline policy with:
    - `lambda:InvokeFunction` scoped to `arn:aws:lambda:<region>:<account>:function:${team}-${stage}-Reviewer-lambda:live`
    - `lambda:ListDurableExecutionsByFunction` scoped to `arn:aws:lambda:<region>:<account>:function:${team}-${stage}-Reviewer-lambda:live`
-   - `lambda:GetDurableExecution` scoped to `${team}-${stage}-Reviewer-lambda:live` CloudFormation-version ARN suffixed with `/durable-execution/*/*` (Pawl's helper uses the alias's current-version ARN, not the alias ARN itself; this milestone's inline IAM uses the alias ARN for simplicity, which is permissive-but-correct — next-milestone migration to Pawl's helper will narrow to the version ARN)
+   - `lambda:GetDurableExecution` scoped to `${team}-${stage}-Reviewer-lambda:live` CloudFormation-version ARN suffixed with `/durable-execution/*/*` (Bawlt's helper uses the alias's current-version ARN, not the alias ARN itself; this milestone's inline IAM uses the alias ARN for simplicity, which is permissive-but-correct — next-milestone migration to Bawlt's helper will narrow to the version ARN)
    - `lambda:SendDurableExecutionCallbackSuccess` scoped to `"*"`
-8. **EventBridge target**: assert both native rules target the router Lambda and use the shared DLQ with retry `MaximumRetryAttempts: 3`, `MaximumEventAgeInSeconds: 3600` (Pawl `CodeCommitReviewEvents` defaults).
-9. **cdk-nag**: apply `AwsSolutionsChecks` with `Aspects.of(stack).add(new AwsSolutionsChecks({ verbose: true }))`; assert that the stack-side `NagSuppressions` entry (Task 3 Step 2) is present and scoped to the inline Lambda policy's `Resource::*` callback statement with the verbatim reason copied from Pawl's `grantSendDurableExecutionCallbacks` helper: `"Lambda callback APIs accept only an opaque CallbackId and do not support resource-level IAM permissions."`. The test does **not** add a duplicate suppression. Assert no other unsuppressed findings.
+8. **EventBridge target**: assert both native rules target the router Lambda and use the shared DLQ with retry `MaximumRetryAttempts: 3`, `MaximumEventAgeInSeconds: 3600` (Bawlt `CodeCommitReviewEvents` defaults).
+9. **cdk-nag**: apply `AwsSolutionsChecks` with `Aspects.of(stack).add(new AwsSolutionsChecks({ verbose: true }))`; assert that the stack-side `NagSuppressions` entry (Task 3 Step 2) is present and scoped to the inline Lambda policy's `Resource::*` callback statement with the verbatim reason copied from Bawlt's `grantSendDurableExecutionCallbacks` helper: `"Lambda callback APIs accept only an opaque CallbackId and do not support resource-level IAM permissions."`. The test does **not** add a duplicate suppression. Assert no other unsuppressed findings.
 10. **context validation**: assert that constructing the stack with no `repositoryName` context throws a Zod error (use `expect(() => new DurableLambdaReviewerStack(...)).toThrow()`).
 
 Run:
@@ -302,7 +302,7 @@ Expected: FAIL because `reviewer-stack.ts` is still the empty stack; resources a
 Replace `stacks/reviewer-stack.ts` with:
 
 - A Zod schema `StackConfigSchema` parsing `this.node.tryGetContext` keys: `repositoryName` (required string), `reviewerAlias` (default `"live"`), `reviewerArn` (optional string), `botArnPatterns` (optional comma-separated string, default `""`).
-- Compute `team` and `stage` via the inherited `BasicConstruct`/`Stack` prefix: `this.prefix` is `${team}-${stage}-` (read from the existing `BasicTags` context via the Pawl `Stack`).
+- Compute `team` and `stage` via the inherited `BasicConstruct`/`Stack` prefix: `this.prefix` is `${team}-${stage}-` (read from the existing `BasicTags` context via the Bawlt `Stack`).
 
   Actually, `prefix` is built into each `BasicConstruct`, not on the `Stack`. To derive `${team}-${stage}-` in the stack, read the same context the same way:
 
@@ -423,7 +423,7 @@ rtk git -C "$APP" add stacks/reviewer-stack.ts cdk.json tests/constructs/reviewe
 rtk git -C "$APP" commit -m 'feat: wire reviewer router stack'
 ```
 
-Expected: one commit containing the stack wiring, CDK context, and the construct test. No Pawl changes.
+Expected: one commit containing the stack wiring, CDK context, and the construct test. No Bawlt changes.
 
 ---
 
@@ -465,19 +465,19 @@ Confirm each criterion in `docs/superpowers/specs/2026-07-18-router-lambda-miles
 9. `cdk synth` uses local esbuild, not Docker — `cdk synth --quiet` exited 0 with local esbuild on PATH.
 10. `cdk-nag AwsSolutionsChecks` passes with only the documented callback suppression — assertion 8.
 11. Existing 174 tests remain green — verified in Task 4 Step 1's `bun test` count (174 + new tests).
-12. No Pawl changes and no live AWS calls — verified by `rtk git -C "$PAWL" status --short --branch` showing only the pre-existing untracked `.pi-subagents/`.
+12. No Bawlt changes and no live AWS calls — verified by `rtk git -C "$BAWLT" status --short --branch` showing only the pre-existing untracked `.pi-subagents/`.
 
-- [ ] **Step 3: Reconfirm Pawl boundary**
+- [ ] **Step 3: Reconfirm Bawlt boundary**
 
 Run:
 
 ```bash
-PAWL=/Users/jolo/Development/worktrees/pawl
-rtk git -C "$PAWL" status --short --branch
-rtk git -C "$PAWL" rev-parse HEAD
+BAWLT=/Users/jolo/Development/worktrees/bawlt
+rtk git -C "$BAWLT" status --short --branch
+rtk git -C "$BAWLT" rev-parse HEAD
 ```
 
-Expected: Pawl still at `794e286990533ef965f0961f0c3b27e47e09d783`, only `.pi-subagents/` untracked, no tracked changes this milestone.
+Expected: Bawlt still at `794e286990533ef965f0961f0c3b27e47e09d783`, only `.pi-subagents/` untracked, no tracked changes this milestone.
 
 - [ ] **Step 4: Review commit scope and repository cleanliness**
 
@@ -489,13 +489,13 @@ rtk git -C "$APP" log --oneline --decorate -5
 rtk git -C "$APP" diff 09ba6f9..HEAD --stat
 ```
 
-Expected: app is clean with three milestone commits (deps, handler, stack); all changed paths are within the milestone's file map; Pawl baseline unchanged.
+Expected: app is clean with three milestone commits (deps, handler, stack); all changed paths are within the milestone's file map; Bawlt baseline unchanged.
 
 - [ ] **Step 5: Request final independent spec + plan + code review**
 
 Use `@superpowers:requesting-code-review` with two reviewer angles:
 
-- **Spec compliance + IAM/cdk-nag**: verify the implemented stack matches the spec's §4–§7 and §9 criteria; all storable-shape and IAM ARNs match Pawl's helper conventions; no undocumented `AwsSolutions-*` findings remain.
+- **Spec compliance + IAM/cdk-nag**: verify the implemented stack matches the spec's §4–§7 and §9 criteria; all storable-shape and IAM ARNs match Bawlt's helper conventions; no undocumented `AwsSolutions-*` findings remain.
 - **Tests + behavior parity**: verify the handler composition root is identical to what the spec describes; the handler test covers the four required cases; no existing tests regressed; `cdk synth` is reproducible.
 
 Apply only evidence-backed Critical/Important fixes through one writer, rerun affected gates, and re-request review. Before claiming completion, use `@superpowers:verification-before-completion` and cite fresh command evidence.

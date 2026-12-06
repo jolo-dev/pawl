@@ -1,6 +1,6 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
-import { useEventbridgeHandler } from "@pawl/lambda";
+import { useEventbridgeHandler } from "@bawlt/lambda";
 import { CodeCommitProvider } from "../adapters/codecommit-provider";
 import { AwsCodePipelineTransport } from "../adapters/codepipeline-transport";
 import { DynamoDbPipelineCoordinationStore } from "../adapters/dynamodb-pipeline-coordination-store";

@@ -10,9 +10,9 @@ import {
 } from "./src/codepipeline-init";
 import { createHostExec } from "./src/host-exec";
 import { runProjectScan } from "./src/infra/project-scan";
-import { startPawlServer } from "./src/launch";
+import { startBawltServer } from "./src/launch";
 import { createProjectSettingsStore } from "./src/settings";
-import { createPawlApp, type ResourceLine } from "./src/tui/app";
+import { createBawltApp, type ResourceLine } from "./src/tui/app";
 import { clackBookends, createClackPrompter } from "./src/tui/clack-prompter";
 import { createEveTransport } from "./src/tui/client";
 import { defaultPreflightDeps } from "./src/tui/preflight-deps";
@@ -58,10 +58,10 @@ if (argv[0] === "init" && argv[1] === "codepipeline") {
 
 if (argv[0] === "init") {
 	const { parseInitArgs } = await import("./src/scaffold/cli");
-	const { installScaffoldDependencies, runPawlInit, writeScaffoldProject } =
+	const { installScaffoldDependencies, runBawltInit, writeScaffoldProject } =
 		await import("./src/scaffold");
 	const overrides = parseInitArgs(argv);
-	const config = await runPawlInit({ cwd: process.cwd(), overrides });
+	const config = await runBawltInit({ cwd: process.cwd(), overrides });
 	const written = await writeScaffoldProject(config);
 	if (config.installNow) {
 		console.log("Installing dependencies...");
@@ -69,7 +69,7 @@ if (argv[0] === "init") {
 		console.log("Dependencies installed.");
 	}
 	console.log(
-		`Created pawl project "${config.projectName}" in ${config.projectDir} with ${written.length} files.`,
+		`Created bawlt project "${config.projectName}" in ${config.projectDir} with ${written.length} files.`,
 	);
 	process.exit(0);
 }
@@ -83,7 +83,7 @@ if (argv[0] === "init") {
  * account's resources are shown next to the conversation.
  */
 const projectDir = process.cwd();
-const bookends = clackBookends("pawl — your AI agent for AWS infrastructure");
+const bookends = clackBookends("bawlt — your AI agent for AWS infrastructure");
 bookends.begin();
 
 const outcome = await runStartup({
@@ -102,7 +102,7 @@ outro(
 	`Starting — profile ${result.profile} | region ${result.region} | model ${result.modelName}`,
 );
 
-const server = await startPawlServer({
+const server = await startBawltServer({
 	profile: result.profile,
 	region: result.region,
 	modelId: result.modelId,
@@ -115,7 +115,7 @@ const renderer = await createCliRenderer({
 });
 
 const input = createInputQueue();
-const app = createPawlApp({
+const app = createBawltApp({
 	renderer,
 	onSubmit: (text) => input.submit(text),
 });

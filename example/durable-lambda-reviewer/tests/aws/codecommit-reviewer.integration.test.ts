@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
   integrationPrerequisitesMet,
-  PAWL_TEST_REPO_A,
-  PAWL_TEST_STAGE,
-  PAWL_TEST_TEAM,
+  BAWLT_TEST_REPO_A,
+  BAWLT_TEST_STAGE,
+  BAWLT_TEST_TEAM,
 } from "./integration-harness";
 import {
   codeCommit,
@@ -35,9 +35,9 @@ import {
  * resolved update in place; merge/close → terminates.
  */
 const MET = integrationPrerequisitesMet();
-const REPO = PAWL_TEST_REPO_A!;
+const REPO = BAWLT_TEST_REPO_A!;
 const STACK = MET
-  ? stackResources(PAWL_TEST_TEAM, PAWL_TEST_STAGE)
+  ? stackResources(BAWLT_TEST_TEAM, BAWLT_TEST_STAGE)
   : (undefined as unknown as ReturnType<typeof stackResources>);
 const DEFAULT_BRANCH = "main";
 const cleanups: Array<() => Promise<void>> = [];
@@ -295,5 +295,5 @@ function isReviewerComment(authorArn: string | undefined): boolean {
   // directly; otherwise fall back to an ARN-shape heuristic (reviewer roles
   // are named after the reviewer Lambda).
   if (operatorArn !== undefined) return authorArn !== operatorArn;
-  return /Reviewer|durable-lambda|pawl/i.test(authorArn);
+  return /Reviewer|durable-lambda|bawlt/i.test(authorArn);
 }

@@ -1,6 +1,6 @@
 // Offline evidence for the early Bedrock authentication and stream
 // feasibility gate. Every SDK-boundary scenario runs the real public
-// bedrockProviderModule.stream (and the real Pawl wrapper) inside an isolated
+// bedrockProviderModule.stream (and the real Bawlt wrapper) inside an isolated
 // subprocess that intercepts only the installed
 // @aws-sdk/client-bedrock-runtime transport boundary. No network is
 // contacted anywhere in this suite.
@@ -102,7 +102,7 @@ function ambientEnv(scenario: string): Record<string, string> {
 async function offlineContext() {
 	const { mkdtempSync, rmSync } = await import("node:fs");
 	const { tmpdir } = await import("node:os");
-	const projectDir = mkdtempSync(join(tmpdir(), "pawl-bedrock-proof-test-"));
+	const projectDir = mkdtempSync(join(tmpdir(), "bawlt-bedrock-proof-test-"));
 	const context = await createExecutionContext(
 		{ projectDir, profile: "proof", region },
 		{
@@ -326,7 +326,7 @@ describe("Pi Bedrock authentication and stream feasibility gate", () => {
 			expect(cloned.maxTokens).toBe(4096);
 		});
 
-		test("rejects ids outside the approved Pawl chat catalog", () => {
+		test("rejects ids outside the approved Bawlt chat catalog", () => {
 			expect(() =>
 				resolveApprovedBedrockModel("amazon.titan-text-express-v1", region),
 			).toThrow(/approved chat catalog/i);

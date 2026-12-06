@@ -63,7 +63,7 @@ describe("DynamoDbTable", () => {
 	);
 	const template = Template.fromStack(stack);
 
-	test("synthesizes a retained, encrypted on-demand table with Pawl defaults", () => {
+	test("synthesizes a retained, encrypted on-demand table with Bawlt defaults", () => {
 		template.hasResource("AWS::DynamoDB::GlobalTable", {
 			DeletionPolicy: "Retain",
 			UpdateReplacePolicy: "Retain",
@@ -427,7 +427,7 @@ describe("DynamoDbTable", () => {
 					],
 				}),
 		).toThrow(
-			"DynamoDbTable permissions support only Pawl LambdaFunction grantees",
+			"DynamoDbTable permissions support only Bawlt LambdaFunction grantees",
 		);
 		expect(
 			unsupportedStack.node

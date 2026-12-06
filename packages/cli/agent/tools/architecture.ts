@@ -6,7 +6,7 @@ import { projectDir } from "../../src/project-dir";
 
 export default defineTool({
 	description:
-		"Render the Mermaid architecture diagram from .pawl/plan.md as ASCII art for the terminal.",
+		"Render the Mermaid architecture diagram from .bawlt/plan.md as ASCII art for the terminal.",
 	inputSchema: z.object({}),
 	async execute() {
 		const cwd = projectDir();

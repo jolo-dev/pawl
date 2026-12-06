@@ -197,7 +197,7 @@ export class IdempotentFindingReconciler implements FindingReconciler {
 		finding: AcceptedFinding,
 	): Promise<string | undefined> {
 		const comments = await this.#provider.listComments(request);
-		const watermark = `<!-- pawl:${finding.issueIdentity} -->`;
+		const watermark = `<!-- bawlt:${finding.issueIdentity} -->`;
 		const match = comments.find((comment) => comment.body.includes(watermark));
 		return match?.id;
 	}

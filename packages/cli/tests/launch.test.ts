@@ -18,8 +18,8 @@ describe("launch", () => {
 		});
 		expect(env.AWS_PROFILE).toBe("prod");
 		expect(env.AWS_REGION).toBe("eu-central-1");
-		expect(env.PAWL_BEDROCK_MODEL).toBe("eu.anthropic.claude-sonnet-4-6");
-		expect(env.PAWL_PROJECT_DIR).toBe("/work/app");
+		expect(env.BAWLT_BEDROCK_MODEL).toBe("eu.anthropic.claude-sonnet-4-6");
+		expect(env.BAWLT_PROJECT_DIR).toBe("/work/app");
 		expect(env.PATH).toBe("/bin");
 	});
 

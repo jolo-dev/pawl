@@ -21,7 +21,7 @@
 - Keep `team` and deployment `stage` in CDK context; do not add them to `CodePipelineProps`.
 - Do not weaken exact-revision, durable callback, timeout, IAM, or sensitive-history tests.
 - Do not push or deploy AWS resources during implementation.
-- For LocalStack, retrieve `/pawl/localstack/token` from SSM without printing it and expose it only as `LOCALSTACK_AUTH_TOKEN` to the container process.
+- For LocalStack, retrieve `/bawlt/localstack/token` from SSM without printing it and expose it only as `LOCALSTACK_AUTH_TOKEN` to the container process.
 - Full repository lint/test have known unrelated failures on this branch. The feature must leave every focused gate green and introduce no new full-suite failures; report the pre-existing repository-wide baseline separately.
 
 ## File map
@@ -329,7 +329,7 @@ Create `tsconfig.pipeline-types.json` now with `files: ["tests/codepipeline-type
 
 Cover:
 
-- `create: true` creates one Pawl-managed repository;
+- `create: true` creates one Bawlt-managed repository;
 - `sync` maps to `CodeCommit.create.sourcePath` and seeds the requested branch;
 - `create: true` without `sync` does not incorrectly pass `branchName` into CodeCommit seed props;
 - `create: false` emits no `AWS::CodeCommit::Repository`;
@@ -366,7 +366,7 @@ export function planCodeCommitSource(
 };
 ```
 
-For managed/imported sources, construct the existing Pawl `CodeCommit` abstraction. For a managed seed, pass `sync` as `create.sourcePath`; otherwise pass only supported create properties. Use `Token.isUnresolved` to distinguish a concrete name from a token before enforcing equality.
+For managed/imported sources, construct the existing Bawlt `CodeCommit` abstraction. For a managed seed, pass `sync` as `create.sourcePath`; otherwise pass only supported create properties. Use `Token.isUnresolved` to distinguish a concrete name from a token before enforcing equality.
 
 - [ ] **Step 5: Typecheck, test, and commit**
 
@@ -516,7 +516,7 @@ rtk git commit -m "feat(cdk): add typed pipeline action adapters"
 Use fakes for `ReviewStateStore`, `SourceControlProvider`, exact pipeline transport, coordination store, and comment poster. Prove:
 
 - opened/revision events fetch the authoritative request and start the exact source revision;
-- the six `PAWL_*` values and deterministic client token are supplied by `AwsCodePipelineTransport` unchanged;
+- the six `BAWLT_*` values and deterministic client token are supplied by `AwsCodePipelineTransport` unchanged;
 - duplicate events do not start duplicate pipeline executions;
 - stale revision events do not start a stale commit after authoritative refetch;
 - generation comes from the same durable event append lifecycle used by reviewed routing;
@@ -664,7 +664,7 @@ For `onPullRequest: true` without `autoReviewer`, assert:
 - a DynamoDB routing/state table exists with `pk`/`sk` plus GSI2 using `gsi2pk`/`gsi2sk`;
 - PR EventBridge rules target the router;
 - pipeline execution state changes target the same router;
-- the pipeline declares all six `PAWL_*` variables;
+- the pipeline declares all six `BAWLT_*` variables;
 - IAM allows exact pipeline start/read and scoped CodeCommit read/comment operations;
 - no durable-review Lambda invoke permissions exist.
 
@@ -788,36 +788,36 @@ Call `super(scope, id)` so `BasicConstruct` remains the sole owner of team/stage
 
 Document this table in `codepipeline.ts` JSDoc and encode it in tests before constructing AWS `Pipeline`:
 
-| Pinned key | Pawl behavior |
+| Pinned key | Bawlt behavior |
 |---|---|
 | `artifactBucket` | pass through in external-storage mode; conflicts with `crossRegionReplicationBuckets` |
 | `role` | pass through |
 | `restartExecutionOnUpdate` | pass through |
 | `pipelineName` | pass through after the approved `pipelineNaming` conflict matrix |
-| `crossRegionReplicationBuckets` | pass through in external/CDK-managed storage mode; do not also create or pass a Pawl primary bucket because pinned CDK selects the current-region entry as primary and rejects both properties |
+| `crossRegionReplicationBuckets` | pass through in external/CDK-managed storage mode; do not also create or pass a Bawlt primary bucket because pinned CDK selects the current-region entry as primary and rejects both properties |
 | `stages` | omit from TypeScript and reject JS/spread callers |
 | `crossAccountKeys` | pass through |
-| `enableKeyRotation` | pass through unchanged for CDK-generated keys; require `crossAccountKeys: true` when it is `true`; `false` is valid and does not disable rotation on a separately supplied Pawl primary key |
+| `enableKeyRotation` | pass through unchanged for CDK-generated keys; require `crossAccountKeys: true` when it is `true`; `false` is valid and does not disable rotation on a separately supplied Bawlt primary key |
 | `reuseCrossRegionSupportStacks` | pass through |
 | `pipelineType` | omit/reject; force V2 |
-| `variables` | merge by name, reserving `PAWL_*` |
+| `variables` | merge by name, reserving `BAWLT_*` |
 | `triggers` | omit/reject for CodeCommit-only scope |
 | `executionMode` | pass through |
 | `usePipelineRoleForActions` | pass through |
 
 Also enforce and table-test these storage modes:
 
-- with neither `artifactBucket` nor `crossRegionReplicationBuckets`, Pawl creates and passes its retained KMS bucket/key;
+- with neither `artifactBucket` nor `crossRegionReplicationBuckets`, Bawlt creates and passes its retained KMS bucket/key;
 - with `artifactBucket`, use external-storage mode and expose that `IBucket`;
-- with `crossRegionReplicationBuckets`, create/pass no Pawl bucket and expose `pipeline.artifactBucket` after pinned CDK selects or creates the primary bucket;
+- with `crossRegionReplicationBuckets`, create/pass no Bawlt bucket and expose `pipeline.artifactBucket` after pinned CDK selects or creates the primary bucket;
 - `artifactBucket` plus `crossRegionReplicationBuckets` is a `PIPELINE_PROP_CONFLICT` before AWS `Pipeline` construction;
 - `artifactEncryptionKey` conflicts with either externally supplied storage property;
 - `enableKeyRotation: true` without `crossAccountKeys: true` is a `PIPELINE_PROP_CONFLICT`; otherwise forward both values exactly;
-- the Pawl-created primary key always rotates independently of the forwarded CDK generated-key option;
-- all six Pawl variables are declared for every PR-routed pipeline, reviewed or not;
+- the Bawlt-created primary key always rotates independently of the forwarded CDK generated-key option;
+- all six Bawlt variables are declared for every PR-routed pipeline, reviewed or not;
 - CloudFormation coordination name is required only when the active bridge needs a concrete non-token name.
 
-Preserve existing logical IDs (`ArtifactKey`, `ArtifactBucket`, `Pipeline`) for Pawl-owned resources. Add table-driven tests for every storage mode and the valid/invalid `crossAccountKeys` × `enableKeyRotation` combinations.
+Preserve existing logical IDs (`ArtifactKey`, `ArtifactBucket`, `Pipeline`) for Bawlt-owned resources. Add table-driven tests for every storage mode and the valid/invalid `crossAccountKeys` × `enableKeyRotation` combinations.
 
 - [ ] **Step 5: Implement `.source()`**
 
@@ -972,7 +972,7 @@ rtk git commit -m "refactor: migrate pipelines to fluent API"
 
 ---
 
-### Task 9: Migrate `pawl init codepipeline`
+### Task 9: Migrate `bawlt init codepipeline`
 
 **Files:**
 - Modify: `packages/cli/src/codepipeline-init/cli.ts`
@@ -1040,7 +1040,7 @@ Keep `onPullRequest` and `autoReviewer` conditional. Keep team/stage only in gen
 
 - [ ] **Step 6: Add host-side generated-project synthesis**
 
-Create the generated project under a temporary directory inside the repository so workspace package resolution can find local `@pawl/cdk`. Invoke CDK synthesis from the test with `LOCAL=1` and a bounded timeout. The assertion must execute generated output; merely checking the generated test string is insufficient.
+Create the generated project under a temporary directory inside the repository so workspace package resolution can find local `@bawlt/cdk`. Invoke CDK synthesis from the test with `LOCAL=1` and a bounded timeout. The assertion must execute generated output; merely checking the generated test string is insufficient.
 
 Use `try/finally` cleanup and do not leave `.tmp-codepipeline-*`, `cdk.out`, or generated lockfiles behind.
 
@@ -1112,7 +1112,7 @@ Add a synth-level no-review PR variant if deploying two full stacks would make t
 Without `set -x`, run:
 
 ```bash
-export LOCALSTACK_AUTH_TOKEN="$(AWS_PROFILE=jolo AWS_REGION=eu-central-1 rtk proxy aws ssm get-parameter --name /pawl/localstack/token --with-decryption --query Parameter.Value --output text)"
+export LOCALSTACK_AUTH_TOKEN="$(AWS_PROFILE=jolo AWS_REGION=eu-central-1 rtk proxy aws ssm get-parameter --name /bawlt/localstack/token --with-decryption --query Parameter.Value --output text)"
 ```
 
 Do not echo, persist, log, or place the token in generated child environments. Keep `localstack.setup.test.ts` assertions that `LOCALSTACK_AUTH_TOKEN` is deleted from CDK/AWS child environments and passed only to `LocalstackContainer.withEnvironment`; add any new child-process path to that matrix.
@@ -1149,7 +1149,7 @@ rtk git commit -m "test(cdk): validate fluent pipeline in LocalStack"
 
 - [ ] **Step 1: Verify public exports and build declarations**
 
-Ensure consumers can import these from `@pawl/cdk`:
+Ensure consumers can import these from `@bawlt/cdk`:
 
 - `CodePipeline`, `CodePipelineProps`, and naming types/schemas;
 - `CodeCommitPipelineSource`;
@@ -1185,8 +1185,8 @@ rtk test bun test packages/cdk/tests/reviewer packages/cdk/tests/pipeline-bridge
 rtk test bun test packages/cdk/tests/integration/localstack.setup.test.ts
 rtk test bun test packages/cli/tests/codepipeline-init.test.ts packages/cli/tests/codepipeline-init-generator.test.ts packages/cli/tests/codecommit-init-generator.test.ts
 rtk test bun test example/durable-lambda-reviewer/tests/constructs/pipeline-stack.test.ts example/durable-lambda-reviewer/tests/security/synth-security.test.ts
-rtk bun run --filter @pawl/lambda build
-rtk bun run --filter @pawl/cdk build
+rtk bun run --filter @bawlt/lambda build
+rtk bun run --filter @bawlt/cdk build
 ```
 
 Expected: every command PASS.

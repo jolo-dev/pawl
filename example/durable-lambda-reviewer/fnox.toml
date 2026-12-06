@@ -4,7 +4,7 @@ default_provider = "ssm"
 type = "aws-ps"
 region = "eu-central-1"
 profile = "jolo"
-prefix = "/pawl"
+prefix = "/bawlt"
 
 [secrets]
 "LOCALSTACK_AUTH_TOKEN" = { provider = "ssm", value = "/localstack/token" }

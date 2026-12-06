@@ -22,7 +22,7 @@ import wellArchitectedTool, {
 /** Tools never touch their context in these tests; the binding is a stub. */
 const ctx = {} as never;
 
-describe("pawl workflow tools", () => {
+describe("bawlt workflow tools", () => {
 	test("every migrated tool exposes a description and an input schema", () => {
 		for (const tool of [
 			planTool,
@@ -44,7 +44,7 @@ describe("pawl workflow tools", () => {
 		const result = await planTool.execute({}, ctx);
 		expect(String(result)).toContain("Generate an AWS infrastructure plan");
 		expect(String(result)).toContain("## package.json");
-		expect(String(result)).toContain(".pawl/plan.md");
+		expect(String(result)).toContain(".bawlt/plan.md");
 	});
 
 	test("plan folds in user notes", async () => {
@@ -154,7 +154,7 @@ describe("deploy tools", () => {
 	test("both accept an optional stack and reject a non-string one", () => {
 		for (const schema of [deployPreviewInputSchema, deployInfraInputSchema]) {
 			expect(schema.safeParse({}).success).toBe(true);
-			expect(schema.safeParse({ stack: "PawlStack" }).success).toBe(true);
+			expect(schema.safeParse({ stack: "BawltStack" }).success).toBe(true);
 			expect(schema.safeParse({ stack: 42 }).success).toBe(false);
 		}
 	});
@@ -186,7 +186,7 @@ describe("init_project", () => {
 			testMode: "localstack",
 			team: "platform",
 			stage: "dev",
-			localstackSecretPath: "/pawl/localstack",
+			localstackSecretPath: "/bawlt/localstack",
 		});
 		expect(result.success).toBe(true);
 	});

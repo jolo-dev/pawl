@@ -9,19 +9,19 @@ export type ExecFn = (
 	args: string[],
 ) => Promise<{ stdout: string }>;
 
-export interface PawlHarnessOptions {
+export interface BawltHarnessOptions {
 	cwd?: string;
 	exec?: ExecFn;
 	promptsDir?: string;
 }
 
-/** Runtime-agnostic core for pawl CLI operations. */
-export class PawlHarness {
+/** Runtime-agnostic core for bawlt CLI operations. */
+export class BawltHarness {
 	private cwd: string;
 	private exec: ExecFn;
 	private promptsDir: string;
 
-	constructor(options: PawlHarnessOptions = {}) {
+	constructor(options: BawltHarnessOptions = {}) {
 		this.cwd = options.cwd ?? process.cwd();
 		this.exec = options.exec ?? this.defaultExec;
 		this.promptsDir = options.promptsDir ?? DEFAULT_PROMPTS_DIR;
@@ -150,7 +150,7 @@ IMPORTANT: The codebase scan is already provided below. Do NOT run additional sh
 
 ${userNotes ? `User notes: ${userNotes}\n\n` : ""}${scanResult}
 
-Create a structured plan at .pawl/plan.md that covers:
+Create a structured plan at .bawlt/plan.md that covers:
 1. Application summary (runtime, framework, type)
 2. Proposed architecture (services, network, security, observability)
 3. **Architecture diagram** — a Mermaid \`graph TD\` diagram showing all AWS services and their connections
@@ -162,8 +162,8 @@ Wait for my review before generating any code.`;
 
 		generate: async (): Promise<string> => {
 			return (
-				"Read the approved infrastructure plan at .pawl/plan.md and generate the CDK infrastructure code. " +
-				"Use @pawl/cdk constructs and @pawl/lambda handlers. " +
+				"Read the approved infrastructure plan at .bawlt/plan.md and generate the CDK infrastructure code. " +
+				"Use @bawlt/cdk constructs and @bawlt/lambda handlers. " +
 				"Write all files to the infra/ directory. " +
 				"Include CDK stacks, Lambda handlers, package.json, tsconfig.json, and cdk.json."
 			);
@@ -182,7 +182,7 @@ Wait for my review before generating any code.`;
 
 	private defaultExec: ExecFn = async () => {
 		throw new Error(
-			"PawlHarness: no exec function provided. Pass exec in options or use with a runtime that provides shell access.",
+			"BawltHarness: no exec function provided. Pass exec in options or use with a runtime that provides shell access.",
 		);
 	};
 }

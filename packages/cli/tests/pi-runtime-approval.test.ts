@@ -5,7 +5,7 @@ import {
 	ApprovalBroker,
 	approvalBindingDigest,
 } from "../src/pi-runtime/approval";
-import type { PawlAnswer } from "../src/pi-runtime/conversation";
+import type { BawltAnswer } from "../src/pi-runtime/conversation";
 
 /**
  * Task 6 approval gate: an approval is bound to run/request/tool-call ids,
@@ -20,7 +20,7 @@ function binding(overrides: Partial<ApprovalBinding> = {}): ApprovalBinding {
 		toolCallId: "call_1",
 		toolName: "deploy_infra",
 		input: {
-			stackName: "PawlStack",
+			stackName: "BawltStack",
 			option: { file: "cdk.out/manifest.json" },
 		},
 		planDigest: "sha256:plan-abc",
@@ -75,11 +75,11 @@ function fixture(): Fixture {
 	return { broker, clock, questions, run };
 }
 
-function approve(requestId: string): PawlAnswer {
+function approve(requestId: string): BawltAnswer {
 	return { requestId, choice: { kind: "option", value: "approve" } };
 }
 
-function deny(requestId: string): PawlAnswer {
+function deny(requestId: string): BawltAnswer {
 	return { requestId, choice: { kind: "option", value: "deny" } };
 }
 
@@ -122,7 +122,7 @@ describe("approval binding", () => {
 				binding({
 					input: {
 						option: { file: "cdk.out/manifest.json" },
-						stackName: "PawlStack",
+						stackName: "BawltStack",
 					},
 				}),
 			),

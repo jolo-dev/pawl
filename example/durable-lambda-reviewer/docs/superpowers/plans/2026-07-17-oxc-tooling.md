@@ -15,7 +15,7 @@
 - Modify: `package.json` — pinned Oxc development dependencies and lint/format scripts.
 - Modify: `bun.lock` — reproducible Oxc dependency resolution.
 - Potentially modify: `index.ts`, `stacks/**/*.ts`, `src/**/*.ts`, `tests/**/*.ts`, and supported root JSON/Markdown files — Oxfmt output and intentional safe lint corrections only.
-- Do not modify: `../pawl/**` — Pawl retains Biome and its current HEAD/tracked status.
+- Do not modify: `../bawlt/**` — Bawlt retains Biome and its current HEAD/tracked status.
 - Do not create `.oxlintrc.json` or `.oxfmtrc.json` unless tool execution proves an app-local ignore is required; if so, add only `ignorePatterns` for the demonstrated path.
 
 ### Task 1: Install and expose the Oxc tools
@@ -32,11 +32,11 @@ Run:
 ```bash
 rtk git -C /Users/jolo/Development/worktrees/durable-lambda-reviewer status --short --branch
 rtk git -C /Users/jolo/Development/worktrees/durable-lambda-reviewer rev-parse HEAD
-rtk git -C /Users/jolo/Development/worktrees/pawl status --short --branch
-rtk git -C /Users/jolo/Development/worktrees/pawl rev-parse HEAD
+rtk git -C /Users/jolo/Development/worktrees/bawlt status --short --branch
+rtk git -C /Users/jolo/Development/worktrees/bawlt rev-parse HEAD
 ```
 
-Expected: this reviewed implementation plan is already committed and the app worktree is clean; Pawl is at `919b7e2` with only its pre-existing ignored/untracked `.pi-subagents/` state and no tracked changes.
+Expected: this reviewed implementation plan is already committed and the app worktree is clean; Bawlt is at `919b7e2` with only its pre-existing ignored/untracked `.pi-subagents/` state and no tracked changes.
 
 - [ ] **Step 2: Verify the scripts are initially absent**
 
@@ -105,7 +105,7 @@ Expected: one commit containing only the package manifest and lockfile changes.
 - Potentially modify: `src/**/*.ts`
 - Potentially modify: `tests/**/*.ts`
 - Potentially modify: supported root JSON/Markdown files
-- Do not modify: `../pawl/**`
+- Do not modify: `../bawlt/**`
 
 - [ ] **Step 1: Apply only safe automated changes**
 
@@ -137,7 +137,7 @@ rtk git -C /Users/jolo/Development/worktrees/durable-lambda-reviewer diff --stat
 rtk git -C /Users/jolo/Development/worktrees/durable-lambda-reviewer diff HEAD
 ```
 
-Expected: every source-file change is explainable as Oxfmt output or a specific safe Oxlint correction. Revert or rewrite any semantic change not required by a diagnostic. No Pawl path appears.
+Expected: every source-file change is explainable as Oxfmt output or a specific safe Oxlint correction. Revert or rewrite any semantic change not required by a diagnostic. No Bawlt path appears.
 
 - [ ] **Step 4: Run all quality gates**
 
@@ -161,11 +161,11 @@ Run:
 ```bash
 rtk rg -n -i 'eslint|prettier' /Users/jolo/Development/worktrees/durable-lambda-reviewer/package.json
 rtk find /Users/jolo/Development/worktrees/durable-lambda-reviewer -type d \( -name .git -o -name node_modules -o -name cdk.out -o -name .pi-subagents \) -prune -o -type f \( -name '*eslint*' -o -name '*prettier*' \) -print
-rtk git -C /Users/jolo/Development/worktrees/pawl rev-parse HEAD
-rtk git -C /Users/jolo/Development/worktrees/pawl status --short --branch
+rtk git -C /Users/jolo/Development/worktrees/bawlt rev-parse HEAD
+rtk git -C /Users/jolo/Development/worktrees/bawlt status --short --branch
 ```
 
-Expected: no ESLint/Prettier package or script reference and no legacy config/ignore files in the app; Pawl remains at `919b7e2` with unchanged tracked-file status.
+Expected: no ESLint/Prettier package or script reference and no legacy config/ignore files in the app; Bawlt remains at `919b7e2` with unchanged tracked-file status.
 
 - [ ] **Step 6: Commit the applied findings**
 

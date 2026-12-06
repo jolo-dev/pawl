@@ -38,7 +38,7 @@ import {
 import type { Stack } from "./stack";
 
 const webFunctionArchiveDirectory = mkdtempSync(
-	path.join(tmpdir(), "pawl-web-function-"),
+	path.join(tmpdir(), "bawlt-web-function-"),
 );
 process.on("exit", () => {
 	rmSync(webFunctionArchiveDirectory, { recursive: true, force: true });

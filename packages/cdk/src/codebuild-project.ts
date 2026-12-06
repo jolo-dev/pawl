@@ -242,7 +242,7 @@ const computeTypes: Record<CodeBuildComputeSize, ComputeType> = {
 };
 
 /**
- * A secure, bounded CodeBuild project for Pawl review jobs.
+ * A secure, bounded CodeBuild project for Bawlt review jobs.
  *
  * Always provisions the project, build log group, rotating encryption key, and a
  * placeholder S3 bucket. The placeholder is used only in pipeline source mode;
@@ -355,7 +355,7 @@ export class CodeBuildProject extends BasicConstruct {
 			const securityGroup = new SecurityGroup(this, "ProjectSecurityGroup", {
 				vpc,
 				allowAllOutbound: false,
-				description: "HTTPS-only egress for the Pawl CodeBuild project",
+				description: "HTTPS-only egress for the Bawlt CodeBuild project",
 			});
 			for (const securityGroupId of config.networkPolicy.packageAccess
 				.endpointSecurityGroupIds) {
@@ -381,7 +381,7 @@ export class CodeBuildProject extends BasicConstruct {
 		const environmentVariables: Record<string, BuildEnvironmentVariable> =
 			packageAccess.mode === "codeartifact"
 				? {
-						PAWL_PACKAGE_ACCESS_MODE: {
+						BAWLT_PACKAGE_ACCESS_MODE: {
 							type: BuildEnvironmentVariableType.PLAINTEXT,
 							value: packageAccess.mode,
 						},
@@ -399,11 +399,11 @@ export class CodeBuildProject extends BasicConstruct {
 						},
 					}
 				: {
-						PAWL_PACKAGE_ACCESS_MODE: {
+						BAWLT_PACKAGE_ACCESS_MODE: {
 							type: BuildEnvironmentVariableType.PLAINTEXT,
 							value: packageAccess.mode,
 						},
-						PAWL_APPROVED_REGISTRY_ENDPOINT: {
+						BAWLT_APPROVED_REGISTRY_ENDPOINT: {
 							type: BuildEnvironmentVariableType.PLAINTEXT,
 							value: packageAccess.endpoint,
 						},

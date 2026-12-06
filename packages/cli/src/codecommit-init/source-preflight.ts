@@ -5,7 +5,7 @@ import {
 	analyzeCodeCommitSource,
 	CodeCommitSourceLimitError,
 	createCodeCommitSourceArchive,
-} from "@pawl/cdk";
+} from "@bawlt/cdk";
 
 export interface CodeCommitPreflightResult {
 	readonly fileCount: number;
@@ -28,7 +28,7 @@ export function runCodeCommitSourcePreflight(options: {
 		forceIncludePath: options.forceIncludePath,
 	});
 
-	const tempDir = mkdtempSync(join(tmpdir(), "pawl-preflight-"));
+	const tempDir = mkdtempSync(join(tmpdir(), "bawlt-preflight-"));
 	try {
 		const archive = createCodeCommitSourceArchive({
 			analysis,

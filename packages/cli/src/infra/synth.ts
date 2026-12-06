@@ -41,7 +41,7 @@ export interface CdkManifest {
 /**
  * CloudFormation type -> the property that pins its physical name.
  *
- * Only kinds whose Pawl construct sets a name belong here. Kinds that let CDK
+ * Only kinds whose Bawlt construct sets a name belong here. Kinds that let CDK
  * generate a name (`AWS::S3::Bucket` from `StaticSite`, `AWS::Events::EventBus`
  * from props) are present for completeness but will usually be undefined.
  */

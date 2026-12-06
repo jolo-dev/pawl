@@ -10,13 +10,13 @@ import {
 import type { Tool } from "@earendil-works/pi-ai";
 import {
 	type AuthorizerFactory,
-	createPawlRuntimeConversation,
+	createBawltRuntimeConversation,
 	type RuntimeAgentStreamFn,
 	type RuntimeRunContext,
 } from "../src/pi-runtime/agent";
 import type {
-	PawlConversation,
-	PawlConversationEvent,
+	BawltConversation,
+	BawltConversationEvent,
 } from "../src/pi-runtime/conversation";
 import { createMutationCoordinator } from "../src/pi-runtime/mutation";
 import {
@@ -28,14 +28,14 @@ import {
 	type SessionMetadata,
 } from "../src/pi-runtime/session-store";
 import {
-	createPawlSpecialistDispatcher,
+	type BawltSpecialistDispatcher,
+	createBawltSpecialistDispatcher,
 	DELEGATE_TOOL_NAME,
 	delegateSchema,
 	FINISH_RESULT_TOOL_NAME,
 	generatorResultSchema,
 	infraAuditorResultSchema,
 	loadSpecialistInstructions,
-	type PawlSpecialistDispatcher,
 	plannerResultSchema,
 	SPECIALIST_ROLES,
 	type SpecialistRunContext,
@@ -76,7 +76,7 @@ const metadata = (sessionId: string, projectPath: string): SessionMetadata => ({
 });
 
 const fixtureInstructions = (role: string): string =>
-	`You are the fixture ${role} specialist for pawl. Return your structured result.`;
+	`You are the fixture ${role} specialist for bawlt. Return your structured result.`;
 
 const PLANNER_RESULT = {
 	summary: "Serverless API with DynamoDB",
@@ -88,7 +88,7 @@ const PLANNER_RESULT = {
 	security: "Least-privilege IAM, KMS encryption",
 	observability: "Structured JSON logs, X-Ray tracing, alarms",
 	diagram: "graph TD\n  A[Client] --> B[ApiGateway]",
-	deployment: "Single CDK stack via @pawl/cdk",
+	deployment: "Single CDK stack via @bawlt/cdk",
 	filePlan: [{ path: "infra/stack.ts", purpose: "Main stack" }],
 };
 
@@ -105,18 +105,18 @@ const GENERATOR_RESULT = {
 // ---- Event collector (same shape as the Task 10 tests) ------------------- //
 
 interface Collector {
-	readonly events: PawlConversationEvent[];
-	terminals(): PawlConversationEvent[];
+	readonly events: BawltConversationEvent[];
+	terminals(): BawltConversationEvent[];
 	waitFor(
-		predicate: (event: PawlConversationEvent) => boolean,
-	): Promise<PawlConversationEvent>;
+		predicate: (event: BawltConversationEvent) => boolean,
+	): Promise<BawltConversationEvent>;
 }
 
-function collectEvents(conversation: PawlConversation): Collector {
-	const events: PawlConversationEvent[] = [];
+function collectEvents(conversation: BawltConversation): Collector {
+	const events: BawltConversationEvent[] = [];
 	const waiters: Array<{
-		predicate: (event: PawlConversationEvent) => boolean;
-		resolve: (event: PawlConversationEvent) => void;
+		predicate: (event: BawltConversationEvent) => boolean;
+		resolve: (event: BawltConversationEvent) => void;
 	}> = [];
 	void (async () => {
 		try {
@@ -139,7 +139,7 @@ function collectEvents(conversation: PawlConversation): Collector {
 		terminals: () => events.filter((event) => event.type === "run_terminal"),
 		waitFor: async (predicate) => {
 			const cursor = events.length;
-			return new Promise<PawlConversationEvent>((resolve) => {
+			return new Promise<BawltConversationEvent>((resolve) => {
 				waiters.push({
 					predicate: (event) =>
 						events.indexOf(event) >= cursor && predicate(event),
@@ -162,8 +162,8 @@ const waitForCondition = async (condition: () => boolean): Promise<void> => {
 // ---- Conversation harness ------------------------------------------------- //
 
 const cleanupDirs: string[] = [];
-const activeConversations: PawlConversation[] = [];
-const activeDispatchers: PawlSpecialistDispatcher[] = [];
+const activeConversations: BawltConversation[] = [];
+const activeDispatchers: BawltSpecialistDispatcher[] = [];
 const policies: ReturnType<typeof createRuntimePolicy>[] = [];
 
 afterEach(async () => {
@@ -195,17 +195,17 @@ interface HarnessOptions {
 }
 
 interface Harness {
-	conversation: PawlConversation;
+	conversation: BawltConversation;
 	projectDir: string;
 	requests: ReturnType<typeof scriptedStreamFn>["requests"];
 	collected: Collector;
 	mutations: ReturnType<typeof createMutationCoordinator>;
-	dispatcher: PawlSpecialistDispatcher;
+	dispatcher: BawltSpecialistDispatcher;
 }
 
 async function makeHarness(options: HarnessOptions): Promise<Harness> {
 	const projectDir = await tracked(
-		await mkdtemp(join(tmpdir(), "pawl-specialist-proof-")),
+		await mkdtemp(join(tmpdir(), "bawlt-specialist-proof-")),
 	);
 	const store = await createSessionStore(metadata("s1", projectDir), {});
 	const scripted = scriptedStreamFn(options.script);
@@ -218,7 +218,7 @@ async function makeHarness(options: HarnessOptions): Promise<Harness> {
 		runHolder.current = run;
 		return async () => ({ granted: true });
 	};
-	const dispatcher = createPawlSpecialistDispatcher({
+	const dispatcher = createBawltSpecialistDispatcher({
 		model: FIXTURE_MODEL,
 		streamFn: scripted.streamFn as RuntimeAgentStreamFn,
 		mutations,
@@ -228,9 +228,9 @@ async function makeHarness(options: HarnessOptions): Promise<Harness> {
 			: {}),
 	});
 	activeDispatchers.push(dispatcher);
-	const conversation = createPawlRuntimeConversation({
+	const conversation = createBawltRuntimeConversation({
 		id: "specialist_proof",
-		systemPrompt: "Pawl proof system prompt",
+		systemPrompt: "Bawlt proof system prompt",
 		model: FIXTURE_MODEL,
 		tools: dispatcher.tools as readonly AgentTool<
 			Tool["parameters"],
@@ -290,22 +290,22 @@ const finishCall = (
 const toolResultEvents = (
 	collected: Collector,
 	toolCallId: string,
-): PawlConversationEvent[] =>
+): BawltConversationEvent[] =>
 	collected.events.filter(
 		(event) => event.type === "tool_result" && event.toolCallId === toolCallId,
 	);
 
-type TerminalEvent = Extract<PawlConversationEvent, { type: "run_terminal" }>;
-type ToolResultEvent = Extract<PawlConversationEvent, { type: "tool_result" }>;
+type TerminalEvent = Extract<BawltConversationEvent, { type: "run_terminal" }>;
+type ToolResultEvent = Extract<BawltConversationEvent, { type: "tool_result" }>;
 
-const asTerminal = (event: PawlConversationEvent): TerminalEvent => {
+const asTerminal = (event: BawltConversationEvent): TerminalEvent => {
 	if (event.type !== "run_terminal") {
 		throw new Error(`Expected a terminal event, received ${event.type}`);
 	}
 	return event;
 };
 
-const asToolResult = (event: PawlConversationEvent): ToolResultEvent => {
+const asToolResult = (event: BawltConversationEvent): ToolResultEvent => {
 	if (event.type !== "tool_result") {
 		throw new Error(`Expected a tool_result event, received ${event.type}`);
 	}
@@ -359,7 +359,7 @@ describe("specialist role configurations", () => {
 						currentState: "IAM is ad hoc",
 						risks: ["No least privilege"],
 						recommendations: [
-							{ text: "Use @pawl/cdk constructs", priority: "high" },
+							{ text: "Use @bawlt/cdk constructs", priority: "high" },
 						],
 					},
 				],
@@ -448,7 +448,7 @@ describe("root-to-child dispatch", () => {
 
 	test("generator delegation returns a proposed file set and writes nothing", async () => {
 		const projectDir = await tracked(
-			await mkdtemp(join(tmpdir(), "pawl-specialist-write-")),
+			await mkdtemp(join(tmpdir(), "bawlt-specialist-write-")),
 		);
 		await writeFile(join(projectDir, "canary.txt"), "untouched");
 		const harness = await makeHarness({
@@ -595,7 +595,7 @@ describe("bounded concurrency and shared budgets", () => {
 		const parentAbort = new AbortController();
 		const run: SpecialistRunContext = { policy, signal: parentAbort.signal };
 		const mutations = createMutationCoordinator();
-		const dispatcher = createPawlSpecialistDispatcher({
+		const dispatcher = createBawltSpecialistDispatcher({
 			model: FIXTURE_MODEL,
 			streamFn: scripted.streamFn as RuntimeAgentStreamFn,
 			mutations,
@@ -786,7 +786,7 @@ describe("role instruction data", () => {
 		for (const role of SPECIALIST_ROLES) {
 			const instructions = await loadSpecialistInstructions(role);
 			expect(instructions.length).toBeGreaterThan(0);
-			expect(instructions.toLowerCase()).toContain("pawl");
+			expect(instructions.toLowerCase()).toContain("bawlt");
 		}
 	});
 

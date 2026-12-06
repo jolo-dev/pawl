@@ -1,6 +1,6 @@
-# Example: Service with pawl
+# Example: Service with bawlt
 
-A complete example demonstrating `@pawl/cdk` constructs and `@pawl/lambda` handlers working together.
+A complete example demonstrating `@bawlt/cdk` constructs and `@bawlt/lambda` handlers working together.
 
 ## What's Included
 

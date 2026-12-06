@@ -33,7 +33,7 @@ function makeConfig(
 }
 
 function makeDir(): string {
-	return mkdtempSync(join(tmpdir(), "pawl-layout-"));
+	return mkdtempSync(join(tmpdir(), "bawlt-layout-"));
 }
 
 async function isReadableDir(p: string): Promise<boolean> {

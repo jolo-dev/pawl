@@ -11,7 +11,7 @@ const scopeStack: Stack[] = [];
 
 function currentScope(): Stack {
 	const scope = scopeStack.at(-1);
-	if (!scope) throw new Error("No active Pawl stack scope");
+	if (!scope) throw new Error("No active Bawlt stack scope");
 	return scope;
 }
 
@@ -29,13 +29,13 @@ function withScope<T>(scope: Stack, component: () => T): T {
 }
 
 function isSynthMode(): boolean {
-	return process.env.PAWL_CDK_SYNTH === "1";
+	return process.env.BAWLT_CDK_SYNTH === "1";
 }
 
 function createApp(props: StacksProps = {}): App {
 	return new App({
 		context: {
-			...getPawlCdkContext(),
+			...getBawltCdkContext(),
 			...props.context,
 		},
 	});
@@ -73,19 +73,19 @@ function getStacksProps(
 	return typeof maybeProps === "function" ? undefined : maybeProps;
 }
 
-function getPawlCdkContext(): Record<string, string> {
-	const rawContext = process.env.PAWL_CDK_CONTEXT;
+function getBawltCdkContext(): Record<string, string> {
+	const rawContext = process.env.BAWLT_CDK_CONTEXT;
 	if (!rawContext) return {};
 
 	const parsed: unknown = JSON.parse(rawContext);
 	if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-		throw new Error("PAWL_CDK_CONTEXT must be a JSON object");
+		throw new Error("BAWLT_CDK_CONTEXT must be a JSON object");
 	}
 
 	return Object.fromEntries(
 		Object.entries(parsed).map(([key, value]) => {
 			if (typeof value !== "string") {
-				throw new Error(`PAWL_CDK_CONTEXT.${key} must be a string`);
+				throw new Error(`BAWLT_CDK_CONTEXT.${key} must be a string`);
 			}
 			return [key, value];
 		}),

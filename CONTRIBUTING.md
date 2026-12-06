@@ -1,4 +1,4 @@
-# Contributing to pawl
+# Contributing to bawlt
 
 Thank you for your interest in contributing! This guide will help you get set up and understand how we work.
 
@@ -12,8 +12,8 @@ Thank you for your interest in contributing! This guide will help you get set up
 ## Setup
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/pawl.git
-cd pawl
+git clone https://github.com/YOUR_USERNAME/bawlt.git
+cd bawlt
 bun install
 ```
 

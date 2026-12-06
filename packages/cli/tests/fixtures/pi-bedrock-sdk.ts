@@ -1,5 +1,5 @@
 // Offline child for the Bedrock stream feasibility gate: it executes the real
-// public `bedrockProviderModule.stream` and the real Pawl runtime module while
+// public `bedrockProviderModule.stream` and the real Bawlt runtime module while
 // intercepting only the installed `@aws-sdk/client-bedrock-runtime` transport
 // boundary inside this isolated subprocess. No network is contacted: the fake
 // client answers every send from memory and every capture is printed as
@@ -105,7 +105,7 @@ mock.module(sdkEntry, () => ({
 	BedrockRuntimeClient: FakeBedrockRuntimeClient,
 }));
 
-// pi-ai and Pawl modules load only after the boundary mock is installed.
+// pi-ai and Bawlt modules load only after the boundary mock is installed.
 const { bedrockProviderModule } = await import(
 	"@earendil-works/pi-ai/bedrock-provider"
 );
@@ -135,7 +135,7 @@ interface BuiltContext {
 }
 
 async function buildContext(spec: ContextSpec): Promise<BuiltContext> {
-	const projectDir = mkdtempSync(join(tmpdir(), "pawl-bedrock-proof-"));
+	const projectDir = mkdtempSync(join(tmpdir(), "bawlt-bedrock-proof-"));
 	const clock = spec.clock ?? { value: 1_700_000_000_000 };
 	let acquisitions = 0;
 	const context = await createExecutionContext(

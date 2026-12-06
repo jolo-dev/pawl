@@ -7,9 +7,9 @@
   ],
   "workspaces": {
     "patterns": [
-      "../pawl/packages/cdk",
-      "../pawl/packages/cli",
-      "../pawl/packages/lambda"
+      "../bawlt/packages/cdk",
+      "../bawlt/packages/cli",
+      "../bawlt/packages/lambda"
     ]
   },
   "duplicates": {

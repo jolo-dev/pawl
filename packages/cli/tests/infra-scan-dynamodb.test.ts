@@ -39,7 +39,7 @@ describe("dynamodb scanner", () => {
 
 	afterEach(() => send?.mockRestore());
 
-	it("reports a table with its arn and pawl tags", async () => {
+	it("reports a table with its arn and bawlt tags", async () => {
 		client = new DynamoDBClient({ region: "eu-central-1" });
 		send = mockSend(DynamoDBClient);
 		send.mockImplementation(

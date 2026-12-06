@@ -487,7 +487,7 @@ describe("tool result truncation", () => {
 		expect(result.text).toContain(String(result.totalBytes));
 		// The shown text ends on a complete code unit: no lone high surrogate at
 		// the cut and no replacement character introduced there.
-		const markerIndex = result.text.indexOf("\n[pawl:");
+		const markerIndex = result.text.indexOf("\n[bawlt:");
 		const shown = result.text.slice(
 			0,
 			markerIndex < 0 ? undefined : markerIndex,

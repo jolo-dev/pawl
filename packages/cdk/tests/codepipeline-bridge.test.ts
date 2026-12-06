@@ -136,12 +136,12 @@ describe("CodePipeline durable review bridge", () => {
 		const template = createBridgePipeline();
 		const pipeline = pipelineResource(template);
 		expect(pipeline.Properties.Variables?.map(({ Name }) => Name)).toEqual([
-			"PAWL_PROVIDER",
-			"PAWL_REPOSITORY",
-			"PAWL_REQUEST_ID",
-			"PAWL_GENERATION",
-			"PAWL_SOURCE_REVISION",
-			"PAWL_DESTINATION_REVISION",
+			"BAWLT_PROVIDER",
+			"BAWLT_REPOSITORY",
+			"BAWLT_REQUEST_ID",
+			"BAWLT_GENERATION",
+			"BAWLT_SOURCE_REVISION",
+			"BAWLT_DESTINATION_REVISION",
 		]);
 		const build = pipeline.Properties.Stages.find(
 			({ Name }) => Name === "Build",
@@ -150,7 +150,7 @@ describe("CodePipeline durable review bridge", () => {
 		expect(review).toBeDefined();
 		const serialized = JSON.stringify(review?.Configuration);
 		expect(serialized).toContain("PipelineExecutionId");
-		expect(serialized).toContain("PAWL_SOURCE_REVISION");
+		expect(serialized).toContain("BAWLT_SOURCE_REVISION");
 		expect(serialized).not.toContain("$LATEST");
 		expect(serialized).not.toContain(":function:");
 	});
@@ -224,7 +224,7 @@ describe("CodePipeline durable review bridge", () => {
 		const template = createBridgePipeline({ onPullRequest: false });
 		const serialized = JSON.stringify(pipelineResource(template));
 		expect(serialized).not.toContain("AIReview");
-		expect(serialized).not.toContain("PAWL_SOURCE_REVISION");
+		expect(serialized).not.toContain("BAWLT_SOURCE_REVISION");
 	});
 
 	test("validates the conservative CodePipeline review timeout", () => {

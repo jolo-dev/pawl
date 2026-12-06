@@ -334,7 +334,7 @@ function verifyFluentCodePipelineTypes(
 	const props: CodePipelineProps = {
 		onPullRequest: true,
 		variables: [],
-		pipelineNaming: { mode: "pawl" },
+		pipelineNaming: { mode: "bawlt" },
 	};
 	const stage: PipelineStageDefinition = { actions: [action] };
 	const stageList: PipelineStageDefinitionList = [

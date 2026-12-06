@@ -1,5 +1,5 @@
 /**
- * The seam between pawl's terminal client and the eve runtime.
+ * The seam between bawlt's terminal client and the eve runtime.
  *
  * The client talks to a live `eve dev --no-ui` server over eve's HTTP session
  * API. It does not import the runtime, and it does not own the terminal — this
@@ -21,7 +21,7 @@ import {
 } from "eve/client";
 
 /** One durable conversation the client is driving. */
-export interface PawlSession {
+export interface BawltSession {
 	readonly id: string;
 	/** Sends a turn. Does not wait for it to finish; the stream reports outcome. */
 	send(text: string): Promise<void>;
@@ -32,10 +32,10 @@ export interface PawlSession {
 	events(): AsyncIterable<MessageStreamEvent>;
 }
 
-export interface PawlTransport {
+export interface BawltTransport {
 	health(): Promise<{ status: string; workflowId: string }>;
-	start(message: string): Promise<PawlSession>;
-	attach(sessionId: string): PawlSession;
+	start(message: string): Promise<BawltSession>;
+	attach(sessionId: string): BawltSession;
 }
 
 /**
@@ -43,7 +43,7 @@ export interface PawlTransport {
  *
  * Declared structurally so the adapter is testable against a fake, and so a
  * change to eve's session surface shows up as a type error here rather than at
- * runtime. The cast in `toPawlSession` is the single place that assumes eve's
+ * runtime. The cast in `toBawltSession` is the single place that assumes eve's
  * class satisfies this shape.
  */
 export interface EveSessionLike {
@@ -60,7 +60,7 @@ export interface EveSessionLike {
  * `send` deliberately does not await the turn's result: the UI renders progress
  * from the stream, and blocking here would freeze it for the whole turn.
  */
-export function toPawlSession(session: EveSessionLike): PawlSession {
+export function toBawltSession(session: EveSessionLike): BawltSession {
 	return {
 		id: session.state.sessionId,
 		async send(text) {
@@ -85,7 +85,7 @@ export interface EveTransportOptions {
 /** The live transport, over eve's typed HTTP client. */
 export function createEveTransport(
 	options: EveTransportOptions,
-): PawlTransport {
+): BawltTransport {
 	const client = new Client({ host: options.host });
 
 	return {
@@ -95,10 +95,10 @@ export function createEveTransport(
 		},
 		async start(message) {
 			const { session } = await client.sessions.create({ message });
-			return toPawlSession(session);
+			return toBawltSession(session);
 		},
 		attach(sessionId) {
-			return toPawlSession(client.sessions.attach(sessionId));
+			return toBawltSession(client.sessions.attach(sessionId));
 		},
 	};
 }

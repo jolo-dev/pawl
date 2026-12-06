@@ -66,9 +66,9 @@ describe("project settings loading", () => {
 	let file: string;
 
 	beforeEach(async () => {
-		root = await mkdtemp(join(tmpdir(), "pawl-settings-"));
+		root = await mkdtemp(join(tmpdir(), "bawlt-settings-"));
 		project = join(root, "project");
-		directory = join(project, ".pawl");
+		directory = join(project, ".bawlt");
 		file = join(directory, "settings.json");
 		await mkdir(project);
 	});
@@ -89,16 +89,16 @@ describe("project settings loading", () => {
 		return result;
 	}
 
-	test("missing .pawl does not create it or search ancestors", async () => {
-		await mkdir(join(root, ".pawl"));
+	test("missing .bawlt does not create it or search ancestors", async () => {
+		await mkdir(join(root, ".bawlt"));
 		await writeFile(
-			join(root, ".pawl/settings.json"),
+			join(root, ".bawlt/settings.json"),
 			JSON.stringify(selection),
 		);
 		expect(await loadUnchanged()).toEqual({ kind: "missing" });
 	});
 
-	test("missing settings preserves other .pawl files", async () => {
+	test("missing settings preserves other .bawlt files", async () => {
 		await mkdir(directory);
 		await writeFile(join(directory, "plan.md"), "keep this plan");
 		expect(await loadUnchanged()).toEqual({ kind: "missing" });
@@ -127,14 +127,14 @@ describe("project settings loading", () => {
 	test("projects keep independent settings, including relative project paths", async () => {
 		await fixture();
 		const other = join(root, "other");
-		await mkdir(join(other, ".pawl"), { recursive: true });
+		await mkdir(join(other, ".bawlt"), { recursive: true });
 		const otherSelection = {
 			...selection,
 			profile: "other",
 			modelId: "other-model",
 		};
 		await writeFile(
-			join(other, ".pawl/settings.json"),
+			join(other, ".bawlt/settings.json"),
 			JSON.stringify(otherSelection),
 		);
 		expect(await loadUnchanged()).toEqual({
@@ -200,7 +200,7 @@ describe("project settings loading", () => {
 		}
 	}
 
-	test("rejects a non-directory .pawl", async () => {
+	test("rejects a non-directory .bawlt", async () => {
 		await writeFile(directory, "not a directory");
 		unusable(await loadUnchanged(), directory);
 	});
@@ -252,10 +252,10 @@ describe("project settings loading", () => {
 	}
 });
 
-// The shared managed block from src/pawl-local-files.ts now covers settings,
+// The shared managed block from src/bawlt-local-files.ts now covers settings,
 // sessions and artifacts with one deterministic final block.
 const ignoreBlock =
-	"# pawl local private files (settings, sessions, artifacts)\n/settings.json\n/.settings-*.tmp\n/sessions/\n/.sessions-*.tmp\n/artifacts/\n/.artifacts-*.tmp\n";
+	"# bawlt local private files (settings, sessions, artifacts)\n/settings.json\n/.settings-*.tmp\n/sessions/\n/.sessions-*.tmp\n/artifacts/\n/.artifacts-*.tmp\n";
 
 describe("project settings saving", () => {
 	let root: string;
@@ -265,9 +265,9 @@ describe("project settings saving", () => {
 	let ignore: string;
 
 	beforeEach(async () => {
-		root = await mkdtemp(join(tmpdir(), "pawl-settings-save-"));
+		root = await mkdtemp(join(tmpdir(), "bawlt-settings-save-"));
 		project = join(root, "project");
-		directory = join(project, ".pawl");
+		directory = join(project, ".bawlt");
 		file = join(directory, "settings.json");
 		ignore = join(directory, ".gitignore");
 		await mkdir(project);
@@ -535,12 +535,12 @@ describe("project settings saving", () => {
 	test("saves independently in explicit project directories without ancestor or home lookup", async () => {
 		const other = join(root, "other");
 		await mkdir(other);
-		await mkdir(join(root, ".pawl"));
+		await mkdir(join(root, ".bawlt"));
 		await writeFile(
-			join(root, ".pawl/settings.json"),
+			join(root, ".bawlt/settings.json"),
 			"ancestor must remain untouched",
 		);
-		const ancestor = await snapshot(join(root, ".pawl"));
+		const ancestor = await snapshot(join(root, ".bawlt"));
 		await createProjectSettingsStore(project).save(selection);
 		const otherSettings = { ...selection, profile: "other" };
 		await createProjectSettingsStore(relative(process.cwd(), other)).save(
@@ -554,7 +554,7 @@ describe("project settings saving", () => {
 			kind: "saved",
 			settings: otherSettings,
 		});
-		expect(await snapshot(join(root, ".pawl"))).toEqual(ancestor);
+		expect(await snapshot(join(root, ".bawlt"))).toEqual(ancestor);
 	});
 
 	test("Git ignores settings and temp files despite earlier negations, not plans", async () => {
@@ -579,13 +579,13 @@ describe("project settings saving", () => {
 		expect(
 			git(
 				"check-ignore",
-				".pawl/settings.json",
-				".pawl/.settings-probe.tmp",
-				".pawl/plan.md",
+				".bawlt/settings.json",
+				".bawlt/.settings-probe.tmp",
+				".bawlt/plan.md",
 			)
 				.trim()
 				.split("\n"),
-		).toEqual([".pawl/settings.json", ".pawl/.settings-probe.tmp"]);
+		).toEqual([".bawlt/settings.json", ".bawlt/.settings-probe.tmp"]);
 		expect(git("ls-files")).toBe("");
 	});
 });

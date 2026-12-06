@@ -1,11 +1,11 @@
-# @pawl/agentcore
+# @bawlt/agentcore
 
 Node 22-compatible runtime wrapper for Amazon Bedrock AgentCore with Strands Agents SDK.
 
 ## Usage
 
 ```ts
-import { tool, useAgentcore } from "@pawl/agentcore";
+import { tool, useAgentcore } from "@bawlt/agentcore";
 import { z } from "zod";
 
 const currentTime = tool({
@@ -28,7 +28,7 @@ if (import.meta.main) {
 You can also pass a prebuilt Strands agent:
 
 ```ts
-import { Agent, useAgentcore } from "@pawl/agentcore";
+import { Agent, useAgentcore } from "@bawlt/agentcore";
 
 const agent = new Agent({
 	printer: false,

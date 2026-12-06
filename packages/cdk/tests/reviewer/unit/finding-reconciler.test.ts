@@ -315,7 +315,7 @@ describe("IdempotentFindingReconciler", () => {
 		const existingComment: ReviewComment = {
 			id: "provider-comment-existing",
 			authorId: "arn:reviewer",
-			body: `<!-- pawl:issue-1 -->\n**security high**\nevidence`,
+			body: `<!-- bawlt:issue-1 -->\n**security high**\nevidence`,
 			occurredAt: "2026-01-01T00:00:00.000Z",
 			watermark: "2026-01-01T00:00:00.000Z#provider-comment-existing",
 		};

@@ -6,7 +6,7 @@ Approved in collaborative design review on 2026-07-31. This specification define
 
 ## Goal
 
-Make `@pawl/cdk` pipelines readable as an ordered fluent definition while preserving Pawl's secure defaults, exact artifact wiring, durable pull-request review integration, and access to ordinary AWS CDK pipeline options.
+Make `@bawlt/cdk` pipelines readable as an ordered fluent definition while preserving Bawlt's secure defaults, exact artifact wiring, durable pull-request review integration, and access to ordinary AWS CDK pipeline options.
 
 A consumer should be able to read the source and execution order from top to bottom:
 
@@ -76,7 +76,7 @@ The first release does not:
 - infer ordering between actions in the same stage;
 - support sequential `runOrder` values within one stage;
 - define a CLI serialization format for arbitrary pipeline actions; or
-- replace Pawl constructs with raw `aws-cdk-lib` resources in consumer code.
+- replace Bawlt constructs with raw `aws-cdk-lib` resources in consumer code.
 
 GitHub can be added later as another `origin` member without changing the fluent method.
 
@@ -86,7 +86,7 @@ GitHub can be added later as another `origin` member without changing the fluent
 
 `CodePipeline` remains the canonical public class. It creates an AWS CodePipeline V2 pipeline immediately and exposes `.source()` and `.stage()` methods that return the same instance.
 
-The Pawl properties flatten ordinary AWS `PipelineProps` rather than nesting an escape hatch:
+The Bawlt properties flatten ordinary AWS `PipelineProps` rather than nesting an escape hatch:
 
 ```ts
 export interface CodePipelineProps
@@ -104,21 +104,21 @@ export interface CodePipelineProps
 }
 ```
 
-The precise implementation may need to omit and reintroduce additional AWS properties whose types conflict with Pawl ownership, but the public behavior is fixed:
+The precise implementation may need to omit and reintroduce additional AWS properties whose types conflict with Bawlt ownership, but the public behavior is fixed:
 
 - `pipelineType` is always V2 and cannot be supplied.
 - Raw AWS `triggers` are omitted in the CodeCommit-only release; `onPullRequest` owns CodeCommit trigger behavior.
-- User variables are accepted and merged with Pawl variables.
-- Names beginning with the reserved `PAWL_` prefix are rejected.
+- User variables are accepted and merged with Bawlt variables.
+- Names beginning with the reserved `BAWLT_` prefix are rejected.
 - `pipelineName`, `artifactBucket`, role, execution mode, restart behavior, and other compatible AWS properties pass through.
 - A supplied artifact bucket is used directly.
-- If no artifact bucket is supplied, Pawl creates a retained KMS-encrypted bucket.
-- `artifactEncryptionKey` is valid only when Pawl creates the bucket.
+- If no artifact bucket is supplied, Bawlt creates a retained KMS-encrypted bucket.
+- `artifactEncryptionKey` is valid only when Bawlt creates the bucket.
 - `team` and deployment `stage` are not `CodePipelineProps`; `BasicConstruct` owns context lookup and tag injection for those values.
 - The old constructor-level `source` and `stages` properties are removed.
 - The old `autoReview` property is renamed to `autoReviewer` as part of the same breaking change.
 
-When an external artifact bucket is used, the public `artifactBucket` property is typed as `IBucket`. A Pawl-created encryption key is exposed only when Pawl owns it; consumers must not assume that every external bucket exposes a key.
+When an external artifact bucket is used, the public `artifactBucket` property is typed as `IBucket`. A Bawlt-created encryption key is exposed only when Bawlt owns it; consumers must not assume that every external bucket exposes a key.
 
 ### Fluent methods
 
@@ -190,7 +190,7 @@ Zod schemas enforce exact ownership combinations at runtime.
 
 ### Ownership rules
 
-- `create: true` creates and owns a Pawl CodeCommit repository.
+- `create: true` creates and owns a Bawlt CodeCommit repository.
 - `sync`, `description`, and repository seeding are valid only with `create: true`.
 - `create: false` imports an existing repository by literal name.
 - `repository` reuses an existing `IRepository` construct.
@@ -200,11 +200,11 @@ Zod schemas enforce exact ownership combinations at runtime.
 - The source action is named `Source`.
 - The source artifact is named `SourceOutput`.
 
-When auto-review is active, Pawl must have a concrete repository name for event and durable-review configuration. A supplied repository whose name is unresolved must also provide the literal `repositoryName` fallback.
+When auto-review is active, Bawlt must have a concrete repository name for event and durable-review configuration. A supplied repository whose name is unresolved must also provide the literal `repositoryName` fallback.
 
 ### Seed synchronization
 
-`sync` is a CDK seed asset, not a live watcher. Pawl resolves the path relative to the consuming CDK application, packages the directory, and passes the asset through the existing CodeCommit repository abstraction.
+`sync` is a CDK seed asset, not a live watcher. Bawlt resolves the path relative to the consuming CDK application, packages the directory, and passes the asset through the existing CodeCommit repository abstraction.
 
 Validation rejects:
 
@@ -222,7 +222,7 @@ Content changes produce a new seed asset identity during deployment. Existing re
 
 Each stage is represented by a `PipelineStageDefinition` object. Its `actions` tuple is non-empty at the TypeScript boundary and through Zod runtime validation. An explicit `name` is used as supplied after AWS-compatible validation.
 
-When `name` is omitted, Pawl:
+When `name` is omitted, Bawlt:
 
 1. reads each action's effective name;
 2. joins names with `-`;
@@ -332,7 +332,7 @@ export type PipelineActionDefinition =
 	  };
 ```
 
-Pawl owns `actionName`, raw `Artifact` objects, and run order. Version one does not expose `runOrder`; all actions in one stage definition remain parallel. Where an AWS action does not support a common field, its adapter rejects the field rather than silently dropping it.
+Bawlt owns `actionName`, raw `Artifact` objects, and run order. Version one does not expose `runOrder`; all actions in one stage definition remain parallel. Where an AWS action does not support a common field, its adapter rejects the field rather than silently dropping it.
 
 Action-specific behavior is:
 
@@ -340,8 +340,8 @@ Action-specific behavior is:
 - Lambda accepts ordinary `LambdaFunction` and continues rejecting direct durable functions. It consumes the unambiguous frontier input by default; `inputs: false` explicitly requests no input. It has no default output, and a handler requesting outputs is responsible for uploading them.
 - `userParameters` and `userParametersString` are mutually exclusive.
 - S3 deploy requires one input, selected automatically only when unambiguous.
-- CloudFormation deploy requires one input artifact and `templatePath`. When `input` is omitted, Pawl selects the sole frontier artifact; omission is an ambiguity error when the frontier has multiple artifacts. `templateConfiguration.input` and `extraInputs` are artifact names that Pawl converts to AWS `ArtifactPath` and `Artifact` values.
-- CloudFormation permissions are an XOR: `adminPermissions: true` lets AWS CDK create its administrative role, while the default/non-admin path requires an explicit `deploymentRole` that the consumer has already granted. Pawl never creates an unusable zero-permission deployment role.
+- CloudFormation deploy requires one input artifact and `templatePath`. When `input` is omitted, Bawlt selects the sole frontier artifact; omission is an ambiguity error when the frontier has multiple artifacts. `templateConfiguration.input` and `extraInputs` are artifact names that Bawlt converts to AWS `ArtifactPath` and `Artifact` values.
+- CloudFormation permissions are an XOR: `adminPermissions: true` lets AWS CDK create its administrative role, while the default/non-admin path requires an explicit `deploymentRole` that the consumer has already granted. Bawlt never creates an unusable zero-permission deployment role.
 - CloudFormation creates an output only when `output.fileName` is present; `output.name` defaults through the artifact naming rule.
 - A custom action's effective name must agree with `action.actionProperties.actionName`. Custom actions with a non-default run order are rejected. Every declared custom input and output must already have a concrete, AWS-valid `artifactName`; unnamed custom artifacts are rejected before stage mutation because CDK names them too late for deterministic planning.
 
@@ -364,7 +364,7 @@ Artifact resolution is isolated in a pure planner. The construct maintains:
 - Artifact names are globally unique.
 - A CodeBuild action produces `<SanitizedActionName>Output` by default.
 - Default artifact names replace characters outside `[A-Za-z0-9_-]` with `-`, collapse and trim separators, and use the same fixed SHA-256 suffix rule when the result would exceed 100 characters. For example, `Build.App` produces `Build-AppOutput`.
-- Explicit artifact names must already satisfy AWS artifact-name constraints; Pawl does not rewrite them.
+- Explicit artifact names must already satisfy AWS artifact-name constraints; Bawlt does not rewrite them.
 - CodeBuild outputs can be renamed, expanded to multiple named outputs, or disabled explicitly. `outputs: []` is invalid; use `outputs: false` to disable output creation.
 - Lambda `inputs: []` is invalid; use `inputs: false` for no input. Lambda `outputs: []` is also invalid; omit `outputs` for no output. Lambda enforces AWS's maximum of five inputs and five outputs.
 - Actions that do not naturally produce artifacts do not receive synthetic outputs.
@@ -415,7 +415,7 @@ Additional rules:
 
 - `autoReviewer` is valid only for a CodeCommit source.
 - `onPullRequest: true` disables the native source trigger and always provisions the PR execution router.
-- Every PR-routed pipeline declares and receives the same six protected `PAWL_*` variables: provider, repository, request ID, generation, source revision, and destination revision.
+- Every PR-routed pipeline declares and receives the same six protected `BAWLT_*` variables: provider, repository, request ID, generation, source revision, and destination revision.
 - The router without AutoReviewer uses the same exact-revision transport and metadata contract, including deterministic client tokens; the variables remain execution metadata even when no bridge consumes them.
 - User variables are merged, and reserved-name collisions fail.
 - `team` and deployment `stage` are resolved from the same CDK context used by `BasicConstruct` tagging. `CodePipeline` neither accepts nor forwards duplicate overrides.
@@ -429,17 +429,17 @@ The AIReview injection is planned before the first stage is mutated, so an inval
 
 ## Flattened AWS properties
 
-Compatible AWS `PipelineProps` are forwarded directly when the underlying pipeline is created. Pawl reserves or normalizes only fields required for its invariants.
+Compatible AWS `PipelineProps` are forwarded directly when the underlying pipeline is created. Bawlt reserves or normalizes only fields required for its invariants.
 
 - `pipelineType` is always V2.
 - `stages` is omitted and rejected; fluent `.stage()` is the only user-stage API.
 - `triggers` is omitted and rejected in the CodeCommit-only release because the pinned AWS property supports only CodeStar Connections. `onPullRequest` is the sole CodeCommit trigger-mode property.
 - `variables` are merged by variable name.
 - `artifactBucket`, `pipelineName`, `role`, `executionMode`, and `restartExecutionOnUpdate` remain user-controlled.
-- With neither property, `pipelineNaming` defaults to Pawl naming.
+- With neither property, `pipelineNaming` defaults to Bawlt naming.
 - `pipelineName` alone is accepted as the explicit AWS name.
 - `pipelineNaming.mode: "cloudFormation"` cannot be combined with `pipelineName`.
-- `pipelineNaming.mode: "pawl"` cannot be combined with `pipelineName` because both own the physical name.
+- `pipelineNaming.mode: "bawlt"` cannot be combined with `pipelineName` because both own the physical name.
 - `pipelineNaming.mode: "explicit"` may be combined with `pipelineName` only when the two names are exactly equal; mismatches fail validation.
 - Existing coordination-name requirements for CloudFormation-owned names remain unchanged.
 - Existing cross-account and encryption constraints are validated rather than silently overridden.
@@ -493,7 +493,7 @@ The implementation should split the current large pipeline module into focused u
 - `pipeline/naming.ts` — AWS-compatible naming and collision rules
 - `pipeline/errors.ts` — stable typed errors
 
-Public definitions describe Pawl concepts. AWS SDK/CDK action-specific details remain inside adapters so artifact and validation logic can be tested without synthesizing a stack.
+Public definitions describe Bawlt concepts. AWS SDK/CDK action-specific details remain inside adapters so artifact and validation logic can be tested without synthesizing a stack.
 
 ## Migration
 
@@ -550,7 +550,7 @@ The migration mapping also includes:
 
 ## CLI integration
 
-`packages/cli` is part of the breaking migration, not a follow-up. The existing `pawl init codepipeline` generator currently emits constructor-level `source`, uses the old `autoReview` property, relies on the implicit default stage, and parses a `--pipeline-stage` value that it never consumes.
+`packages/cli` is part of the breaking migration, not a follow-up. The existing `bawlt init codepipeline` generator currently emits constructor-level `source`, uses the old `autoReview` property, relies on the implicit default stage, and parses a `--pipeline-stage` value that it never consumes.
 
 The generator must instead emit:
 
@@ -590,7 +590,7 @@ CLI requirements:
 - Generator tests assert the fluent source and Approval stage shape, conditional PR/reviewer properties, and absence of the old constructor source and `autoReview`.
 - A host-side integration test executes synthesis against generated output with local package resolution; emitting an unexecuted test file is not synthesis evidence.
 - CLI command tests assert that non-CodeCommit source values and the removed stage flag are rejected and that context values remain in generated `cdk.json`.
-- The separate `pawl init codecommit` command retains `autoReview`; that property belongs to the `CodeCommit` construct and is outside this rename.
+- The separate `bawlt init codecommit` command retains `autoReview`; that property belongs to the `CodeCommit` construct and is outside this rename.
 
 ## Testing strategy
 
@@ -639,7 +639,7 @@ CLI requirements:
 Existing durable-review tests must migrate without weakening assertions for:
 
 - exact source revisions and deterministic execution tokens;
-- protected Pawl variables;
+- protected Bawlt variables;
 - bridge action placement and sanitized parameters;
 - timeout bounds;
 - immutable callback precedence;
@@ -665,7 +665,7 @@ The LocalStack token remains environment-injected only into the container and ex
 
 - focused pipeline and durable-review suites;
 - broader `packages/lambda` and reviewer suites;
-- `@pawl/lambda` and `@pawl/cdk` builds;
+- `@bawlt/lambda` and `@bawlt/cdk` builds;
 - scoped Biome with zero errors; and
 - repository-wide failures reported separately when unrelated legacy debt remains.
 
@@ -683,7 +683,7 @@ Mitigation: schemas, names, actions, and artifact plans are validated before cre
 
 Mitigation: inference is allowed only with exactly one valid frontier artifact. Fan-out requires explicit downstream selection.
 
-### Flattened AWS props can conflict with Pawl invariants
+### Flattened AWS props can conflict with Bawlt invariants
 
 Mitigation: reserve V2 and protected variables, inventory upstream props, and reject conflicts rather than overriding silently.
 

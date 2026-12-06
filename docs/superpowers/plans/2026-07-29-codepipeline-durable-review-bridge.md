@@ -4,14 +4,14 @@
 
 **Goal:** Replace the invalid direct CodePipeline-to-durable-Lambda `AIReview` action with an ordinary bridge Lambda, persisted review outcomes, and an idempotent reconciler that completes CodePipeline jobs.
 
-**Architecture:** PR-gated CodeCommit events start both the durable reviewer and an exact-revision CodePipeline execution with Pawl pipeline variables. The `AIReview` Lambda action invokes a non-durable bridge that registers the job; a central reconciler observes jobs and review outcomes, then calls `PutJobSuccessResult` or `PutJobFailureResult` with immutable intent and lease-based redrive.
+**Architecture:** PR-gated CodeCommit events start both the durable reviewer and an exact-revision CodePipeline execution with Bawlt pipeline variables. The `AIReview` Lambda action invokes a non-durable bridge that registers the job; a central reconciler observes jobs and review outcomes, then calls `PutJobSuccessResult` or `PutJobFailureResult` with immutable intent and lease-based redrive.
 
 **Tech Stack:** TypeScript, Bun test, Zod, AWS CDK v2, AWS Lambda Powertools, AWS SDK v3 (`@aws-sdk/client-codepipeline` runtime dependency), DynamoDB single-table records + GSIs, EventBridge scheduled rule, Testcontainers + LocalStack.
 
 ## Completion status (verified 2026-07-31)
 
 - **52 of 52 plan steps complete.** The expanded focused bridge suite passes 142 tests, the broader reviewer/Lambda/CodePipeline suite passes 310 tests, and the scoped Biome gate reports no issues.
-- `@pawl/lambda` and `@pawl/cdk` builds pass.
+- `@bawlt/lambda` and `@bawlt/cdk` builds pass.
 - The CodePipeline integration suite runs against LocalStack through `@testcontainers/localstack`; 10 integration tests pass with the authentication token loaded from AWS SSM Parameter Store and injected only into the container.
 - Real-AWS exact-revision validation was performed. The bridge recovered generation 1 to generation 2, started exactly one pipeline execution/job, and completed `AIReview` with the documented terminal `TimedOut` result after the durable reviewer failed to record an outcome.
 - The reviewed timeout safety contract is 5–15 minutes with a 15-minute default/maximum, keeping bridge reconciliation below CodePipeline's 20-minute no-reply watchdog.
@@ -27,7 +27,7 @@
 - `packages/lambda/index.ts` — export `useCodePipelineHandler` and public event types.
 - `packages/lambda/tests/codepipeline-handler.test.ts` — wrapper metadata/logging test.
 - `packages/cdk/package.json` — move `@aws-sdk/client-codepipeline` from dev dependency to runtime dependency; do **not** add `@aws-sdk/client-scheduler`.
-- `packages/cdk/src/dynamodb-table.ts` — add Zod-validated GSI support to Pawl `DynamoDbTable`.
+- `packages/cdk/src/dynamodb-table.ts` — add Zod-validated GSI support to Bawlt `DynamoDbTable`.
 - `packages/cdk/src/codepipeline.ts` — inject bridge action, pipeline variables, static reconciler rule, timeout validation, and grants; remove durable Lambda proxy for `AIReview`.
 - `packages/cdk/src/codecommit-auto-reviewer.ts` — create bridge/reconciler handlers and pass pipeline coordination env/config when used by `CodePipeline`.
 - `packages/cdk/src/reviewer/handlers/router.ts` — replace pipeline placeholders with production adapters and exact-revision PR-gated pipeline start.
@@ -54,13 +54,13 @@
 ## Important constraints
 
 - Do not modify unrelated user changes currently present in `AGENTS.md` or `packages/cdk/tests/codepipeline.test.ts` beyond the planned CodePipeline test edits.
-- Use Pawl constructs and handler wrappers where public abstractions exist.
+- Use Bawlt constructs and handler wrappers where public abstractions exist.
 - No raw `aws-cdk-lib` imports in consumer/example stack files; tests may use CDK assertions.
 - No `any`; use Zod, `unknown`, and narrowing.
 - Do not store or log artifact credentials, raw CodePipeline events, raw user parameters, prompts, diffs, comments, or model output.
 - Do not add `@aws-sdk/client-scheduler`; the approved design uses a static EventBridge rule.
 
-## Task 1: `@pawl/lambda` CodePipeline handler wrapper
+## Task 1: `@bawlt/lambda` CodePipeline handler wrapper
 
 **Files:**
 - Create: `packages/lambda/src/codepipeline-handler.ts`
@@ -114,7 +114,7 @@
 - [x] **Step 1: Write failing schema/transition tests**
 
   Tests must cover:
-  - parsing sanitized `UserParameters` with `pipelineExecutionId`, static pipeline/stage/action, and six `PAWL_*` values;
+  - parsing sanitized `UserParameters` with `pipelineExecutionId`, static pipeline/stage/action, and six `BAWLT_*` values;
   - rejecting raw/extra fields;
   - job states `PENDING`, `COMPLETING`, `SUCCEEDED`, `FAILED`;
   - immutable intent precedence: existing intent > superseded > outcome > merge/close > timeout > no candidate;
@@ -278,7 +278,7 @@
 
 - [x] **Step 1: Write failing bridge tests**
 
-  Cover documented CodePipeline envelopes, expanded Pawl user parameters, invalid payload with job ID, invalid payload without job ID, no raw credential persistence, and async reconciler invocation.
+  Cover documented CodePipeline envelopes, expanded Bawlt user parameters, invalid payload with job ID, invalid payload without job ID, no raw credential persistence, and async reconciler invocation.
 
 - [x] **Step 2: Implement bridge handler**
 
@@ -393,7 +393,7 @@
   Cover:
   - pipeline declares six variables;
   - PR-gated auto-review injects `AIReview` targeting bridge function name, not durable ARN/`$LATEST`;
-  - user parameters contain only execution ID and Pawl variable references;
+  - user parameters contain only execution ID and Bawlt variable references;
   - bridge/reconciler Lambdas and one-minute EventBridge rule synthesize;
   - state table has GSI1/GSI2;
   - timeout validation default/accept/reject cases;
@@ -452,8 +452,8 @@
 
   ```bash
   bunx biome check packages/lambda packages/cdk/src packages/cdk/tests
-  bun run --filter '@pawl/lambda' build
-  bun run --filter '@pawl/cdk' build
+  bun run --filter '@bawlt/lambda' build
+  bun run --filter '@bawlt/cdk' build
   ```
   Expected: pass, except note any pre-existing TypeScript 6/rootDir issue if still present and unchanged.
 

@@ -33,23 +33,23 @@ export function renderMermaidToTerminal(mermaidCode: string): string {
 	}
 }
 
-/** Read .pawl/plan.md from cwd, extract mermaid diagram(s), render as ASCII. */
+/** Read .bawlt/plan.md from cwd, extract mermaid diagram(s), render as ASCII. */
 export async function renderPlanDiagram(
 	cwd: string,
 	exec: (cmd: string, args: string[]) => Promise<{ stdout: string }>,
 ): Promise<string> {
 	try {
-		const { stdout } = await exec("cat", [`${cwd}/.pawl/plan.md`]);
+		const { stdout } = await exec("cat", [`${cwd}/.bawlt/plan.md`]);
 		const code = extractMermaidCode(stdout);
 		if (!code) {
 			return (
-				"No Mermaid diagram found in .pawl/plan.md.\n\n" +
+				"No Mermaid diagram found in .bawlt/plan.md.\n\n" +
 				"The agent may not have included a Mermaid diagram in the plan. " +
 				"Ask the agent to add one, then run /architecture again."
 			);
 		}
 		return renderMermaidToTerminal(code);
 	} catch {
-		return "No .pawl/plan.md found. Run /plan first to generate an infrastructure plan.";
+		return "No .bawlt/plan.md found. Run /plan first to generate an infrastructure plan.";
 	}
 }

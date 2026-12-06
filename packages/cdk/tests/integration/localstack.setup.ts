@@ -50,8 +50,8 @@ export function createLocalStackChildEnv(
 
 	const url = new URL(config.endpoint);
 	Object.assign(env, {
-		PAWL_CDK_SYNTH: "1",
-		PAWL_CDK_CONTEXT: JSON.stringify(config.cdkContext),
+		BAWLT_CDK_SYNTH: "1",
+		BAWLT_CDK_CONTEXT: JSON.stringify(config.cdkContext),
 		AWS_DEFAULT_REGION: "us-east-1",
 		AWS_ACCESS_KEY_ID: "test",
 		AWS_SECRET_ACCESS_KEY: "test",

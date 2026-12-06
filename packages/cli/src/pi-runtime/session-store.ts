@@ -5,9 +5,9 @@ import { lstat, open, readFile, truncate, unlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
 import {
-	ensurePawlSubdirectory,
-	protectPawlLocalFiles,
-} from "../pawl-local-files";
+	ensureBawltSubdirectory,
+	protectBawltLocalFiles,
+} from "../bawlt-local-files";
 import {
 	CODEC_VERSION,
 	encodeHeaderLine,
@@ -232,12 +232,12 @@ async function buildStore(
 			};
 		});
 
-	const pawlDirectory = resolve(metadata.projectPath, ".pawl");
-	const sessionsDirectory = await ensurePawlSubdirectory(
-		pawlDirectory,
+	const bawltDirectory = resolve(metadata.projectPath, ".bawlt");
+	const sessionsDirectory = await ensureBawltSubdirectory(
+		bawltDirectory,
 		"sessions",
 	);
-	await protectPawlLocalFiles(pawlDirectory);
+	await protectBawltLocalFiles(bawltDirectory);
 	const path = join(sessionsDirectory, sessionFileName(metadata.sessionId));
 	const lockPath = join(sessionsDirectory, lockFileName(metadata.sessionId));
 

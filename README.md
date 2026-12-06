@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="./docs/src/assets/pawl-logo.png" alt="pawl logo" width="200" />
+<img src="./docs/src/assets/bawlt-logo.png" alt="bawlt logo" width="200" />
 
 Opinionated CDK constructs, Lambda handler wrappers, and an AI-powered infrastructure CLI.
 
-[![CI](https://github.com/jolo-dev/pawl/actions/workflows/ci.yml/badge.svg)](https://github.com/jolo-dev/pawl/actions/workflows/ci.yml)
+[![CI](https://github.com/jolo-dev/bawlt/actions/workflows/ci.yml/badge.svg)](https://github.com/jolo-dev/bawlt/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-green.svg)](https://nodejs.org/)
 [![Bun](https://img.shields.io/badge/Bun-latest-f472b6.svg)](https://bun.sh/)
@@ -17,13 +17,24 @@ Opinionated CDK constructs, Lambda handler wrappers, and an AI-powered infrastru
 
 ---
 
-pawl (pronounced *pɔːl*) is a TypeScript monorepo that provides building blocks for deploying AWS services correctly. Instead of wiring together `aws-cdk-lib`, Powertools, IAM policies, and compliance rules yourself, you use pawl's constructs and handlers — they include best practices by default.
+bawlt is a TypeScript monorepo that provides building blocks for deploying AWS services correctly. Instead of wiring together `aws-cdk-lib`, Powertools, IAM policies, and compliance rules yourself, you use bawlt's constructs and handlers — they include best practices by default.
 
-## Why pawl?
+## Renaming an existing project
 
-Building AWS infrastructure with CDK means juggling dozens of packages, wiring up observability manually, remembering compliance rules, and repeating boilerplate across every project. pawl solves this:
+This is a breaking rename across the workspace:
 
-| Problem | Without pawl | With pawl |
+- Update package imports and dependencies to `@bawlt/cdk`, `@bawlt/lambda`, `@bawlt/agentcore`, and `@bawlt/cli`, then reinstall dependencies.
+- Use `bawlt` in documented CLI invocations and `BAWLT_*` for CLI environment variables.
+- Move existing local configuration to `.bawlt/` before running the renamed CLI. Preserve file permissions and private ignore rules; settings and sessions are not migrated automatically. Never commit private settings, sessions, or artifacts.
+- Review `cdk diff` before deploying: renamed log-group paths, build environment variables, and other infrastructure identifiers may require updates or resource replacement. This source rename does not migrate deployed AWS resources.
+
+Package publication and the GitHub repository rename are separate release operations; this change does not perform them.
+
+## Why bawlt?
+
+Building AWS infrastructure with CDK means juggling dozens of packages, wiring up observability manually, remembering compliance rules, and repeating boilerplate across every project. bawlt solves this:
+
+| Problem | Without bawlt | With bawlt |
 |---------|-------------|-----------|
 | **Observability** | Manually configure Logger, Tracer, Metrics per Lambda | Automatic — every handler gets Powertools wired in |
 | **Compliance** | Hope you remembered encryption, VPC, and IAM least-privilege | Constructs pass cdk-nag out of the box |
@@ -45,7 +56,7 @@ Available constructs: `ApiGateway`, `LambdaFunction`, `EventBridge`, `Sqs`, `Dyn
 
 ### ⚡ Battery-Included Lambda Handlers
 
-Every handler created with `@pawl/lambda` automatically includes:
+Every handler created with `@bawlt/lambda` automatically includes:
 - **[Logger](https://docs.powertools.aws.dev/lambda/typescript/latest/core/logger/)** — Structured JSON logging with correlation IDs
 - **[Tracer](https://docs.powertools.aws.dev/lambda/typescript/latest/core/tracer/)** — AWS X-Ray tracing with automatic segment capture
 - **Hook system** — `addBeforeHook`, `addAfterHook`, `addErrorHook` for cross-cutting concerns
@@ -83,7 +94,7 @@ Full local testing with [MiniStack](https://www.ministack.org/) (free, open-sour
 
 ## Lambda runtime
 
-Pawl's `LambdaFunction` and `DurableLambdaFunction` deploy **Node.js 24.x on ARM64** and bundle TypeScript as ESM targeting Node 24. API handlers, event consumers, pipeline/reviewer functions, local stacks, and scaffolded projects inherit this default. CDK-generated Lambda helpers are also verified on Node.js 24.
+Bawlt's `LambdaFunction` and `DurableLambdaFunction` deploy **Node.js 24.x on ARM64** and bundle TypeScript as ESM targeting Node 24. API handlers, event consumers, pipeline/reviewer functions, local stacks, and scaffolded projects inherit this default. CDK-generated Lambda helpers are also verified on Node.js 24.
 
 Re-synthesize and deploy existing stacks to apply the runtime change. Rebuild any native dependencies for Node.js 24 and ARM64. AgentCore is a separate service and continues to use its Node 22 runtime.
 
@@ -91,10 +102,10 @@ Re-synthesize and deploy existing stacks to apply the runtime change. Rebuild an
 
 ```mermaid
 graph LR
-    subgraph "pawl monorepo"
-        CDK["@pawl/cdk<br/>CDK Constructs"]
-        Lambda["@pawl/lambda<br/>Handler Wrappers"]
-        CLI["pawl CLI<br/>AI Infrastructure Agent"]
+    subgraph "bawlt monorepo"
+        CDK["@bawlt/cdk<br/>CDK Constructs"]
+        Lambda["@bawlt/lambda<br/>Handler Wrappers"]
+        CLI["bawlt CLI<br/>AI Infrastructure Agent"]
     end
 
     CDK -->|uses| Lambda
@@ -113,8 +124,8 @@ graph LR
 
 | Package | Description |
 |---------|-------------|
-| [`@pawl/cdk`](./packages/cdk/) | Opinionated CDK constructs with built-in compliance, IAM, alarms, and tags |
-| [`@pawl/lambda`](./packages/lambda/) | Typed Lambda handler wrappers with Powertools (Logger, Tracer, Metrics) |
+| [`@bawlt/cdk`](./packages/cdk/) | Opinionated CDK constructs with built-in compliance, IAM, alarms, and tags |
+| [`@bawlt/lambda`](./packages/lambda/) | Typed Lambda handler wrappers with Powertools (Logger, Tracer, Metrics) |
 | [`cli`](./packages/cli/) | AI-powered infrastructure CLI using Amazon Bedrock |
 
 ## Quick Start
@@ -129,8 +140,8 @@ graph LR
 
 ```bash
 # Clone and install
-git clone https://github.com/jolo-dev/pawl.git
-cd pawl
+git clone https://github.com/jolo-dev/bawlt.git
+cd bawlt
 bun install
 ```
 
@@ -153,7 +164,7 @@ bun run lint:fix      # Auto-fix
 ### CDK Constructs
 
 ```typescript
-import { ApiGateway, LambdaFunction } from "@pawl/cdk";
+import { ApiGateway, LambdaFunction } from "@bawlt/cdk";
 
 const fn = new LambdaFunction(stack, "Handler", {
   entry: "./src/handler.ts",
@@ -168,7 +179,7 @@ new ApiGateway(stack, "Api", {
 ### Lambda Handlers
 
 ```typescript
-import { useApiHandler } from "@pawl/lambda";
+import { useApiHandler } from "@bawlt/lambda";
 
 export const handler = useApiHandler("my-service", async (event, logger) => {
   logger.info("Request received");
@@ -190,7 +201,7 @@ The CLI connects to Amazon Bedrock, lets you select a model, and provides an int
 
 ## Local Development
 
-pawl uses [MiniStack](https://www.ministack.org/) for local AWS testing:
+bawlt uses [MiniStack](https://www.ministack.org/) for local AWS testing:
 
 ```bash
 cd example/some-service
@@ -201,7 +212,7 @@ See the [example service](./example/some-service/) for a complete working setup.
 
 ## Documentation
 
-Full documentation is available at the [pawl docs site](./docs/), built with Astro Starlight and auto-generated API references via TypeDoc.
+Full documentation is available at the [bawlt docs site](./docs/), built with Astro Starlight and auto-generated API references via TypeDoc.
 
 ```bash
 cd docs

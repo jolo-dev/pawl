@@ -596,7 +596,7 @@ describe("runStartup", () => {
 			expect(flow.saves).toEqual([refreshed]);
 			expect(flow.current()).toEqual(initial);
 			expect(flow.notices.at(-1)).toContain(
-				"Could not save .pawl/settings.json:",
+				"Could not save .bawlt/settings.json:",
 			);
 			expect(flow.notices.at(-1)).toContain(
 				error instanceof Error ? error.message : error,
@@ -633,9 +633,9 @@ describe("runStartup project-file integration", () => {
 	});
 
 	async function project(contents?: string) {
-		const directory = await mkdtemp(join(tmpdir(), "pawl-startup-"));
+		const directory = await mkdtemp(join(tmpdir(), "bawlt-startup-"));
 		directories.push(directory);
-		const settingsDirectory = join(directory, ".pawl");
+		const settingsDirectory = join(directory, ".bawlt");
 		await mkdir(settingsDirectory);
 		await writeFile(join(settingsDirectory, "plan.md"), "Keep this plan.\n");
 		if (contents !== undefined)
@@ -765,7 +765,7 @@ describe("runStartup project-file integration", () => {
 		);
 		const startup = source.indexOf("const outcome = await runStartup");
 		const guard = source.indexOf("if (!outcome.ok)");
-		const launch = source.indexOf("const server = await startPawlServer");
+		const launch = source.indexOf("const server = await startBawltServer");
 		const renderer = source.indexOf("const renderer = await createCliRenderer");
 		expect(startup).toBeLessThan(guard);
 		expect(guard).toBeLessThan(launch);

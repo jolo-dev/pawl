@@ -48,7 +48,7 @@ describe("lambda scanner", () => {
 		send?.mockRestore();
 	});
 
-	it("reports each function with its arn and pawl tags", async () => {
+	it("reports each function with its arn and bawlt tags", async () => {
 		client = new LambdaClient({ region: "eu-central-1" });
 		send = mockSend(LambdaClient);
 		send.mockImplementation(
@@ -121,7 +121,7 @@ describe("lambda scanner", () => {
 		const resources = await createLambdaScanner(client).scan();
 
 		// Tags are an enhancement, not the identity: losing them must not lose
-		// the resource, because pawl pins the name.
+		// the resource, because bawlt pins the name.
 		expect(resources).toHaveLength(1);
 		expect(resources[0]?.tags).toEqual({});
 	});

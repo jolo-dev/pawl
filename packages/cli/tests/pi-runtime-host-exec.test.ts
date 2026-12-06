@@ -41,7 +41,7 @@ const FIXTURE = join(import.meta.dir, "fixtures/host-exec-fixture.cjs");
 
 const directories: string[] = [];
 const scratch = () => {
-	const path = mkdtempSync(join(tmpdir(), "pawl-host-exec-test-"));
+	const path = mkdtempSync(join(tmpdir(), "bawlt-host-exec-test-"));
 	directories.push(path);
 	return path;
 };
@@ -190,10 +190,10 @@ describe("createControlledExec", () => {
 		);
 		const result = await exec.run({
 			command: process.execPath,
-			args: fixtureArgs("echo", "pawl-stdout"),
+			args: fixtureArgs("echo", "bawlt-stdout"),
 		});
 		expect(result.exitCode).toBe(0);
-		expect(result.stdout).toContain("pawl-stdout");
+		expect(result.stdout).toContain("bawlt-stdout");
 		expect(result.stderr).toBe("");
 		expect(result.stdoutTruncated).toBe(false);
 		expect(result.stderrTruncated).toBe(false);
@@ -603,7 +603,7 @@ describe("createControlledExec", () => {
 		const exec = createControlledExec(context, policy());
 		await expect(
 			exec.run({
-				command: "definitely-missing-pawl-fixture-binary",
+				command: "definitely-missing-bawlt-fixture-binary",
 				args: [],
 			}),
 		).rejects.toThrow(/ENOENT|spawn|not found/i);
@@ -639,7 +639,7 @@ describe("createControlledExec", () => {
 		}
 		expect(error).toBeInstanceOf(Error);
 		const message = (error as Error).message;
-		expect(message).toContain("pawl-checked-aws-");
+		expect(message).toContain("bawlt-checked-aws-");
 		expect(message).not.toContain("selected-secret");
 		expect(message).not.toContain("selected-key");
 	});

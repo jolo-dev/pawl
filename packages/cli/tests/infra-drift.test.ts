@@ -8,7 +8,7 @@ import {
 const synth = (
 	over: Partial<SynthesizedResource> = {},
 ): SynthesizedResource => ({
-	stackName: "PawlStack",
+	stackName: "BawltStack",
 	logicalId: "MyApiLambdaFunction1A2B3C",
 	resourceKind: "AWS::Lambda::Function",
 	...over,
@@ -32,7 +32,7 @@ describe("classifyDrift", () => {
 			synthesized: [synth({ physicalName: "platform-dev-myapi-lambda" })],
 			deployed: [
 				deployed({
-					stackName: "PawlStack",
+					stackName: "BawltStack",
 					logicalId: "MyApiLambdaFunction1A2B3C",
 				}),
 			],
@@ -54,7 +54,7 @@ describe("classifyDrift", () => {
 			synthesized: [byName, byLogicalId],
 			deployed: [
 				deployed({
-					stackName: "PawlStack",
+					stackName: "BawltStack",
 					logicalId: "MyApiLambdaFunction1A2B3C",
 				}),
 			],
@@ -102,7 +102,7 @@ describe("classifyDrift", () => {
 		expect(entries[0]?.basis).toBe("none");
 	});
 
-	test("reports a pawl-looking resource with no counterpart as foreign", () => {
+	test("reports a bawlt-looking resource with no counterpart as foreign", () => {
 		const entries = classifyDrift({
 			synthesized: [],
 			deployed: [deployed({ physicalName: "platform-dev-otherapi-lambda" })],
@@ -113,7 +113,7 @@ describe("classifyDrift", () => {
 		expect(entries[0]?.provenance?.constructId).toBe("otherapi");
 	});
 
-	test("treats pawl tags alone as foreign provenance", () => {
+	test("treats bawlt tags alone as foreign provenance", () => {
 		const entries = classifyDrift({
 			synthesized: [],
 			deployed: [
@@ -147,7 +147,7 @@ describe("classifyDrift", () => {
 			deployed: [deployed({ physicalName: "platform-dev-myapi-lambda" })],
 		});
 
-		// Consumers ask "is this already pawl's?" and must get the same answer
+		// Consumers ask "is this already bawlt's?" and must get the same answer
 		// whether or not the resource happened to match a synthesized counterpart.
 		expect(entries[0]?.status).toBe("matched");
 		expect(entries[0]?.provenance?.constructId).toBe("myapi");
@@ -185,7 +185,7 @@ describe("classifyDrift", () => {
 			],
 		});
 
-		// The resource still carries Pawl provenance from its name, so it is
+		// The resource still carries Bawlt provenance from its name, so it is
 		// reported as foreign rather than silently ignored.
 		expect(entries.map((e) => e.status).sort()).toEqual([
 			"foreign",

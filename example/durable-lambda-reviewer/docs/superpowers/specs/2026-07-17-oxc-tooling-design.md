@@ -2,7 +2,7 @@
 
 ## Goal
 
-Use Oxlint and Oxfmt as the durable-lambda-reviewer app's checked-in linting and formatting tools. Pawl's existing Biome tooling is out of scope.
+Use Oxlint and Oxfmt as the durable-lambda-reviewer app's checked-in linting and formatting tools. Bawlt's existing Biome tooling is out of scope.
 
 ## Current State
 
@@ -36,7 +36,7 @@ The migration is complete when:
 5. `bun install --frozen-lockfile` reports no lockfile changes.
 6. `git diff --check` passes.
 7. A final app diff review confirms every source-file change is an intended lint or format correction with no behavior change.
-8. Pawl's HEAD and tracked-file status remain unchanged from the pre-migration snapshot; no `../pawl` file is part of the app diff.
+8. Bawlt's HEAD and tracked-file status remain unchanged from the pre-migration snapshot; no `../bawlt` file is part of the app diff.
 9. No ESLint or Prettier dependencies, configurations, ignore files, or package-script references remain in the app.
 
 ## References

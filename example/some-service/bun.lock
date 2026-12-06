@@ -5,8 +5,8 @@
     "": {
       "name": "device-data-ingestion-service",
       "devDependencies": {
-        "@pawl/cdk": "../../packages/cdk",
-        "@pawl/lambda": "../../packages/lambda",
+        "@bawlt/cdk": "../../packages/cdk",
+        "@bawlt/lambda": "../../packages/lambda",
         "@testcontainers/localstack": "^11.11.0",
         "aws-cdk-local": "^3.0.1",
         "cdk-booster": "^1.2.4",
@@ -24,9 +24,9 @@
 
     "@js-sdsl/ordered-map": ["@js-sdsl/ordered-map@4.4.2", "", {}, "sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw=="],
 
-    "@pawl/cdk": ["@pawl/cdk@file:../../packages/cdk", {}],
+    "@bawlt/cdk": ["@bawlt/cdk@file:../../packages/cdk", {}],
 
-    "@pawl/lambda": ["@pawl/lambda@file:../../packages/lambda", {}],
+    "@bawlt/lambda": ["@bawlt/lambda@file:../../packages/lambda", {}],
 
     "@pkgjs/parseargs": ["@pkgjs/parseargs@0.11.0", "", {}, "sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg=="],
 

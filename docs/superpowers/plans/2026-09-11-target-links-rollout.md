@@ -2,7 +2,7 @@
 
 > **For agentic workers:** Use test-driven implementation and independent review. Do not commit, stage, install dependencies or modify infrastructure code/diagram sources. Steps use checkbox (`- [ ]`) syntax.
 
-**Goal:** Extend the approved ApiGateway supported-target link interaction to every Pawl construct whose code declares an explicit relationship to other Pawl construct classes.
+**Goal:** Extend the approved ApiGateway supported-target link interaction to every Bawlt construct whose code declares an explicit relationship to other Bawlt construct classes.
 
 **Architecture:** Generalize the pilot's single-entry, hardcoded link constant into a small allowlisted registry keyed by owning class, and let the chooser carry non-linked entries for relationships that are imported CDK interfaces or plain names. Generation-time identity and runtime activation behavior stay exactly as reviewed in the pilot.
 
@@ -15,15 +15,15 @@ This plan **extends** the reviewed pilot; it does not redesign it. Read these fi
 - Pattern, safety model, interaction/a11y contract and verification contract: `docs/superpowers/plans/2026-09-10-apigateway-target-links.md`
 - Settled terminology (`supported target type` vs `configured target`): `CONTEXT.md`
 - Ownership-diagram conventions: `docs/analysis/cdk-diagram-audit.md`
-- Pilot evidence and recovered runner: `/Users/jolo/.pi/agent/subagent-evidence/pawl-target-links-recovery-b8036577/`
+- Pilot evidence and recovered runner: `/Users/jolo/.pi/agent/subagent-evidence/bawlt-target-links-recovery-b8036577/`
 
 ## User-confirmed rollout scope
 
 Confirmed with "yes to all recommendations":
 
-1. **Constructs in scope** (Pawl-class relationships only): `ApiGatewayV1`, `EventBridge`, `Sqs`, `CodePipeline` — plus the existing `ApiGateway`. `LambdaFunction` (`events` / `onSuccess` / `onFailure`) and `ApiDestination` (endpoint URL) relate only to imported CDK interfaces and are **out of scope**.
+1. **Constructs in scope** (Bawlt-class relationships only): `ApiGatewayV1`, `EventBridge`, `Sqs`, `CodePipeline` — plus the existing `ApiGateway`. `LambdaFunction` (`events` / `onSuccess` / `onFailure`) and `ApiDestination` (endpoint URL) relate only to imported CDK interfaces and are **out of scope**.
 2. **Affordance placement**: attach the interaction to the node that already summarizes the relationship. Do **not** add new resource nodes or edges; the ownership-only diagram content must not change.
-3. **Mixed relationships**: link only Pawl classes; represent imported CDK interfaces and plain names as non-linked text entries inside the same chooser so the list stays honest.
+3. **Mixed relationships**: link only Bawlt classes; represent imported CDK interfaces and plain names as non-linked text entries inside the same chooser so the list stays honest.
 
 ### Registry rows (verify each against source before implementing; guard with a source-drift test)
 
@@ -31,11 +31,11 @@ Confirmed with "yes to all recommendations":
 | --- | --- | --- | --- |
 | `ApiGateway` | `routes` ("Routes and integrations") | `LambdaFunction`, `EventBridge` | — (already shipped) |
 | `ApiGatewayV1` | `routes` ("Routes and integrations") | `LambdaFunction` (single ⇒ direct anchor) | — |
-| `EventBridge` | `rules` ("Rules and target bindings") | `LambdaFunction`, `ApiDestination`, `Sqs`, `EventBridge` | `EventPipe` — not a Pawl class: a supplied source/target-bus pair that creates the separate `pipe` node, not a rule on this bus |
+| `EventBridge` | `rules` ("Rules and target bindings") | `LambdaFunction`, `ApiDestination`, `Sqs`, `EventBridge` | `EventPipe` — not a Bawlt class: a supplied source/target-bus pair that creates the separate `pipe` node, not a rule on this bus |
 | `Sqs` | `mapping` ("Event source mapping batch 10") | `LambdaFunction` (single ⇒ direct anchor) | — |
 | `CodePipeline` | `actions` ("Configured stages and actions") | `CodeBuildProject`, `LambdaFunction` | `IBucket` (artifact and S3 deploy buckets), `IKey` (S3 deploy encryption key), `IRole` (action and CloudFormation deployment roles), `ITopic` (approval notification topic), `IAction` (custom action), `stackName` (CloudFormation deployment stack name) |
 
-Derive each row from the real type union (e.g. `EventTarget`, `SqsProps.fn`, `PipelineActionDefinition`) and keep relative hrefs consistent with real generated routes. All five verified: `../lambdafunction/`, `../eventbridge/`, `../apidestination/`, `../sqs/`, `../codebuildproject/` (each corresponds to a generated `docs/…/cdk/classes/<Class>.md` page and is asserted by the test). **Deliberately excluded Pawl-class relationships** (structurally similar, deliberately out of the confirmed five-owner scope): `DynamoDbTableWithStreams.lambdaFunction` and `CodeCommit.router`.
+Derive each row from the real type union (e.g. `EventTarget`, `SqsProps.fn`, `PipelineActionDefinition`) and keep relative hrefs consistent with real generated routes. All five verified: `../lambdafunction/`, `../eventbridge/`, `../apidestination/`, `../sqs/`, `../codebuildproject/` (each corresponds to a generated `docs/…/cdk/classes/<Class>.md` page and is asserted by the test). **Deliberately excluded Bawlt-class relationships** (structurally similar, deliberately out of the confirmed five-owner scope): `DynamoDbTableWithStreams.lambdaFunction` and `CodeCommit.router`.
 
 ## Required changes
 
@@ -58,10 +58,10 @@ Derive each row from the real type union (e.g. `EventTarget`, `SqsProps.fn`, `Pi
 Every material preflight finding was resolved inside the confirmed five-owner scope; nothing was reopened.
 
 1. **P0 — the delivered `CodePipeline: no pilot metadata or interactive nodes` check contradicted the new row.** Resolved by adapting that single check (pilot precedent): the non-interactive walk now runs `ApiGateway`, `AgentCore`, `AuthoritativeRevisionArbitrationExhaustedError` with the same call sites. `AgentCore` is still non-interactive, so the walk keeps its purpose. Five pilot labels are mechanically renamed `CodePipeline…` → `AgentCore…`; the sixth (`CodePipeline: delivered viewer ready`) is still emitted by the new rollout coverage. Retention is recomputed by machine, not by hand.
-2. **P1 — EventBridge misattribution of `EventPipe`.** Confirmed: only the four class branches call `createRule`; an `EventPipe`-shaped target creates the separate `pipe` node via `new Pipe(...)` (`packages/cdk/src/eventbridge.ts:164-169`). Kept as a non-linked entry (the union member is real and not a Pawl class) but reworded to `supplied source and target bus create an independent Pipe, not a rule on this bus`, and moved out of the supported-target framing into the labelled **Supplied values** group.
+2. **P1 — EventBridge misattribution of `EventPipe`.** Confirmed: only the four class branches call `createRule`; an `EventPipe`-shaped target creates the separate `pipe` node via `new Pipe(...)` (`packages/cdk/src/eventbridge.ts:164-169`). Kept as a non-linked entry (the union member is real and not a Bawlt class) but reworded to `supplied source and target bus create an independent Pipe, not a rule on this bus`, and moved out of the supported-target framing into the labelled **Supplied values** group.
 3. **P1 — the hardcoded `targets.length > 2` cap would silently disable the four-target EventBridge row.** Replaced with `value.targets.length > row.targets.length`, derived from the selected row. Unit cardinality now covers 0/1/2/3/4 on the EventBridge row and an over-long/foreign-target rejection.
 4. **P1 — the multi-target accessible label was hardcoded to ApiGateway's caption.** The registry row carries `caption` (the authored node label) and the trigger announces `` `${caption}: supported targets` ``, which is byte-identical to the pilot for `ApiGateway`.
-5. **P2 — scope framing.** The Goal and exclusion list now name `DynamoDbTableWithStreams.lambdaFunction` and `CodeCommit.router` as deliberately excluded Pawl-class relationships, so the completeness claim stays bounded to the confirmed five owners.
+5. **P2 — scope framing.** The Goal and exclusion list now name `DynamoDbTableWithStreams.lambdaFunction` and `CodeCommit.router` as deliberately excluded Bawlt-class relationships, so the completeness claim stays bounded to the confirmed five owners.
 6. **P2 — registry row shape.** Documented and implemented as `{ owner, source, pagePath, node, caption, targets, unlinked? }`, with `owner` the serialized field, `source` the plugin's identity check, `targets` the linked allowlist and `unlinked` the supplied-value allowlist.
 7. **P2 — href placeholder.** `../apidesignation` replaced by the verified `../apidestination/`; every href is now asserted against a real generated class page.
 8. **P2 — CodePipeline supplied set was incomplete against the plan's own honesty contract.** The set is now exhaustive against the union member properties: `IBucket`, `IKey`, `IRole`, `ITopic`, `IAction` (the imported CDK interface receivers) and `stackName` (a plain name). A drift test derives the interface set from the real union instead of restating it.
@@ -97,14 +97,14 @@ Implemented on top of the approved pilot, following TDD. **All green:** 18/18 fo
 | --- | --- |
 | `rtk python3 …/snapshot.py` | 665 Git-visible paths, 662 content-snapshotted, 3 non-file entries, HEAD `f406884…`, nothing staged. `fresh-before.json`, `fresh-non-file supplement`, `fresh-before-tracked.diff`. |
 | `rtk bun test docs/tests/mermaid-viewer.test.ts` (red) | **8 pass / 10 expected failures** — missing registry, missing `parseTargetEntry`, missing per-owner drift coverage. `unit-red.log`. |
-| `PAWL_BROWSER_DIR=…/red rtk bun docs/tests/mermaid-viewer.browser.mjs` (red) | 323 checks pass, then the expected assertion failure `ApiGatewayV1: delivered page carries only its own allowlisted metadata`. `browser-red.log`, `red/results.json`. |
+| `BAWLT_BROWSER_DIR=…/red rtk bun docs/tests/mermaid-viewer.browser.mjs` (red) | 323 checks pass, then the expected assertion failure `ApiGatewayV1: delivered page carries only its own allowlisted metadata`. `browser-red.log`, `red/results.json`. |
 | `rtk bun test docs/tests/mermaid-viewer.test.ts packages/cdk/tests/documentation-diagrams.test.ts` | **80 pass, 0 fail, 1179 expectations**. `focused-tests.log`. |
 | `rtk bun lint` | **300 files checked, zero errors, no fixes.** `lint.log`. |
 | `cd docs && rtk bun run build --base / --outDir …/no-base-site` | **183 no-base pages.** `build-no-base.log`. |
 | `cd docs && rtk bun run build` | **183 production pages.** `build-production.log`. Existing TypeDoc cross-reference/schema and missing-sitemap warnings remain. |
-| `PAWL_BROWSER_DIR=… rtk bun docs/tests/mermaid-viewer.browser.mjs` | **416 recorded checks, 0 failures, empty `console-errors.json`.** `browser.log`, `results.json`. |
+| `BAWLT_BROWSER_DIR=… rtk bun docs/tests/mermaid-viewer.browser.mjs` | **416 recorded checks, 0 failures, empty `console-errors.json`.** `browser.log`, `results.json`. |
 | `rtk bun …/check-preserved-assertions.mjs` | All **48 pre-pilot** and all **86 pilot** `check(...)` call sites preserved byte-for-byte inside the current 98 call sites. `preserved-assertions.json`. |
-| `PAWL_BROWSER_DIR=…/geometry PAWL_BROWSER_NAMES=<22 pages> rtk bun …/pawl-mermaid-viewer-geometry.mjs` | **22 pages / 88 views, zero connector/overlap/group failures, zero page overflow**, empty `geometry/failures.json`. `geometry.log`. |
+| `BAWLT_BROWSER_DIR=…/geometry BAWLT_BROWSER_NAMES=<22 pages> rtk bun …/bawlt-mermaid-viewer-geometry.mjs` | **22 pages / 88 views, zero connector/overlap/group failures, zero page overflow**, empty `geometry/failures.json`. `geometry.log`. |
 | `rtk python3 …/verify-preservation.py` | Only the six authored files (the five implementation files plus this plan) and the 22 diagram pages changed; **68 unrelated generated pages restored byte-for-byte** after the build normalized their link bases; no added/removed Git-visible paths; HEAD/index/status unchanged; nothing staged. `preservation.json`, `task-only.diff`. |
 | `rtk /…/impeccable detect src/styles/custom.css mermaid-viewer.mjs --json` | One detector run: **no primary findings**. The same two pre-existing advisories as the pilot (toolbar `1rem` type size, neutral 15% soft shadow). `detector.json`. |
 | `rtk git diff --check`; `rtk node --check` on both modules and the browser test; `rtk git diff --cached --name-only` | Pass; empty staged list. `static-checks.log`. |
@@ -121,14 +121,14 @@ Implemented on top of the approved pilot, following TDD. **All green:** 18/18 fo
 
 Final verification ran on the frozen tree after the independent review; no implementation file was changed in this pass (only this plan was updated, to record the outcome below).
 
-**Independent review outcome: `OK with notes`** — no P0/P1 findings. The reviewer verified each registry row against the real source unions, the per-owner fail-closed allowlist, the non-linked supplied-values rendering, the untouched interaction/security contract and byte-identical diagram geometry, and confirmed the reported counts from the evidence. Three P2 findings were recorded as report-only (listed under **Remaining gaps**). Review artifact: `/Users/jolo/.pi/agent/sessions/--Users-jolo-Development-pawl--/subagent-artifacts/outputs/32800e64-38d9-4e9c-9392-c7ff0097fe68/rollout/review.md`.
+**Independent review outcome: `OK with notes`** — no P0/P1 findings. The reviewer verified each registry row against the real source unions, the per-owner fail-closed allowlist, the non-linked supplied-values rendering, the untouched interaction/security contract and byte-identical diagram geometry, and confirmed the reported counts from the evidence. Three P2 findings were recorded as report-only (listed under **Remaining gaps**). Review artifact: `/Users/jolo/.pi/agent/sessions/--Users-jolo-Development-bawlt--/subagent-artifacts/outputs/32800e64-38d9-4e9c-9392-c7ff0097fe68/rollout/review.md`.
 
 | Gate | Result | Evidence |
 | --- | --- | --- |
 | Docker preflight | `29.5.2 / Docker Desktop`, engine reachable, zero containers | `final/docker-preflight.log` |
 | `rtk bun lint` | **300 files checked, zero errors, no fixes** | `final/lint.log` |
 | `rtk bun test docs/tests/mermaid-viewer.test.ts packages/cdk/tests/documentation-diagrams.test.ts` | **80 pass, 0 fail, 1179 expect() calls** | `final/focused-tests.log` |
-| `rtk bun …/pawl-run-tests-with-localstack.ts` (full serial suite) | **1110 pass, 8 skip, 0 fail, 4356 expect() calls, 1118 tests across 107 files, 155.24s**, exit 0. The 8 skips are the pre-existing live-AWS integration suites (`durable replay`, `repository isolation`, `codecommit reviewer`), skipped by their own live-only guard. `docs/tests/mermaid-viewer.test.ts` and `packages/cdk/tests/documentation-diagrams.test.ts` are included in this run. | `final/full-tests.log` |
+| `rtk bun …/bawlt-run-tests-with-localstack.ts` (full serial suite) | **1110 pass, 8 skip, 0 fail, 4356 expect() calls, 1118 tests across 107 files, 155.24s**, exit 0. The 8 skips are the pre-existing live-AWS integration suites (`durable replay`, `repository isolation`, `codecommit reviewer`), skipped by their own live-only guard. `docs/tests/mermaid-viewer.test.ts` and `packages/cdk/tests/documentation-diagrams.test.ts` are included in this run. | `final/full-tests.log` |
 | `rtk git diff --check`; `rtk git diff --cached --name-only` | Clean; **empty index, nothing staged** | `final/git-checks.log` |
 | `rtk python3 …/verify-preservation.py` (recomputed) | **665 Git-visible paths, no added/removed paths, HEAD/index/status byte-identical** to the fresh pre-edit snapshot; only the 6 authored files and the 22 diagram pages differ | `final/preservation.log`, `final/preservation.json`, `final/task-only.diff` (the reviewed pre-update copies remain at the evidence root) |
 | Test-container cleanup | Transient containers created by the suite (a `nodejs:24` runtime container and `testcontainers/ryuk`) were gone on re-check. The only container left is a **pre-existing** `localstack/localstack-pro` container (`localstack-main`, `Exited (137)`, created 2026-07-27, i.e. six weeks before this task); it was left untouched because it predates this work. | `final/container-check.log` |
@@ -138,8 +138,8 @@ The LocalStack token was retrieved from SSM inside the recovered runner only, he
 **Remaining gaps.**
 
 1. P2 (report-only, no rework): the chooser — and with it the supplied-values block — is appended only when `targets.length > 1` (`docs/mermaid-viewer.mjs:191`), so a future registry row with a single linked target *and* `unlinked` entries would render no supplied text. No approved row has that shape (EventBridge 4 + 1, CodePipeline 2 + 6; the two single-target rows declare no `unlinked`), so the delivered build is unaffected.
-2. P2 (report-only): rebuilding normalized link bases (`/cdk/…` → `/pawl/cdk/…`) inside the 22 diagram pages while the 68 unrelated pages were restored byte-for-byte, so a checkout can briefly mix both bases. It cannot survive a rebuild and no added absolute link is anything but `/pawl/cdk/…`.
-3. P2 (report-only): `EventPipe` stays a supplied value although it is an exported Pawl type with a generated type-alias page; this is the approved decision (it is not a class and creates the separate `pipe` node).
+2. P2 (report-only): rebuilding normalized link bases (`/cdk/…` → `/bawlt/cdk/…`) inside the 22 diagram pages while the 68 unrelated pages were restored byte-for-byte, so a checkout can briefly mix both bases. It cannot survive a rebuild and no added absolute link is anything but `/bawlt/cdk/…`.
+3. P2 (report-only): `EventPipe` stays a supplied value although it is an exported Bawlt type with a generated type-alias page; this is the approved decision (it is not a class and creates the separate `pipe` node).
 4. Browser evidence is Chromium/CDP (Helium 0.16.6.1) with touch emulation, not physical-device, assistive-technology, Safari or Firefox testing; native Ctrl-click on Windows/Linux was not exercised (native anchors keep default behaviour).
 5. Redirect or no-trailing-slash hosting is untested and fails closed to a non-interactive diagram because `pagePath` matching requires the trailing slash.
 6. The 8 live-AWS integration suites remain skipped and no live AWS deployment was performed.

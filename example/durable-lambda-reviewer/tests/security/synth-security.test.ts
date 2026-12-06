@@ -66,7 +66,7 @@ function actionsOf(statement: Statement): string[] {
   return Array.isArray(statement.Action) ? statement.Action : [statement.Action as string];
 }
 
-/** Pawl-owned wildcard actions that are permitted to use Resource: "*". */
+/** Bawlt-owned wildcard actions that are permitted to use Resource: "*". */
 const ALLOWED_WILDCARD_ACTIONS = new Set([
   "lambda:SendDurableExecutionCallbackSuccess",
   "lambda:SendDurableExecutionCallbackFailure",
@@ -77,7 +77,7 @@ describe("synth security review", () => {
   test("no unapproved wildcard IAM resources", () => {
     const template = synthesize();
     const wildcard = allStatements(template).filter((s) => stringify(s.Resource) === "*");
-    // Every "*" resource statement must be a Pawl-owned callback grant.
+    // Every "*" resource statement must be a Bawlt-owned callback grant.
     for (const stmt of wildcard) {
       for (const action of actionsOf(stmt)) {
         expect(ALLOWED_WILDCARD_ACTIONS.has(action)).toBe(true);
@@ -96,7 +96,7 @@ describe("synth security review", () => {
     }
   });
 
-  test("CodeBuild project environment carries no secrets and only non-secret PAWL_* vars", () => {
+  test("CodeBuild project environment carries no secrets and only non-secret BAWLT_* vars", () => {
     const template = synthesize();
     const projects = resourcesOf(template, "AWS::CodeBuild::Project");
     expect(projects.length).toBeGreaterThan(0);
@@ -116,8 +116,8 @@ describe("synth security review", () => {
         expect(name.toUpperCase()).not.toContain("AWS_ACCESS");
       }
       // Approved-registry package access is configured.
-      expect(names).toContain("PAWL_PACKAGE_ACCESS_MODE");
-      expect(names).toContain("PAWL_APPROVED_REGISTRY_ENDPOINT");
+      expect(names).toContain("BAWLT_PACKAGE_ACCESS_MODE");
+      expect(names).toContain("BAWLT_APPROVED_REGISTRY_ENDPOINT");
       // No REPOSITORY_NAME leaked into the build environment.
       expect(names).not.toContain("REPOSITORY_NAME");
     }
@@ -145,7 +145,7 @@ describe("synth security review", () => {
 
   test("the public-test CodeBuild network policy is rejected in prod", () => {
     // Synthesizing with stage=prod + the default public-test policy must throw
-    // (Pawl enforces this). The default reviewerCodeBuildRegistryEndpoint is
+    // (Bawlt enforces this). The default reviewerCodeBuildRegistryEndpoint is
     // still supplied; the failure is the network policy, not the endpoint.
     expect(() => synthesize(["repo-a"], "prod")).toThrow(/public-test/);
   });

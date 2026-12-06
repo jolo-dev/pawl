@@ -6,11 +6,11 @@
 
 ## 1. Purpose
 
-Load the actual `.pawl/reviewer.json` from the reviewed repository at the immutable destination commit and use it throughout the review cycle, replacing the hardcoded `DEFAULT_REPOSITORY_CONFIG`. This is the last runtime gap: with all stubs replaced (CodeBuild checks, Bedrock model, reconciler), the reviewer currently still runs with empty checks and default limits because the workflow never reads the per-repository config. After this milestone, a repository's `.pawl/reviewer.json` drives the checks, review limits, and model ID.
+Load the actual `.bawlt/reviewer.json` from the reviewed repository at the immutable destination commit and use it throughout the review cycle, replacing the hardcoded `DEFAULT_REPOSITORY_CONFIG`. This is the last runtime gap: with all stubs replaced (CodeBuild checks, Bedrock model, reconciler), the reviewer currently still runs with empty checks and default limits because the workflow never reads the per-repository config. After this milestone, a repository's `.bawlt/reviewer.json` drives the checks, review limits, and model ID.
 
 ## 2. Confirmed decisions
 
-- **Config path:** `.pawl/reviewer.json`, read via `provider.getFile(ref, snapshot.destinationRevision, ".pawl/reviewer.json")` at the **destination commit** (the master plan's "exact destination commit reads" — the config is part of the protected mainline, not the PR source). Reading at the destination commit prevents a PR from weakening its own review policy.
+- **Config path:** `.bawlt/reviewer.json`, read via `provider.getFile(ref, snapshot.destinationRevision, ".bawlt/reviewer.json")` at the **destination commit** (the master plan's "exact destination commit reads" — the config is part of the protected mainline, not the PR source). Reading at the destination commit prevents a PR from weakening its own review policy.
 - **Safe defaults on absence/malformed.** If the file is absent (`getFile` returns `undefined`) or fails to parse, the loader returns `DEFAULT_REPOSITORY_CONFIG` (the schema's defaults: empty checks, default limits, `modelId: "configured-default"`). A malformed config is logged as a warning but does **not** fail the review — the reviewer falls back to safe defaults and proceeds. This matches the master plan's "missing config safe defaults vs configured fail-closed policy" (safe-defaults side).
 - **No model allowlist enforcement this milestone.** The master plan mentions a "model allowlist" — the stack defines a default model (`anthropic.claude-opus-4-8` via `REVIEWER_MODEL_ID`), and the config's `modelId` is currently informational (the Bedrock adapter uses the env-var model ID, not the config's). Enforcing a config-model-against-an-allowlist is deferred; this milestone loads the config and threads it through, but the model ID still comes from the stack env var. A follow-up can let the config override the model within an allowlist.
 - **Config is loaded once per cycle, inside the durable `load-snapshot` step.** The loaded config is part of the `ReviewCycleSnapshot` context (added as a `repositoryConfig` field on the workflow's loaded context, not on the snapshot schema itself — the snapshot schema stays unchanged). Replay safety: the load is inside `context.step`, so on replay the cached config is returned without re-reading.
@@ -22,7 +22,7 @@ Load the actual `.pawl/reviewer.json` from the reviewed repository at the immuta
 
 ### 3.1 In scope
 
-- `src/services/repository-config-loader.ts`: `RepositoryConfigLoader` port + `ProviderRepositoryConfigLoader` (reads `.pawl/reviewer.json` at the destination commit, parses, falls back to defaults).
+- `src/services/repository-config-loader.ts`: `RepositoryConfigLoader` port + `ProviderRepositoryConfigLoader` (reads `.bawlt/reviewer.json` at the destination commit, parses, falls back to defaults).
 - `tests/unit/repository-config-loader.test.ts`: present+valid config, absent file, malformed JSON, schema-invalid config, read at destination commit.
 - `src/workflows/reviewer-workflow.ts`: load the config in the `load-snapshot` step via the injected loader; thread it into `checkRunner.run` (checks + install) and `reviewEngine.review` (repositoryConfig).
 - `src/handlers/durable-reviewer-handler.ts`: env path constructs `ProviderRepositoryConfigLoader({ provider })` and passes it to the workflow.
@@ -30,7 +30,7 @@ Load the actual `.pawl/reviewer.json` from the reviewed repository at the immuta
 
 ### 3.2 Out of scope
 
-- Model allowlist enforcement, `.pawl/reviewer.json` schema versioning beyond the existing `version: 1` literal, multi-repo stack assembly (Task 16), AWS integration tests (Task 17), config-file fixtures beyond the test's inline JSON.
+- Model allowlist enforcement, `.bawlt/reviewer.json` schema versioning beyond the existing `version: 1` literal, multi-repo stack assembly (Task 16), AWS integration tests (Task 17), config-file fixtures beyond the test's inline JSON.
 
 ## 4. Architecture
 
@@ -44,7 +44,7 @@ export interface RepositoryConfigLoader {
 export class ProviderRepositoryConfigLoader implements RepositoryConfigLoader {
   constructor({ provider, logger }: { provider: SourceControlProvider; logger?: LoaderLogger });
   async load(ref, destinationRevision): Promise<RepositoryConfig> {
-    const raw = await this.provider.getFile(ref, destinationRevision, ".pawl/reviewer.json");
+    const raw = await this.provider.getFile(ref, destinationRevision, ".bawlt/reviewer.json");
     if (raw === undefined) return DEFAULT_REPOSITORY_CONFIG;
     try {
       const parsed = JSON.parse(raw);
@@ -113,17 +113,17 @@ The existing workflow tests pass with `getFile → undefined` (defaults), provin
 
 ## 7. Acceptance criteria
 
-1. `src/services/repository-config-loader.ts` defines the `RepositoryConfigLoader` port + `ProviderRepositoryConfigLoader` reading `.pawl/reviewer.json` at the destination commit.
+1. `src/services/repository-config-loader.ts` defines the `RepositoryConfigLoader` port + `ProviderRepositoryConfigLoader` reading `.bawlt/reviewer.json` at the destination commit.
 2. A present+valid config is parsed and threaded into the check runner (checks + install) and the review engine (limits).
 3. An absent or malformed config falls back to safe defaults without failing the review.
 4. The config is loaded inside the durable `load-snapshot` step (replay-safe).
 5. The handler's env path constructs `ProviderRepositoryConfigLoader`.
 6. `cdk synth` clean; existing 232 tests remain green; new loader tests added on top.
-7. No Pawl library changes, no live AWS calls, no IAM changes.
+7. No Bawlt library changes, no live AWS calls, no IAM changes.
 
 ## 8. Decisions (approved by user — use judgment on all 3)
 
-1. **Config path.** `.pawl/reviewer.json`.
+1. **Config path.** `.bawlt/reviewer.json`.
 2. **Malformed-config behavior.** Safe-defaults + warn. A typo in a repository's config must not block its reviews; the loader falls back to `DEFAULT_REPOSITORY_CONFIG` and logs a warning.
 3. **Model ID from config.** Deferred. The Bedrock adapter uses the env-var `REVIEWER_MODEL_ID` (stack default `anthropic.claude-opus-4-8`). Config-driven model selection within an allowlist is a follow-up; this milestone loads `review.modelId` and threads it through but does not yet use it.
 

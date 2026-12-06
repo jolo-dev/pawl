@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { App, Aspects } from "aws-cdk-lib";
 import { Annotations, Match, Template } from "aws-cdk-lib/assertions";
 import { AwsSolutionsChecks, NagSuppressions } from "cdk-nag";
-import { LambdaFunction } from "@pawl/cdk";
+import { LambdaFunction } from "@bawlt/cdk";
 import { DurableLambdaReviewerStack } from "../../stacks/reviewer-stack";
 
 /** Context for the default (derived-ARN) stack path. */
@@ -341,7 +341,7 @@ describe("DurableLambdaReviewerStack", () => {
     }
   });
 
-  test("router role durable-execution IAM is granted via Pawl helpers (no inline policy resource)", () => {
+  test("router role durable-execution IAM is granted via Bawlt helpers (no inline policy resource)", () => {
     const { stack, template } = createStack();
     const statements = routerRoleStatements(stack, template);
     const allActions = new Set(statements.flatMap(actionsOf));
@@ -353,7 +353,7 @@ describe("DurableLambdaReviewerStack", () => {
     expect(allActions.has("lambda:GetDurableExecution")).toBe(true);
     expect(allActions.has("lambda:SendDurableExecutionCallbackSuccess")).toBe(true);
 
-    // No RouterDurableExecutionPolicy resource remains (migrated to Pawl helpers).
+    // No RouterDurableExecutionPolicy resource remains (migrated to Bawlt helpers).
     const inlinePolicyExists = resourcesOf(template, "AWS::IAM::Policy").some(([, res]) =>
       (res.Properties as { PolicyName: string }).PolicyName.startsWith(
         "RouterDurableExecutionPolicy",
@@ -366,7 +366,7 @@ describe("DurableLambdaReviewerStack", () => {
     const invokeStmt = statements.find((s) => actionsOf(s).includes("lambda:InvokeFunction"));
     expect(stringify(invokeStmt?.Resource)).toBe(`\${${aliasLogicalId}}`);
 
-    // Callback is scoped to "*" (Pawl's CallbackPolicy).
+    // Callback is scoped to "*" (Bawlt's CallbackPolicy).
     const sendCallback = statements.find((s) =>
       actionsOf(s).includes("lambda:SendDurableExecutionCallbackSuccess"),
     );
@@ -398,10 +398,10 @@ describe("DurableLambdaReviewerStack", () => {
     }
   });
 
-  test("cdk-nag passes with Pawl-helper-owned suppressions and no stack-side inline policy", () => {
+  test("cdk-nag passes with Bawlt-helper-owned suppressions and no stack-side inline policy", () => {
     const { stack, template } = createStack("NagStack");
 
-    // The durable-execution IAM5 suppressions are now owned by Pawl's helpers
+    // The durable-execution IAM5 suppressions are now owned by Bawlt's helpers
     // on the CallbackPolicy and the router default policy — no stack-side
     // RouterDurableExecutionPolicy resource remains.
     const inlinePolicyExists = resourcesOf(template, "AWS::IAM::Policy").some(([, res]) =>

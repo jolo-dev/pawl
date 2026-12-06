@@ -490,7 +490,7 @@ export class CodeCommitProvider implements SourceControlProvider {
 
 	#contentForFinding(finding: Finding): string {
 		return [
-			`<!-- pawl:${finding.issueIdentity} -->`,
+			`<!-- bawlt:${finding.issueIdentity} -->`,
 			`**${finding.severity} ${finding.category}**`,
 			finding.evidence,
 			`Impact: ${finding.impact}`,

@@ -40,7 +40,7 @@ const SCOPES = ["us", "eu", "global", "apac", "jp"] as const;
 /**
  * Default model for runs that skip the launcher.
  *
- * The launcher normally sets `PAWL_BEDROCK_MODEL` from the live catalog. This
+ * The launcher normally sets `BAWLT_BEDROCK_MODEL` from the live catalog. This
  * keeps a bare `eve dev` runnable. It is a literal inference-profile id rather
  * than a region-derived one: the available prefixes differ per model (Nova 2
  * Lite, for example, has no `apac.` profile), so deriving a prefix from the
@@ -54,7 +54,7 @@ export const DEFAULT_BEDROCK_MODEL_ID = "eu.amazon.nova-2-lite-v1:0";
  * Bedrock models are not in the AI Gateway catalog, so eve cannot look this up
  * and guessing high is dangerous: eve compacts at 90% of this number, so an
  * over-estimate lets a turn overflow the provider. Unknown models therefore
- * fall back to the smallest window we ship support for. `PAWL_CONTEXT_WINDOW_TOKENS`
+ * fall back to the smallest window we ship support for. `BAWLT_CONTEXT_WINDOW_TOKENS`
  * overrides it for models we have never seen.
  */
 const CONTEXT_WINDOWS: Record<string, number> = {
@@ -170,7 +170,7 @@ export function groupBedrockModels(
 }
 
 /**
- * Anthropic Claude families pawl offers in its picker.
+ * Anthropic Claude families bawlt offers in its picker.
  *
  * A static list rather than a live Bedrock catalog: `promptModelId` runs
  * during `codecommit-init` before an AWS profile or region is committed, so

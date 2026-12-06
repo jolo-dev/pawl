@@ -1,6 +1,6 @@
 import { defineAgent } from "eve";
 import { z } from "zod";
-import { pawlModelConfig } from "../../lib/bedrock";
+import { bawltModelConfig } from "../../lib/bedrock";
 
 /**
  * Produces the structured infrastructure plan. Declared as a subagent so the
@@ -10,7 +10,7 @@ import { pawlModelConfig } from "../../lib/bedrock";
 export default defineAgent({
 	description:
 		"Turn a codebase scan and user notes into a structured AWS infrastructure plan.",
-	...pawlModelConfig(),
+	...bawltModelConfig(),
 	outputSchema: z.object({
 		summary: z.string(),
 		services: z.array(

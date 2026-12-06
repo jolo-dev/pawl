@@ -12,15 +12,15 @@ TypeScript developers building AWS infrastructure and Lambda services.
 
 ## Product Purpose
 
-pawl provides opinionated AWS CDK constructs, Lambda handler wrappers, and infrastructure tooling that help developers ship reliable services with less repeated setup. Success means developers can use safer, validated primitives while retaining clear technical understanding of the infrastructure they deploy.
+bawlt provides opinionated AWS CDK constructs, Lambda handler wrappers, and infrastructure tooling that help developers ship reliable services with less repeated setup. Success means developers can use safer, validated primitives while retaining clear technical understanding of the infrastructure they deploy.
 
 ## Positioning
 
-pawl packages AWS best practices into reusable primitives with built-in validation, observability, IAM permissions, alarms, and compliance support rather than leaving each service team to assemble those concerns independently.
+bawlt packages AWS best practices into reusable primitives with built-in validation, observability, IAM permissions, alarms, and compliance support rather than leaving each service team to assemble those concerns independently.
 
 ## Operating Context
 
-Developers use the documentation while designing infrastructure, implementing services, learning pawl's abstractions, and consulting generated API references. The documentation covers the CDK and Lambda libraries alongside tutorials, local-development guidance, and reference material.
+Developers use the documentation while designing infrastructure, implementing services, learning bawlt's abstractions, and consulting generated API references. The documentation covers the CDK and Lambda libraries alongside tutorials, local-development guidance, and reference material.
 
 ## Capabilities and Constraints
 
@@ -31,13 +31,13 @@ Developers use the documentation while designing infrastructure, implementing se
 
 ## Brand Commitments
 
-The product name is pawl (Proficient AWS Library). Existing product terminology, logos, and factual claims must remain intact.
+The product name is bawlt (Proficient AWS Library). Existing product terminology, logos, and factual claims must remain intact.
 
 ## Evidence on Hand
 
 - Existing documentation content under `src/content/docs/`.
 - Generated CDK and Lambda API references.
-- Existing pawl logo and Excalidraw diagrams used throughout the documentation.
+- Existing bawlt logo and Excalidraw diagrams used throughout the documentation.
 - Repository implementation, tests, and examples are the authority for technical claims.
 
 ## Product Principles

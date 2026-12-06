@@ -4,7 +4,7 @@ import {
 	type Construct,
 	LambdaFunction,
 	Stack,
-} from "@pawl/cdk";
+} from "@bawlt/cdk";
 import { lambdaSrc } from "../src/utils";
 
 export class SimpleApiStack extends Stack {

@@ -22,7 +22,7 @@ import {
 import { LambdaFunction } from "./lambda-function";
 import type { Stack } from "./stack";
 
-/** A Pawl-owned DynamoDB key definition. */
+/** A Bawlt-owned DynamoDB key definition. */
 export const KeySchema = z.object({
 	name: z.string().min(1),
 	type: z.enum(["STRING", "NUMBER", "BINARY"]),
@@ -56,7 +56,7 @@ const DynamoDbTableNameSchema = z
 		},
 	);
 
-/** Durable state-table settings accepted by Pawl. */
+/** Durable state-table settings accepted by Bawlt. */
 export const DynamoDbTablePropsSchema = z
 	.object({
 		partitionKey: KeySchema,
@@ -183,19 +183,19 @@ export class DynamoDbTable extends BasicConstruct {
 		return stack.monitoring.monitorDynamoTable({ table: this.table });
 	}
 
-	/** Grant data-plane read access to a Pawl Lambda function. */
+	/** Grant data-plane read access to a Bawlt Lambda function. */
 	grantRead(grantee: LambdaFunction): this {
 		this.table.grantReadData(grantee.lambda);
 		return this;
 	}
 
-	/** Grant data-plane write access to a Pawl Lambda function. */
+	/** Grant data-plane write access to a Bawlt Lambda function. */
 	grantWrite(grantee: LambdaFunction): this {
 		this.table.grantWriteData(grantee.lambda);
 		return this;
 	}
 
-	/** Grant data-plane read and write access to a Pawl Lambda function. */
+	/** Grant data-plane read and write access to a Bawlt Lambda function. */
 	grantReadWrite(grantee: LambdaFunction): this {
 		this.table.grantReadWriteData(grantee.lambda);
 		return this;
@@ -207,7 +207,7 @@ export class DynamoDbTable extends BasicConstruct {
 	): void {
 		if (!(construct instanceof LambdaFunction)) {
 			throw new Error(
-				"DynamoDbTable permissions support only Pawl LambdaFunction grantees",
+				"DynamoDbTable permissions support only Bawlt LambdaFunction grantees",
 			);
 		}
 

@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add `pawl init codecommit` to generate, optionally install, and optionally deploy a Pawl CDK project that creates and initially seeds a retained CodeCommit repository, with optional durable auto-review.
+**Goal:** Add `bawlt init codecommit` to generate, optionally install, and optionally deploy a Bawlt CDK project that creates and initially seeds a retained CodeCommit repository, with optional durable auto-review.
 
-**Architecture:** Extend `@pawl/cdk` from repository-name-only wiring to a shared repository-resource contract, add a security-first source analyzer used by both CDK and CLI, and let the high-level `CodeCommit` construct create or import repositories. Add a focused `packages/cli/src/codecommit-init/` command pipeline for parsing, prompting, path resolution, atomic template generation, preflight, installation, credential validation, and deployment.
+**Architecture:** Extend `@bawlt/cdk` from repository-name-only wiring to a shared repository-resource contract, add a security-first source analyzer used by both CDK and CLI, and let the high-level `CodeCommit` construct create or import repositories. Add a focused `packages/cli/src/codecommit-init/` command pipeline for parsing, prompting, path resolution, atomic template generation, preflight, installation, credential validation, and deployment.
 
 **Tech Stack:** TypeScript 5 strict mode, Bun, Zod, AWS CDK v2 (`aws-codecommit`, `aws-s3-assets`), `@clack/prompts`, Bun test, CDK assertions, cdk-nag.
 
@@ -30,7 +30,7 @@ Implementation must use an isolated feature worktree with an explicit baseline c
 - Modify `packages/cdk/src/codecommit-auto-reviewer.ts` — accept validated per-name repository resources and reject duplicates.
 - Modify `packages/cdk/tests/codecommit-review-events.test.ts` — exact-one target and supplied-resource coverage.
 - Modify `packages/cdk/tests/codebuild-project.test.ts` — supplied-resource and compatibility coverage.
-- Modify `packages/cdk/index.ts` — export the new source/repository APIs plus explicit `App`, `CfnOutput`, and `Construct` Pawl entrypoints used by generated code.
+- Modify `packages/cdk/index.ts` — export the new source/repository APIs plus explicit `App`, `CfnOutput`, and `Construct` Bawlt entrypoints used by generated code.
 - Modify `packages/cdk/package.json` — pre-1.0 minor version bump for the optional-events API change.
 - Create `CHANGELOG.md` — release and migration note for the public API change.
 
@@ -44,7 +44,7 @@ Implementation must use an isolated feature worktree with an explicit baseline c
 - Create `packages/cli/src/codecommit-init/source-preflight.ts` — adapt the exported CDK source analyzer to CLI diagnostics.
 - Create `packages/cli/src/codecommit-init/deploy.ts` — install, AWS credential/region validation, CDK deployment, and output parsing behind injected subprocess dependencies.
 - Create `packages/cli/src/codecommit-init/index.ts` — command orchestration.
-- Create `packages/cli/templates/codecommit-init/` — standalone Bun/Pawl template with no LocalStack files.
+- Create `packages/cli/templates/codecommit-init/` — standalone Bun/Bawlt template with no LocalStack files.
 - Create focused tests under `packages/cli/tests/codecommit-init-*.test.ts`.
 - Modify `packages/cli/index.ts` — dispatch `init codecommit` before generic `init`.
 - Modify `packages/cli/README.md` — command examples, CLI help, and initial-seeding limitations.
@@ -53,14 +53,14 @@ Implementation must use an isolated feature worktree with an explicit baseline c
 
 **Files:**
 - Read/transfer only: current tracked diff and `example/durable-lambda-reviewer/`
-- Create outside repository: `/tmp/pawl-codecommit-baseline.patch`
+- Create outside repository: `/tmp/bawlt-codecommit-baseline.patch`
 
 - [ ] **Step 1: Record the original worktree state without changing it**
 
 ```bash
 git status --short
-git diff --binary > /tmp/pawl-codecommit-baseline.patch
-git ls-files --others --exclude-standard example/durable-lambda-reviewer > /tmp/pawl-codecommit-untracked.txt
+git diff --binary > /tmp/bawlt-codecommit-baseline.patch
+git ls-files --others --exclude-standard example/durable-lambda-reviewer > /tmp/bawlt-codecommit-untracked.txt
 ```
 
 Expected: the patch contains the pre-existing tracked edits and the list contains the untracked example files. Record `git rev-parse HEAD` in the execution log.
@@ -71,7 +71,7 @@ Use @superpowers:using-git-worktrees to create a branch such as `feat/codecommit
 
 - [ ] **Step 3: Transfer and verify the baseline**
 
-Apply `/tmp/pawl-codecommit-baseline.patch` in the feature worktree and copy only the paths listed in `/tmp/pawl-codecommit-untracked.txt`, preserving modes. Compare `git diff --binary` and file hashes against the recorded original baseline.
+Apply `/tmp/bawlt-codecommit-baseline.patch` in the feature worktree and copy only the paths listed in `/tmp/bawlt-codecommit-untracked.txt`, preserving modes. Compare `git diff --binary` and file hashes against the recorded original baseline.
 
 - [ ] **Step 4: Commit the transferred baseline separately**
 
@@ -555,11 +555,11 @@ Add JSDoc migration text stating that `events` is intentionally optional in the 
 
 - [ ] **Step 6: Add generated-code entrypoint exports**
 
-In `packages/cdk/index.ts`, export `App` and `CfnOutput` from `aws-cdk-lib` and explicitly `export type { Construct } from "constructs"` so generated consumer source imports only from `@pawl/cdk`. Add a compile test importing all three from the package root; do not rely only on the current indirect `export * from "./src/stack"` re-export.
+In `packages/cdk/index.ts`, export `App` and `CfnOutput` from `aws-cdk-lib` and explicitly `export type { Construct } from "constructs"` so generated consumer source imports only from `@bawlt/cdk`. Add a compile test importing all three from the package root; do not rely only on the current indirect `export * from "./src/stack"` re-export.
 
 - [ ] **Step 7: Bump the pre-1.0 CDK package version**
 
-Change `@pawl/cdk` from `0.0.1` to `0.1.0` because `CodeCommit.events` becomes optional, and update only the corresponding `bun.lock` workspace-package version metadata. This makes the generated `^0.1.0` dependency truthful before standalone fixtures are packed.
+Change `@bawlt/cdk` from `0.0.1` to `0.1.0` because `CodeCommit.events` becomes optional, and update only the corresponding `bun.lock` workspace-package version metadata. This makes the generated `^0.1.0` dependency truthful before standalone fixtures are packed.
 
 - [ ] **Step 8: Run CDK tests, cdk-nag, and typecheck**
 
@@ -618,7 +618,7 @@ Cover:
 - only `anthropic.<model>` or `<scope>.anthropic.<model>` is accepted;
 - deploy requires install, profile, and region;
 - auto-review plus prod is rejected;
-- branch/repository schemas come from `@pawl/cdk`;
+- branch/repository schemas come from `@bawlt/cdk`;
 - stage defaults to `dev` when omitted.
 
 - [ ] **Step 3: Run tests and verify RED**
@@ -733,7 +733,7 @@ git add packages/cli/src/codecommit-init/layout.ts packages/cli/tests/codecommit
 git commit -m "feat(cli): resolve safe CodeCommit project layouts"
 ```
 
-## Task 8: Generate the standalone Pawl project atomically
+## Task 8: Generate the standalone Bawlt project atomically
 
 **Files:**
 - Create: `packages/cli/src/codecommit-init/generator.ts`
@@ -749,7 +749,7 @@ git commit -m "feat(cli): resolve safe CodeCommit project layouts"
 
 - [ ] **Step 1: Write failing template-manifest tests**
 
-Assert the manifest contains exactly the documented files, excludes `local.dev.ts` and LocalStack dependencies, uses Bun, imports infrastructure only through `@pawl/cdk`, and renders auto-review only when selected. Assert generated `package.json` uses the registry-installable semver range `"@pawl/cdk": "^0.1.0"` and contains no `workspace:`, `file:`, or `link:` specifier.
+Assert the manifest contains exactly the documented files, excludes `local.dev.ts` and LocalStack dependencies, uses Bun, imports infrastructure only through `@bawlt/cdk`, and renders auto-review only when selected. Assert generated `package.json` uses the registry-installable semver range `"@bawlt/cdk": "^0.1.0"` and contains no `workspace:`, `file:`, or `link:` specifier.
 
 - [ ] **Step 2: Write failing atomicity tests**
 
@@ -774,7 +774,7 @@ import {
   CodeCommit,
   type Construct,
   Stack,
-} from "@pawl/cdk";
+} from "@bawlt/cdk";
 
 export class CodeCommitStack extends Stack {
   constructor(scope: Construct, id: string) {
@@ -793,7 +793,7 @@ export class CodeCommitStack extends Stack {
 }
 ```
 
-Escape all rendered TypeScript/JSON string values with `JSON.stringify`; never interpolate raw input into source. Generated `cdk.json` must include `team` and `stage`. The generated package depends on `@pawl/cdk`, TypeScript, Bun types, and the CDK CLI; it must not depend on `@pawl/lambda`, LocalStack, or raw `aws-cdk-lib`.
+Escape all rendered TypeScript/JSON string values with `JSON.stringify`; never interpolate raw input into source. Generated `cdk.json` must include `team` and `stage`. The generated package depends on `@bawlt/cdk`, TypeScript, Bun types, and the CDK CLI; it must not depend on `@bawlt/lambda`, LocalStack, or raw `aws-cdk-lib`.
 
 - [ ] **Step 5: Implement temporary-sibling generation**
 
@@ -818,7 +818,7 @@ Expected: PASS and synthesized repository includes initial `Code` plus optional 
 
 ```bash
 git add packages/cli/src/codecommit-init/generator.ts packages/cli/templates/codecommit-init packages/cli/tests/codecommit-init-generator.test.ts
-git commit -m "feat(cli): generate CodeCommit Pawl projects"
+git commit -m "feat(cli): generate CodeCommit Bawlt projects"
 ```
 
 ## Task 9: Add TTY prompts and deterministic orchestration
@@ -968,7 +968,7 @@ git commit -m "feat(cli): deploy generated CodeCommit projects"
 Extract/inject only the init dispatcher so tests do not start the interactive infrastructure agent. Verify:
 
 - `init codecommit` calls `runCodeCommitInit` with arguments after the subcommand;
-- generic `init` retains `runPawlInit` behavior;
+- generic `init` retains `runBawltInit` behavior;
 - non-init arguments fall through to existing AWS/model/TUI startup;
 - errors set exit code 1 and do not continue into another command.
 
@@ -1045,7 +1045,7 @@ Open or fetch the official CloudFormation Code property, CodeCommit quotas, and 
 
 Generate both modes in temporary directories. For sync mode, pre-create a root `.gitignore` containing `infra/`, a nested secret, and an existing application file. Assert generated infrastructure is included by analysis, denied content is excluded, and existing bytes are unchanged.
 
-For each generated project, start from an empty external `node_modules`, install the packed `@pawl/cdk` tarball and declared tools with `--no-save`, assert the registry-semver `package.json` is unchanged, then run:
+For each generated project, start from an empty external `node_modules`, install the packed `@bawlt/cdk` tarball and declared tools with `--no-save`, assert the registry-semver `package.json` is unchanged, then run:
 
 ```bash
 bun run test

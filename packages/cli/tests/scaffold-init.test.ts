@@ -2,13 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { runPawlInit } from "../src/scaffold";
+import { runBawltInit } from "../src/scaffold";
 
-describe("runPawlInit", () => {
+describe("runBawltInit", () => {
 	test("returns a validated scaffold config from prompt answers", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-init-run-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-init-run-"));
 		const calls: string[] = [];
-		const cfg = await runPawlInit({
+		const cfg = await runBawltInit({
 			cwd: dir,
 			deps: {
 				listProfiles: async () => ["dev", "prod"],
@@ -77,14 +77,14 @@ describe("runPawlInit", () => {
 	});
 
 	test("refuses to run when target project directory is not empty", async () => {
-		const dir = mkdtempSync(path.join(tmpdir(), "pawl-init-blocked-"));
+		const dir = mkdtempSync(path.join(tmpdir(), "bawlt-init-blocked-"));
 		const projectDir = path.join(dir, "my-app");
 		mkdirSync(projectDir, { recursive: true });
 		writeFileSync(path.join(projectDir, "README.md"), "existing file");
 
 		const promptCalls: string[] = [];
 		await expect(
-			runPawlInit({
+			runBawltInit({
 				cwd: dir,
 				overrides: {
 					projectName: "my-app",

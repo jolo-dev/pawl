@@ -21,13 +21,15 @@ function temporaryDirectory(prefix: string, parent = tmpdir()): string {
 }
 
 function sourceDirectory(parent = tmpdir()): string {
-	const directory = temporaryDirectory("pawl-pipeline-source-", parent);
+	const directory = temporaryDirectory("bawlt-pipeline-source-", parent);
 	writeFileSync(path.join(directory, "README.md"), "# source\n");
 	return directory;
 }
 
 function createStack(id: string): Stack {
-	const app = new App({ outdir: temporaryDirectory("pawl-pipeline-cdk-out-") });
+	const app = new App({
+		outdir: temporaryDirectory("bawlt-pipeline-cdk-out-"),
+	});
 	return new Stack(app, id, {
 		env: { account: "123456789012", region: "eu-west-1" },
 	});
@@ -295,7 +297,7 @@ describe("CodeCommit pipeline source planning and materialization", () => {
 
 	test("rejects whitespace, missing, and file sync paths without materializing children", () => {
 		const stack = createStack("InvalidSyncSourceStack");
-		const directory = temporaryDirectory("pawl-pipeline-invalid-sync-");
+		const directory = temporaryDirectory("bawlt-pipeline-invalid-sync-");
 		const filePath = path.join(directory, "source.txt");
 		writeFileSync(filePath, "not a directory\n");
 		const missingPath = path.join(directory, "missing");

@@ -1,11 +1,11 @@
 ---
 title: Getting Started
-description: Overview of the @pawl/lambda handler library.
+description: Overview of the @bawlt/lambda handler library.
 ---
 
 ## AWS Lambda Library
 
-`@pawl/lambda` is a typed wrapper around AWS Lambda handlers.
+`@bawlt/lambda` is a typed wrapper around AWS Lambda handlers.
 It includes AWS Lambda Powertools and is completely type-safe with Zod validation.
 
 ### Why?

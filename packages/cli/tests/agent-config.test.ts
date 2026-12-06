@@ -7,7 +7,7 @@ test("agent.ts takes its model config from the shared helper", async () => {
 	const source = await Bun.file(path.join(agentDir, "agent.ts")).text();
 	// The helper returns model and context window together, so they cannot
 	// disagree about which model is configured.
-	expect(source).toContain("pawlModelConfig()");
+	expect(source).toContain("bawltModelConfig()");
 });
 
 test("every subagent shares the same model config helper", async () => {
@@ -15,7 +15,7 @@ test("every subagent shares the same model config helper", async () => {
 		const source = await Bun.file(
 			path.join(agentDir, "subagents", id, "agent.ts"),
 		).text();
-		expect(source).toContain("pawlModelConfig()");
+		expect(source).toContain("bawltModelConfig()");
 	}
 });
 
@@ -24,7 +24,7 @@ test("the Bedrock provider is given a credential provider, not just env keys", a
 		path.join(agentDir, "lib", "bedrock.ts"),
 	).text();
 	// @ai-sdk/amazon-bedrock ignores ~/.aws/config and the SSO cache unless a
-	// credential provider is supplied, which is pawl's entire auth model.
+	// credential provider is supplied, which is bawlt's entire auth model.
 	expect(source).toContain("@aws-sdk/credential-providers");
 	expect(source).toContain("credentialProvider");
 	expect(source).toContain("fromNodeProviderChain");
@@ -35,7 +35,7 @@ test("instructions carry the AWS scope guard and the two-phase workflow", async 
 		path.join(agentDir, "instructions.md"),
 	).text();
 	expect(instructions).toContain("Sorry, I cannot help you here");
-	expect(instructions).toContain(".pawl/plan.md");
+	expect(instructions).toContain(".bawlt/plan.md");
 });
 
 test("each declared subagent has a description and an agent config", async () => {
@@ -73,7 +73,7 @@ test("the infra auditor does not depend on a skill it cannot see", async () => {
 	// eve scopes skills per agent and subagents get none, so referencing one
 	// here would silently do nothing. It must be self-contained.
 	expect(instructions).not.toContain("load_skill");
-	expect(instructions).not.toContain("pawl-constructs");
+	expect(instructions).not.toContain("bawlt-constructs");
 });
 
 test("the infra auditor is barred from claims the scan cannot support", async () => {

@@ -5,10 +5,10 @@
  * Matching is deliberately ordered, because the two sides do not describe
  * themselves the same way. CloudFormation gives an authoritative identity —
  * stack plus logical id — but only for resources it manages. Everything else
- * has to be recognised from its own physical name, which Pawl pins and tags
+ * has to be recognised from its own physical name, which Bawlt pins and tags
  * (see `./provenance.ts`).
  *
- * The classifier never guesses. A deployed resource that looks Pawl-created but
+ * The classifier never guesses. A deployed resource that looks Bawlt-created but
  * has no synthesized counterpart is `foreign`, not `unmanaged`: it may be drift
  * from this project, or it may belong to another project that shares the same
  * team and stage in the same account, and no data available here distinguishes
@@ -16,10 +16,10 @@
  */
 
 import {
-	type PawlProvenance,
-	type PawlResourceKind,
-	parsePawlName,
-	parsePawlTagProvenance,
+	type BawltProvenance,
+	type BawltResourceKind,
+	parseBawltName,
+	parseBawltTagProvenance,
 	type Stage,
 } from "./provenance";
 
@@ -31,7 +31,7 @@ export interface SynthesizedResource {
 	readonly logicalId: string;
 	/** CloudFormation resource type, e.g. `AWS::Lambda::Function`. */
 	readonly resourceKind: string;
-	/** Physical name, when the template pins one. Pawl constructs always do. */
+	/** Physical name, when the template pins one. Bawlt constructs always do. */
 	readonly physicalName?: string | undefined;
 }
 
@@ -69,11 +69,11 @@ export interface DriftProvenance {
 	readonly stage: Stage;
 	/** Present only when the name identified the construct. */
 	readonly constructId?: string | undefined;
-	readonly kind?: PawlResourceKind | undefined;
+	readonly kind?: BawltResourceKind | undefined;
 }
 
 export function toDriftProvenance(
-	provenance: PawlProvenance | ReturnType<typeof parsePawlTagProvenance>,
+	provenance: BawltProvenance | ReturnType<typeof parseBawltTagProvenance>,
 ): DriftProvenance | undefined {
 	if (!provenance) return undefined;
 	if ("constructId" in provenance) {
@@ -130,11 +130,11 @@ export function classifyDrift(input: DriftInput): DriftEntry[] {
 	for (const resource of input.deployed) {
 		// Provenance is derived from the deployed resource itself and attached to
 		// every entry that has a deployed side, matched included. Consumers rely on
-		// it as "is this already pawl's?", which must not depend on how the pair
+		// it as "is this already bawlt's?", which must not depend on how the pair
 		// happened to be classified.
 		const provenance = toDriftProvenance(
-			parsePawlName(resource.physicalName) ??
-				parsePawlTagProvenance(resource.tags),
+			parseBawltName(resource.physicalName) ??
+				parseBawltTagProvenance(resource.tags),
 		);
 
 		const byLogicalId =
@@ -174,7 +174,7 @@ export function classifyDrift(input: DriftInput): DriftEntry[] {
 				deployed: resource,
 				basis: "provenance",
 				provenance,
-				reason: `${resource.physicalName} carries Pawl provenance but no synthesized counterpart; it may belong to another project sharing this team and stage.`,
+				reason: `${resource.physicalName} carries Bawlt provenance but no synthesized counterpart; it may belong to another project sharing this team and stage.`,
 			});
 			continue;
 		}

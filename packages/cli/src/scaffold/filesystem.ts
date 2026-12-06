@@ -7,7 +7,7 @@ export async function assertEmptyTargetDir(targetDir: string): Promise<void> {
 		const entries = await readdir(targetDir);
 		if (entries.length > 0) {
 			throw new Error(
-				`Target directory is not empty: ${targetDir}. pawl init requires an empty directory.`,
+				`Target directory is not empty: ${targetDir}. bawlt init requires an empty directory.`,
 			);
 		}
 	} catch (error: unknown) {

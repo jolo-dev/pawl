@@ -12,7 +12,7 @@ This milestone implements the **first slice** of Task 13: Bedrock adapter + revi
 
 ## 2. Confirmed decisions
 
-- **Model:** `anthropic.claude-opus-4-8` (Claude Opus 4.8) — Anthropic's flagship, optimized for coding/agents/reasoning; available on Bedrock via the Converse API. This is the stack default model ID, overridable per-repository via `.pawl/reviewer.json` `review.modelId` (already in the schema).
+- **Model:** `anthropic.claude-opus-4-8` (Claude Opus 4.8) — Anthropic's flagship, optimized for coding/agents/reasoning; available on Bedrock via the Converse API. This is the stack default model ID, overridable per-repository via `.bawlt/reviewer.json` `review.modelId` (already in the schema).
 - **Adapter scope:** `BedrockReviewModel implements ReviewModel`. Uses `BedrockRuntimeClient` + `ConverseCommand`. No tools (`toolConfig` absent). System prompt + a single user message containing the diff context, check results, repository config, and human comments. Instructs the model to return **strict JSON** matching `modelReviewOutputSchema`. One constrained repair call on schema failure (re-prompt with the schema errors + the prior bounded response); continued malformed output is an operational failure.
 - **Policy enforcement is outside the model adapter.** The adapter parses and returns _candidate_ findings/dismissals (`ModelReviewOutput`); the `ReviewEngine` applies `evaluateFindingCandidate`/`evaluateDismissalCandidate` to produce _accepted_ findings. The model never sees policy internals; it only sees the diff and instructions.
 - **Diff chunking:** the engine chunks `changedFiles` by a token budget (approximated as bytes/4) so a single Converse call stays within the model's context window. Each chunk is a separate Converse call; candidates are merged. Claude Opus 4.8 has a 1M-token context window, so chunking is a safety guard, not a frequent path.
@@ -40,7 +40,7 @@ This milestone implements the **first slice** of Task 13: Bedrock adapter + revi
 - Real finding reconciliation (Task 14): `NoopFindingReconciler` remains; the engine's accepted findings are passed to it but it does nothing.
 - Cycles-per-hour and comments-per-cycle durable-resume limits (second slice of Task 13).
 - Live Bedrock integration tests (Task 17).
-- Repository-config (`.pawl/reviewer.json`) runtime loading from the provider: the engine uses the config passed in (the workflow currently passes `DEFAULT_REPOSITORY_CONFIG`; a later milestone loads the real config from the repo via `provider.getFile`).
+- Repository-config (`.bawlt/reviewer.json`) runtime loading from the provider: the engine uses the config passed in (the workflow currently passes `DEFAULT_REPOSITORY_CONFIG`; a later milestone loads the real config from the repo via `provider.getFile`).
 - Cross-region inference profiles: this milestone uses the base model ID; inference-profile IDs (`us.anthropic...`) are a deployment-time override via context.
 
 ## 4. Architecture
@@ -155,7 +155,7 @@ New optional context key:
 
 ## 7. IAM (delta)
 
-The reviewer role gains one inline policy statement (or a `grantInvokeModel` helper if Pawl's `DurableLambdaFunction` exposes one — it does not, so a direct `addToRolePolicy`):
+The reviewer role gains one inline policy statement (or a `grantInvokeModel` helper if Bawlt's `DurableLambdaFunction` exposes one — it does not, so a direct `addToRolePolicy`):
 
 ```ts
 reviewer.lambda.addToRolePolicy(
@@ -212,7 +212,7 @@ Stub `ReviewModel` returning a fixed `ModelReviewOutput`. Cases:
 6. The reviewer role has `bedrock:InvokeModel` scoped to the model ARN (least-privilege, no wildcard); cdk-nag clean.
 7. The workflow calls `ReviewEngine.review` and handles `BLOCKED_LIMIT` (registers a `BLOCKED_LIMIT` callback and waits).
 8. `cdk synth` clean; existing 191 tests remain green; new unit/security/construct tests added on top.
-9. No Pawl library changes and no live AWS calls.
+9. No Bawlt library changes and no live AWS calls.
 
 ## 10. Decisions (approved by user — use judgment on all 3)
 

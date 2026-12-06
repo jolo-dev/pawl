@@ -13,7 +13,7 @@ This design applies only when all of the following are true:
 - the pipeline source is CodeCommit;
 - `onPullRequest` is `true`;
 - `autoReview` is configured; and
-- a non-Source pipeline stage exists in which Pawl can inject `AIReview`.
+- a non-Source pipeline stage exists in which Bawlt can inject `AIReview`.
 
 Push-triggered auto-review remains independent of CodePipeline and does not receive an `AIReview` gate. S3 and GitHub pipeline sources remain out of scope.
 
@@ -23,7 +23,7 @@ The existing construct injects the durable reviewer directly through CDK's `Lamb
 
 1. CodePipeline's Lambda action configuration rejects a function ARN and requires a function name.
 2. AWS durable Lambda invocation requires a qualified version or alias ARN; `$LATEST` is not a supported durable target.
-3. CodePipeline sends a `CodePipeline.job` envelope, while the reviewer expects a Pawl `ReviewerEvent`.
+3. CodePipeline sends a `CodePipeline.job` envelope, while the reviewer expects a Bawlt `ReviewerEvent`.
 4. The reviewer does not currently call `PutJobSuccessResult` or `PutJobFailureResult`.
 
 There is no target string or proxy override that satisfies these incompatible contracts. The bridge separates the CodePipeline action contract from durable invocation.
@@ -37,7 +37,7 @@ CodeCommit PR event
 EventBridge -> Router Lambda
                  |-- refetch authoritative PR
                  |-- append/start/wake durable reviewer
-                 |-- start pipeline for exact commit with Pawl variables
+                 |-- start pipeline for exact commit with Bawlt variables
                  `-- store execution -> PR/revision mapping
 
 CodePipeline: Source -> Build + AIReview -> Approve/Deploy
@@ -64,7 +64,7 @@ The router starts the pipeline and reviewer from the same authoritative PR revis
 
 ### 1. Typed CodePipeline handler wrapper
 
-Add a named `useCodePipelineHandler` export to `@pawl/lambda`, following the existing handler-factory pattern. It must:
+Add a named `useCodePipelineHandler` export to `@bawlt/lambda`, following the existing handler-factory pattern. It must:
 
 - accept the CodePipeline Lambda action job envelope;
 - provide Powertools Logger through the callback and configure Tracer internally through the existing factory;
@@ -79,12 +79,12 @@ The wrapper does not change the existing handler-factory callback signature. Run
 The CodePipeline construct remains `PipelineType.V2` and declares these pipeline-level variables with inert defaults:
 
 ```text
-PAWL_PROVIDER
-PAWL_REPOSITORY
-PAWL_REQUEST_ID
-PAWL_GENERATION
-PAWL_SOURCE_REVISION
-PAWL_DESTINATION_REVISION
+BAWLT_PROVIDER
+BAWLT_REPOSITORY
+BAWLT_REQUEST_ID
+BAWLT_GENERATION
+BAWLT_SOURCE_REVISION
+BAWLT_DESTINATION_REVISION
 ```
 
 The router supplies all six values through `StartPipelineExecution.variables`. Values are validated before the call and must be non-empty.
@@ -96,12 +96,12 @@ pipelineExecutionId: #{codepipeline.PipelineExecutionId}
 pipelineName: <static pipeline name>
 stageName: <static injected stage name>
 actionName: AIReview
-provider: #{variables.PAWL_PROVIDER}
-repository: #{variables.PAWL_REPOSITORY}
-requestId: #{variables.PAWL_REQUEST_ID}
-generation: #{variables.PAWL_GENERATION}
-sourceRevision: #{variables.PAWL_SOURCE_REVISION}
-destinationRevision: #{variables.PAWL_DESTINATION_REVISION}
+provider: #{variables.BAWLT_PROVIDER}
+repository: #{variables.BAWLT_REPOSITORY}
+requestId: #{variables.BAWLT_REQUEST_ID}
+generation: #{variables.BAWLT_GENERATION}
+sourceRevision: #{variables.BAWLT_SOURCE_REVISION}
+destinationRevision: #{variables.BAWLT_DESTINATION_REVISION}
 ```
 
 CodePipeline serializes this object into `CodePipeline.job.data.actionConfiguration.configuration.UserParameters`. The bridge Zod-parses the JSON string and allowlists exactly these fields. The raw user-parameter string is never logged or stored.
@@ -110,7 +110,7 @@ This makes the job self-identifying even if the separate pipeline-execution mapp
 
 ### 3. Pipeline bridge Lambda
 
-Create an ordinary Pawl `LambdaFunction` bundled from a dedicated bridge handler. The bridge must:
+Create an ordinary Bawlt `LambdaFunction` bundled from a dedicated bridge handler. The bridge must:
 
 1. Extract and Zod-validate the job ID first.
 2. Zod-parse the minimum outer `CodePipeline.job` envelope.
@@ -143,14 +143,14 @@ The router starts CodePipeline for the exact source commit and persists the exec
 
 ```text
 clientRequestToken: deterministic SHA-256-derived token for request + generation + source revision
-variables: the six PAWL_* values declared by the pipeline
+variables: the six BAWLT_* values declared by the pipeline
 sourceRevisions:
   - actionName: Source
     revisionType: COMMIT_ID
     revisionValue: <authoritative source commit>
 ```
 
-The token must satisfy CodePipeline length and character limits. The current source action is statically named `Source`; if Pawl later permits configurable source action names, this value must come from the synthesized action definition rather than remain hard-coded.
+The token must satisfy CodePipeline length and character limits. The current source action is statically named `Source`; if Bawlt later permits configurable source action names, this value must come from the synthesized action definition rather than remain hard-coded.
 
 A conditional request/revision idempotency item ensures duplicate EventBridge delivery returns the same semantic execution instead of starting another pipeline.
 
@@ -312,7 +312,7 @@ Registration racing with merge or close is safe because the bridge carries reque
 
 ### 10. Configurable timeout and durable redrive
 
-CodePipeline Lambda actions require a job success/failure callback and apply a 20-minute no-reply watchdog. Pawl implements an earlier configurable deadline in job state so reconciliation can send a terminal callback before that watchdog.
+CodePipeline Lambda actions require a job success/failure callback and apply a 20-minute no-reply watchdog. Bawlt implements an earlier configurable deadline in job state so reconciliation can send a terminal callback before that watchdog.
 
 Add `reviewActionTimeoutMinutes` to `CodePipelineProps`:
 
@@ -329,9 +329,9 @@ The reconciler queries due `PENDING` and `COMPLETING` jobs. A due deadline becom
 
 Remove the proxy and every attempt to place a durable ARN or `$LATEST` in CodePipeline's `FunctionName` configuration.
 
-For PR-gated auto-review, inject an `AIReview` `LambdaInvokeAction` targeting the ordinary bridge Lambda by function name. Add the sanitized `userParameters` object with pipeline and Pawl variable references. The bridge action receives the source artifact for CodePipeline context only; temporary artifact credentials are neither stored nor passed to durable execution.
+For PR-gated auto-review, inject an `AIReview` `LambdaInvokeAction` targeting the ordinary bridge Lambda by function name. Add the sanitized `userParameters` object with pipeline and Bawlt variable references. The bridge action receives the source artifact for CodePipeline context only; temporary artifact credentials are neither stored nor passed to durable execution.
 
-The bridge, reconciler, router, reviewer, state table, and scheduled rule use Pawl constructs where public abstractions exist. Public consumer stack code continues importing from `@pawl/cdk` only.
+The bridge, reconciler, router, reviewer, state table, and scheduled rule use Bawlt constructs where public abstractions exist. Public consumer stack code continues importing from `@bawlt/cdk` only.
 
 Push-triggered auto-review creates no bridge action.
 
@@ -373,7 +373,7 @@ export interface CodePipelineProps {
 }
 ```
 
-`@pawl/lambda` adds the named `useCodePipelineHandler` export and its public event/result types as needed.
+`@bawlt/lambda` adds the named `useCodePipelineHandler` export and its public event/result types as needed.
 
 `DynamoDbTableProps` gains optional Zod-validated global secondary-index definitions required by the coordination indexes.
 
@@ -410,9 +410,9 @@ All new runtime payloads and configuration values use Zod schemas. No `any` is i
 
 ### CDK tests
 
-- Pipeline declares the six Pawl variables.
+- Pipeline declares the six Bawlt variables.
 - `AIReview` targets the ordinary bridge Lambda by function name.
-- `AIReview` user parameters contain the execution ID and Pawl variable references only.
+- `AIReview` user parameters contain the execution ID and Bawlt variable references only.
 - No durable ARN or `$LATEST` appears in pipeline action configuration.
 - Push-triggered mode does not inject the gate.
 - Bridge/reconciler Lambdas, one-minute EventBridge rule, environment, state-table GSIs, and least-privilege policies synthesize.
@@ -426,7 +426,7 @@ All new runtime payloads and configuration values use Zod schemas. No `any` is i
 Using `@testcontainers/localstack` with authentication injected only into the container from the test process environment:
 
 - deploy the pipeline and verify bridge action and user-parameter configuration;
-- invoke the bridge with a realistic CodePipeline job envelope and expanded Pawl parameters;
+- invoke the bridge with a realistic CodePipeline job envelope and expanded Bawlt parameters;
 - verify job/outcome persistence and idempotent reconciliation;
 - exercise supersession, merge/close precedence, timeout, and completion-lease recovery;
 - verify callback commands through a fake or supported CodePipeline endpoint;

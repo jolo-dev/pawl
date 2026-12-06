@@ -7,7 +7,7 @@
  *
  * Both v2 `ApiGateway` and v1 `ApiGatewayV1` pin `apiName` / `restApiName` to
  * `{prefix}{id}-apigateway`, so the name identifies the construct. v2 also
- * covers WebSocket APIs, which pawl's `Websocket` construct names differently
+ * covers WebSocket APIs, which bawlt's `Websocket` construct names differently
  * (`-appsync-event-api`).
  */
 

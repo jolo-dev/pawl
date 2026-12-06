@@ -1,13 +1,13 @@
-# Pawl
+# Bawlt
 
-Pawl provides opinionated AWS infrastructure constructs and their documentation. This glossary records distinctions agreed while designing how construct relationships are explained and how a project's infrastructure is compared with a live AWS account.
+Bawlt provides opinionated AWS infrastructure constructs and their documentation. This glossary records distinctions agreed while designing how construct relationships are explained and how a project's infrastructure is compared with a live AWS account.
 
 ## Language
 
 ### Construct relationships
 
 **Supported target type**:
-A construct type that a Pawl construct accepts as a receiver of requests or events. For example, the supported route target types for ApiGateway are LambdaFunction and EventBridge; support does not imply that either has been configured in a particular application.
+A construct type that a Bawlt construct accepts as a receiver of requests or events. For example, the supported route target types for ApiGateway are LambdaFunction and EventBridge; support does not imply that either has been configured in a particular application.
 _Avoid_: Configured target or Deployed resource when only type support is known.
 
 **Configured target**:
@@ -41,5 +41,5 @@ A point-in-time read of the deployed resources in one account and region, carrie
 _Avoid_: Inventory, topology, sweep
 
 **Suggestion**:
-A proposed replacement of a Deployed resource with the Pawl construct that would produce it. A suggestion is advisory and is never applied without approval.
+A proposed replacement of a Deployed resource with the Bawlt construct that would produce it. A suggestion is advisory and is never applied without approval.
 _Avoid_: Recommendation, finding, fix

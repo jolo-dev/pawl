@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createHostExec, createPawlHarness } from "../src/host-exec";
+import { createBawltHarness, createHostExec } from "../src/host-exec";
 
 test("host exec returns stdout for a successful command", async () => {
 	const exec = createHostExec("/tmp");
@@ -18,8 +18,8 @@ test("host exec runs in the requested cwd", async () => {
 	expect(stdout.trim()).toMatch(/\/tmp$/);
 });
 
-test("createPawlHarness scans the host project directory", async () => {
-	const harness = createPawlHarness(process.cwd());
+test("createBawltHarness scans the host project directory", async () => {
+	const harness = createBawltHarness(process.cwd());
 	const scan = await harness.scanCodebase();
 	expect(scan).toContain("## package.json");
 });

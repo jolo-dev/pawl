@@ -1,7 +1,7 @@
 import type { DurableContext } from "@aws/durable-execution-sdk-js";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
-import { useDurableHandler } from "@pawl/lambda";
+import { useDurableHandler } from "@bawlt/lambda";
 import {
 	BedrockReviewModel,
 	BedrockRuntimeTransport,

@@ -76,7 +76,7 @@ export async function isSSOTokenValid(profile: string): Promise<boolean> {
 export async function ssoLogin(
 	profile: string,
 	/**
-	 * Where progress goes. Defaults to stdout for a plain terminal, but the pawl
+	 * Where progress goes. Defaults to stdout for a plain terminal, but the bawlt
 	 * client passes a reporter that writes into its transcript: the client owns
 	 * the screen, and a raw `console.log` would corrupt the rendered UI.
 	 */
@@ -97,7 +97,10 @@ export async function ssoLogin(
 	const oidc = new SSOOIDCClient({ region: session.sso_region });
 
 	const { clientId, clientSecret } = await oidc.send(
-		new RegisterClientCommand({ clientName: "pawl-cli", clientType: "public" }),
+		new RegisterClientCommand({
+			clientName: "bawlt-cli",
+			clientType: "public",
+		}),
 	);
 
 	const { verificationUriComplete, deviceCode, interval } = await oidc.send(

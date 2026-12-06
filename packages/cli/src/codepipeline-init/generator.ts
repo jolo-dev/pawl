@@ -77,7 +77,7 @@ function renderStack(config: CodePipelineGeneratorConfig): string {
   CodePipeline,
   type Construct,
   Stack,
-} from "@pawl/cdk";
+} from "@bawlt/cdk";
 
 export class CodePipelineStack extends Stack {
   constructor(scope: Construct, id: string) {
@@ -107,7 +107,7 @@ export class CodePipelineStack extends Stack {
 
 function renderTest(): string {
 	return `import { describe, expect, test } from "bun:test";
-import { App, Template } from "@pawl/cdk";
+import { App, Template } from "@bawlt/cdk";
 import { CodePipelineStack } from "../stacks/codepipeline-stack";
 
 describe("CodePipelineStack", () => {
@@ -127,7 +127,7 @@ function renderPackageJson(config: CodePipelineGeneratorConfig): string {
 			name: `${config.sourceName}-pipeline`,
 			version: "1.0.0",
 			type: "module",
-			description: "A Pawl CodePipeline project",
+			description: "A Bawlt CodePipeline project",
 			scripts: {
 				deploy: `AWS_PROFILE=${config.awsProfile ?? "default"} bunx cdk deploy --all`,
 				remove: `AWS_PROFILE=${config.awsProfile ?? "default"} bunx cdk destroy --all`,
@@ -135,7 +135,7 @@ function renderPackageJson(config: CodePipelineGeneratorConfig): string {
 				test: "bun test",
 			},
 			devDependencies: {
-				"@pawl/cdk": "^0.1.0",
+				"@bawlt/cdk": "^0.1.0",
 				"@types/bun": "^1.3.14",
 				"aws-cdk": "^2.1124.1",
 				typescript: "^5.9.3",
@@ -185,7 +185,7 @@ function renderIndex(): string {
 	return `import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineStacks } from "@pawl/cdk";
+import { defineStacks } from "@bawlt/cdk";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -206,7 +206,7 @@ defineStacks(...(stacksToDefine as never[]));
 function renderReadme(config: CodePipelineGeneratorConfig): string {
 	return `# ${config.sourceName}-pipeline
 
-A Pawl CodePipeline CI/CD project for the CodeCommit repository "${config.sourceName}".
+A Bawlt CodePipeline CI/CD project for the CodeCommit repository "${config.sourceName}".
 
 ## Deploy
 

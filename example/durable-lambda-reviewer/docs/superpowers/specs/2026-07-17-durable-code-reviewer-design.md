@@ -21,12 +21,12 @@ The first release supports multiple CodeCommit repositories in one AWS account a
 - Treat human comments as untrusted review context and instructions for the next review cycle.
 - Post inline comments on changed lines; use a summary only for cross-cutting issues that cannot be attached to one line.
 - Report only high-confidence correctness, security, reliability, and meaningful maintainability issues. Do not report cosmetic style issues.
-- Read deterministic-check commands from `.pawl/reviewer.json` on the base branch, never from the proposed revision.
+- Read deterministic-check commands from `.bawlt/reviewer.json` on the base branch, never from the proposed revision.
 - Support JavaScript and TypeScript repositories with repository-defined commands.
 - End when clean, merged, closed, or timed out. The timeout is configurable and defaults to 30 days.
 - When findings are fixed, update the original comments as resolved instead of adding a success comment.
 - Support multiple configured repositories in one AWS account and region.
-- Use the local `../pawl` libraries. Missing reusable AWS abstractions must be implemented in Pawl first; application infrastructure must not bypass Pawl with raw CDK constructs.
+- Use the local `../bawlt` libraries. Missing reusable AWS abstractions must be implemented in Bawlt first; application infrastructure must not bypass Bawlt with raw CDK constructs.
 
 ## 3. Scope
 
@@ -40,7 +40,7 @@ The first release supports multiple CodeCommit repositories in one AWS account a
 - Wait and resume on human comments or new commits.
 - Multiple repository registrations in one account and region.
 - Provider-neutral review orchestration and domain models.
-- Pawl CDK and Lambda abstractions required by the application; the application owns its CodeCommit runtime adapter.
+- Bawlt CDK and Lambda abstractions required by the application; the application owns its CodeCommit runtime adapter.
 - Unit, construct, workflow, and AWS integration tests.
 
 ### 3.2 Out of scope for the first release
@@ -118,7 +118,7 @@ The first adapter delegates CodeCommit API operations to the app-local `CodeComm
 #### Check runner
 
 - Resolves immutable source and destination commit IDs at the start of each review cycle.
-- Reads `.pawl/reviewer.json` from that exact destination commit, not from the live target-branch reference.
+- Reads `.bawlt/reviewer.json` from that exact destination commit, not from the live target-branch reference.
 - Validates the file with Zod and a versioned schema.
 - Starts a restricted CodeBuild job against the exact source commit.
 - Uses only commands obtained from the pinned destination commit.
@@ -153,9 +153,9 @@ A DynamoDB-backed transactional store for:
 - Repository configuration version.
 - Expiration and retention.
 
-## 5. Pawl-first implementation boundaries
+## 5. Bawlt-first implementation boundaries
 
-### 5.1 `@pawl/cdk`
+### 5.1 `@bawlt/cdk`
 
 Add reusable constructs when no equivalent currently exists:
 
@@ -164,9 +164,9 @@ Add reusable constructs when no equivalent currently exists:
 - `CodeBuildProject`: bounded build environment, logs, timeout, encryption, networking options, and least-privilege IAM.
 - `CodeCommitReviewEvents`: EventBridge rules for pull-request state, source updates, and human comment activity, including a CloudTrail-backed comment-event fallback.
 
-Application stack code imports these constructs from `@pawl/cdk`; it does not instantiate raw `aws-cdk-lib` constructs.
+Application stack code imports these constructs from `@bawlt/cdk`; it does not instantiate raw `aws-cdk-lib` constructs.
 
-### 5.2 `@pawl/lambda`
+### 5.2 `@bawlt/lambda`
 
 - Use the existing EventBridge handler wrapper for the router.
 - Add `useDurableHandler` around the AWS Durable Execution SDK.
@@ -182,7 +182,7 @@ The application owns a small runtime unit, `src/adapters/codecommit-review-clien
 - Inline and summary comment creation.
 - Existing comment updates.
 
-The client accepts an injected transport for contract tests and exposes app-owned DTOs to the provider. No runtime CodeCommit client is exported through `@pawl/cdk`.
+The client accepts an injected transport for contract tests and exposes app-owned DTOs to the provider. No runtime CodeCommit client is exported through `@bawlt/cdk`.
 
 ## 6. Event and execution model
 
@@ -232,7 +232,7 @@ This protocol tolerates duplicate callback delivery, a stale token, router retry
 
 ## 7. Repository configuration
 
-At the start of each review cycle, the service resolves the pull request's destination branch to an immutable destination commit and reads `.pawl/reviewer.json` from that exact commit. The cycle persists both destination and source commit IDs, so durable replay always uses the same configuration and code snapshot. If the destination branch later advances, a subsequent event starts a new cycle that resolves and persists the new destination commit. A proposed change cannot alter the commands used to review itself.
+At the start of each review cycle, the service resolves the pull request's destination branch to an immutable destination commit and reads `.bawlt/reviewer.json` from that exact commit. The cycle persists both destination and source commit IDs, so durable replay always uses the same configuration and code snapshot. If the destination branch later advances, a subsequent event starts a new cycle that resolves and persists the new destination commit. A proposed change cannot alter the commands used to review itself.
 
 Example:
 
@@ -357,7 +357,7 @@ Finding state transitions reserve a write before provider mutation and confirm i
 
 ### 11.4 Configuration failures
 
-Missing or invalid `.pawl/reviewer.json` follows deployment policy: either use safe service defaults or fail the review operationally. It never executes commands from the head revision as fallback and does not post a code-quality comment about service configuration.
+Missing or invalid `.bawlt/reviewer.json` follows deployment policy: either use safe service defaults or fail the review operationally. It never executes commands from the head revision as fallback and does not post a code-quality comment about service configuration.
 
 ### 11.5 Timeout
 
@@ -387,7 +387,7 @@ Limits must never turn a partial review into a clean result:
 
 ## 13. Observability
 
-Pawl monitoring produces a dashboard and alarms for:
+Bawlt monitoring produces a dashboard and alarms for:
 
 - Router successes, failures, deduplications, and DLQ depth.
 - Active, running, and waiting durable executions.
@@ -412,7 +412,7 @@ Structured correlation fields include provider, account, region, repository, req
 - Prompt-injection boundaries and output rejection.
 - Retry, timeout, and event-coalescing policies.
 
-### 14.2 Pawl package tests
+### 14.2 Bawlt package tests
 
 - CDK assertions for durable configuration, IAM, alarms, EventBridge rules, DynamoDB TTL/encryption, and CodeBuild isolation.
 - `useDurableHandler` replay and Powertools behavior.
@@ -443,18 +443,18 @@ Deploy to a dedicated account and CodeCommit repository. Test native CodeCommit 
 13. The configured timeout closes state without posting a comment.
 14. Exceeding a hard review limit never produces a clean result or resolves existing findings; rate limits resume automatically after their window resets.
 15. Every review cycle pins source code and base configuration to immutable commit IDs and reuses them during replay.
-16. Application infrastructure uses local Pawl constructs; raw CDK is confined to reusable Pawl packages.
-17. CodeCommit runtime SDK usage is confined to the app-local `CodeCommitReviewClient`, while reusable infrastructure remains in `@pawl/cdk`.
+16. Application infrastructure uses local Bawlt constructs; raw CDK is confined to reusable Bawlt packages.
+17. CodeCommit runtime SDK usage is confined to the app-local `CodeCommitReviewClient`, while reusable infrastructure remains in `@bawlt/cdk`.
 
 ## 16. Delivery sequence
 
 The implementation plan should divide work into reviewable milestones:
 
 1. Repair and validate the current scaffold baseline.
-2. Add Pawl durable Lambda and state-table constructs.
-3. Add Pawl CodeBuild and CodeCommit event constructs.
-4. Add `@pawl/lambda` durable handler support.
-5. Add the app-local CodeCommit runtime client under `src/adapters/`; do not create a Pawl runtime package.
+2. Add Bawlt durable Lambda and state-table constructs.
+3. Add Bawlt CodeBuild and CodeCommit event constructs.
+4. Add `@bawlt/lambda` durable handler support.
+5. Add the app-local CodeCommit runtime client under `src/adapters/`; do not create a Bawlt runtime package.
 6. Implement provider-neutral domain models and state store.
 7. Implement event router and race-free wake protocol.
 8. Implement check runner and configuration loading.

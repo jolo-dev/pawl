@@ -14,7 +14,7 @@ import { WebFunction } from "../src/web-function";
 import { createTestApp } from "./utils";
 
 const fixtureDirectory = mkdtempSync(
-	path.join(os.tmpdir(), "pawl-web-function-"),
+	path.join(os.tmpdir(), "bawlt-web-function-"),
 );
 process.on("exit", () => {
 	rmSync(fixtureDirectory, { recursive: true, force: true });

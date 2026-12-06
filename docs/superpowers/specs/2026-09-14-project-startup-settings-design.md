@@ -2,7 +2,7 @@
 
 ## Approved experience
 
-The user approved project-local saved settings and a short Clack overview instead of repeating every startup question. Keep Clack before OpenTUI. Preserve all `pawl init` subcommands and the existing chat UI.
+The user approved project-local saved settings and a short Clack overview instead of repeating every startup question. Keep Clack before OpenTUI. Preserve all `bawlt init` subcommands and the existing chat UI.
 
 - First launch: run the existing AWS/profile/region/model wizard and save only after successful validation.
 - Subsequent launches: show the saved profile, region, model name and exact model/inference-profile ID, then offer **Continue** (initial selection) or **Change settings**. Standard Clack cancellation exits without starting the runtime or modifying settings.
@@ -12,7 +12,7 @@ The user approved project-local saved settings and a short Clack overview instea
 
 ## Location and format
 
-Resolve `.pawl/settings.json` against the project directory already used by `index.ts` (`process.cwd()` at startup). Do not search ancestor directories or use home-directory settings in this slice. Settings belong to each project independently.
+Resolve `.bawlt/settings.json` against the project directory already used by `index.ts` (`process.cwd()` at startup). Do not search ancestor directories or use home-directory settings in this slice. Settings belong to each project independently.
 
 Use a strict, versioned Zod schema:
 
@@ -44,9 +44,9 @@ Saved defaults are applied only if valid in the current choices. Keep the saved 
 
 Use Node filesystem APIs and the already installed Zod; add no dependencies.
 
-Before writing settings, create or preserve `.pawl/.gitignore`, adding anchored rules for `/settings.json` and implementation-owned temporary settings files. Preserve existing rules and other `.pawl` content, including plans. Do not edit the consumer project's root `.gitignore`, Git index, or global ignore configuration. An ignore rule cannot untrack a previously tracked file: document this limitation rather than automatically running Git mutations.
+Before writing settings, create or preserve `.bawlt/.gitignore`, adding anchored rules for `/settings.json` and implementation-owned temporary settings files. Preserve existing rules and other `.bawlt` content, including plans. Do not edit the consumer project's root `.gitignore`, Git index, or global ignore configuration. An ignore rule cannot untrack a previously tracked file: document this limitation rather than automatically running Git mutations.
 
-Write validated settings through a uniquely named sibling temporary file with mode `0600`, then rename atomically; clean up a temporary file after failure. Do not overwrite the prior settings with a partial write. Refuse symlinked `.pawl` directories, settings files, or `.pawl/.gitignore` files with an actionable notice rather than reading/writing outside the expected project-local location.
+Write validated settings through a uniquely named sibling temporary file with mode `0600`, then rename atomically; clean up a temporary file after failure. Do not overwrite the prior settings with a partial write. Refuse symlinked `.bawlt` directories, settings files, or `.bawlt/.gitignore` files with an actionable notice rather than reading/writing outside the expected project-local location.
 
 If ignore setup or persistence fails, warn that the selection was **not saved**, preserve old settings where possible, and allow the successfully validated selection to run for this session. Do not claim persistence succeeded or start again at the selection wizard merely because disk writes failed. Cancellation or validation failure never writes settings. Continue with an unchanged valid selection need not rewrite the file; a refreshed model display name may be persisted after validation.
 
@@ -65,7 +65,7 @@ Avoid unrelated fixes to status-spinner semantics, launcher port ownership, Clou
 ## Acceptance tests
 
 1. Two temporary project directories retain independent selections; a directory with no file still gets the original wizard.
-2. Successful first run writes exactly the allowed versioned fields, ignores only settings/temp files, preserves existing ignore content and `.pawl/plan.md`, and leaves no temp files.
+2. Successful first run writes exactly the allowed versioned fields, ignores only settings/temp files, preserves existing ignore content and `.bawlt/plan.md`, and leaves no temp files.
 3. Valid saved settings show the overview before AWS checks, default to Continue, skip profile/region/provider/model/scope prompts, still check authentication/catalog/access, and launch with the validated values.
 4. Change settings preselects valid saved choices and writes only after successful validation. Back navigation, changed profiles/regions, and missing defaults work without stale selections.
 5. Both Continue and wizard paths refresh expired SSO as required and validate credentials afterward. No login for a valid token, but credentials are still checked.

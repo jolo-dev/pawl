@@ -1,23 +1,23 @@
-# pawl CLI: pi-coding-agent + Flue → eve Implementation Plan
+# bawlt CLI: pi-coding-agent + Flue → eve Implementation Plan
 
 > **Status: IMPLEMENTED** (2026-09-13). All tasks executed inline; commits `634a93a`..`bf5c5d0`. Verification: `bun lint` clean, 181 `packages/cli` tests pass, `eve info` reports 0 diagnostics with 3 skills / 16 tools / 3 subagents, `eve build` produces `.output`, and `eve dev --no-ui` accepts a session and resolves `amazon-bedrock/<model>` (fails only on missing AWS credentials). `bunx tsc --noEmit` reports 50 pre-existing errors, down from a 77-error baseline measured with the same config.
 >
 > Deviations from the plan below, all deliberate:
 > - `FoundationModelLike` also carries `inputModalities`; `init_project` exports its zod schema so tests can validate input without eve's wrapper.
-> - A `src/project-dir.ts` seam was added. The plan assumed tools could use `process.cwd()`, but eve resolves its app root by walking up for `agent/`, so the launcher must run from the package root while the agent works on the user's project. `PAWL_PROJECT_DIR` carries the split.
+> - A `src/project-dir.ts` seam was added. The plan assumed tools could use `process.cwd()`, but eve resolves its app root by walking up for `agent/`, so the launcher must run from the package root while the agent works on the user's project. `BAWLT_PROJECT_DIR` carries the split.
 > - **The default model is `eu.amazon.nova-2-lite-v1:0`** (Nova 2 Lite, 1M context). It is a literal inference-profile id rather than a region-derived one, because available prefixes differ per model — Nova 2 Lite has no `apac.` profile, so a region-derived prefix can name an id Bedrock does not offer. `contextWindowForModel()` keeps the context window model-aware, since the launcher can pick any model.
 > - **The generic `reasoning` setting is broken for non-Anthropic models** in `@ai-sdk/amazon-bedrock` 5.0.82: it emits `reasoningConfig.maxReasoningEffort` without `type: "enabled"`, which Nova rejects. `agent/lib/bedrock.ts` supplies the complete `reasoningConfig` as an `amazonBedrock` provider option for non-Anthropic models. Verified live on Nova 2 Lite (reasoning active) and Claude Sonnet 4.6 (unchanged path).
 > - `src/codecommit-init/prompts.ts` also imported the undeclared `@earendil-works/pi-ai`; it now offers a curated Anthropic list instead of the pi-ai catalog.
-> - **`@ai-sdk/amazon-bedrock` does not use the AWS SDK credential chain.** It reads only `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, so a profile/SSO-based run fails SigV4 signing. `agent/lib/bedrock.ts` now passes `fromNodeProviderChain()` as the provider's `credentialProvider`, which restores the profile, SSO-cache, web-identity, ECS and IMDS paths pawl's auth model depends on.
-> - The eve sandbox cannot reach the host project, so the design keeps all pawl work in authored tools (app runtime) and leaves the sandbox to eve's built-in file tools.
+> - **`@ai-sdk/amazon-bedrock` does not use the AWS SDK credential chain.** It reads only `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, so a profile/SSO-based run fails SigV4 signing. `agent/lib/bedrock.ts` now passes `fromNodeProviderChain()` as the provider's `credentialProvider`, which restores the profile, SSO-cache, web-identity, ECS and IMDS paths bawlt's auth model depends on.
+> - The eve sandbox cannot reach the host project, so the design keeps all bawlt work in authored tools (app runtime) and leaves the sandbox to eve's built-in file tools.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace `@earendil-works/pi-coding-agent` and `@flue/runtime` in `packages/cli` with the `eve` framework (Vercel), keeping AWS Bedrock as the model provider and preserving the existing CLI workflows.
 
-**Architecture:** `packages/cli` becomes an eve app root. `agent/` holds the authored surface (instructions, tools, skills, subagents, channel). `src/` keeps the runtime-agnostic core (`PawlHarness`, `aws-credentials`, `diagram`, `scaffold`, `codecommit-init`, `codepipeline-init`). `index.ts` stays a launcher that performs the AWS/Bedrock pre-flight and then hands off to `eve dev`. Authored eve tools execute in the **app runtime** (host) — not the sandbox — so they can drive `PawlHarness` against the user's actual project directory. eve's sandbox stays on its default backend and serves the built-in `bash`/`read_file`/`write_file` tools only.
+**Architecture:** `packages/cli` becomes an eve app root. `agent/` holds the authored surface (instructions, tools, skills, subagents, channel). `src/` keeps the runtime-agnostic core (`BawltHarness`, `aws-credentials`, `diagram`, `scaffold`, `codecommit-init`, `codepipeline-init`). `index.ts` stays a launcher that performs the AWS/Bedrock pre-flight and then hands off to `eve dev`. Authored eve tools execute in the **app runtime** (host) — not the sandbox — so they can drive `BawltHarness` against the user's actual project directory. eve's sandbox stays on its default backend and serves the built-in `bash`/`read_file`/`write_file` tools only.
 
-**Tech Stack:** Bun (package manager, test runner), TypeScript, eve 0.54.x, `ai` v7, `@ai-sdk/amazon-bedrock` (direct provider `LanguageModel`), Zod 4, AWS SDK (Bedrock/SSO/STS), cdk-nag-adjacent `@pawl/cdk`.
+**Tech Stack:** Bun (package manager, test runner), TypeScript, eve 0.54.x, `ai` v7, `@ai-sdk/amazon-bedrock` (direct provider `LanguageModel`), Zod 4, AWS SDK (Bedrock/SSO/STS), cdk-nag-adjacent `@bawlt/cdk`.
 
 **Decisions locked with the owner:**
 1. Model stays **AWS Bedrock** via `@ai-sdk/amazon-bedrock` (not Vercel AI Gateway).
@@ -40,12 +40,12 @@
 | `packages/cli/agent/tools/well_architected.ts` | Emits the Well-Architected review task (was `/well-architected`) |
 | `packages/cli/agent/tools/cost.ts` | Emits the cost-optimization task (was `/cost`) |
 | `packages/cli/agent/tools/architecture.ts` | Renders the plan's Mermaid diagram to ASCII (was `/architecture`) |
-| `packages/cli/agent/tools/init_project.ts` | Runs `runPawlInit` + `writeScaffoldProject` (was `/init`) |
+| `packages/cli/agent/tools/init_project.ts` | Runs `runBawltInit` + `writeScaffoldProject` (was `/init`) |
 | `packages/cli/agent/subagents/planner/{agent.ts,instructions.md}` | Declared subagent replacing Flue `agents/plan.ts` |
 | `packages/cli/agent/subagents/generator/{agent.ts,instructions.md}` | Declared subagent replacing Flue `agents/generate.ts` |
 | `packages/cli/agent/subagents/well-architected/{agent.ts,instructions.md}` | Declared subagent replacing Flue `agents/well-architected.ts` |
 | `packages/cli/src/bedrock-models.ts` | Bedrock foundation-model + inference-profile catalog for the launcher picker (replaces `getModels("amazon-bedrock")` from `@earendil-works/pi-ai`) |
-| `packages/cli/src/host-exec.ts` | `ExecFn` backed by the host (Bun `$`), wiring `PawlHarness` into eve tools |
+| `packages/cli/src/host-exec.ts` | `ExecFn` backed by the host (Bun `$`), wiring `BawltHarness` into eve tools |
 | `packages/cli/src/launch.ts` | Spawns `eve dev` with the resolved AWS env |
 | `packages/cli/tests/bedrock-models.test.ts` | Unit tests for the catalog grouping |
 | `packages/cli/tests/host-exec.test.ts` | Unit tests for the host exec adapter |
@@ -55,9 +55,9 @@
 ### Moved
 | From | To |
 | --- | --- |
-| `packages/cli/skills/pawl-plan/SKILL.md` | `packages/cli/agent/skills/pawl-plan/SKILL.md` |
-| `packages/cli/skills/pawl-codegen/SKILL.md` | `packages/cli/agent/skills/pawl-codegen/SKILL.md` |
-| `packages/cli/skills/pawl-constructs/SKILL.md` | `packages/cli/agent/skills/pawl-constructs/SKILL.md` |
+| `packages/cli/skills/bawlt-plan/SKILL.md` | `packages/cli/agent/skills/bawlt-plan/SKILL.md` |
+| `packages/cli/skills/bawlt-codegen/SKILL.md` | `packages/cli/agent/skills/bawlt-codegen/SKILL.md` |
+| `packages/cli/skills/bawlt-constructs/SKILL.md` | `packages/cli/agent/skills/bawlt-constructs/SKILL.md` |
 
 ### Modified
 | Path | Change |
@@ -90,7 +90,7 @@
 
 - [ ] **Step 1: Remove the stale pi-coding-agent patch from the root manifest**
 
-In `/Users/jolo/Development/pawl/package.json`, delete the whole `patchedDependencies` block (it patches `@earendil-works/pi-coding-agent@0.74.0`, which no longer exists once the dependency is gone):
+In `/Users/jolo/Development/bawlt/package.json`, delete the whole `patchedDependencies` block (it patches `@earendil-works/pi-coding-agent@0.74.0`, which no longer exists once the dependency is gone):
 
 ```json
 "patchedDependencies": {
@@ -100,7 +100,7 @@ In `/Users/jolo/Development/pawl/package.json`, delete the whole `patchedDepende
 
 - [ ] **Step 2: Add the new packages to the workspace catalog**
 
-In `/Users/jolo/Development/pawl/package.json` → `workspaces.catalog`, add:
+In `/Users/jolo/Development/bawlt/package.json` → `workspaces.catalog`, add:
 
 ```json
 "@ai-sdk/amazon-bedrock": "5.0.82",
@@ -114,7 +114,7 @@ In `/Users/jolo/Development/pawl/package.json` → `workspaces.catalog`, add:
 
 ```json
 {
-	"name": "@pawl/cli",
+	"name": "@bawlt/cli",
 	"module": "index.ts",
 	"type": "module",
 	"private": true,
@@ -142,7 +142,7 @@ In `/Users/jolo/Development/pawl/package.json` → `workspaces.catalog`, add:
 		"@aws-sdk/client-sts": "^3.1053.0",
 		"@aws-sdk/credential-providers": "^3.1053.0",
 		"@clack/prompts": "^1.4.0",
-		"@pawl/cdk": "workspace:*",
+		"@bawlt/cdk": "workspace:*",
 		"@smithy/core": "^3.31.0",
 		"ai": "catalog:",
 		"beautiful-mermaid": "^1.1.3",
@@ -171,7 +171,7 @@ Create `packages/cli/.gitignore`:
 - [ ] **Step 5: Install**
 
 ```bash
-cd /Users/jolo/Development/pawl && bun install
+cd /Users/jolo/Development/bawlt && bun install
 ```
 
 Expected: resolves `eve@0.54.3`, `ai@7.0.99`, `@ai-sdk/amazon-bedrock@5.0.82`; no reference to the removed packages.
@@ -179,7 +179,7 @@ Expected: resolves `eve@0.54.3`, `ai@7.0.99`, `@ai-sdk/amazon-bedrock@5.0.82`; n
 - [ ] **Step 6: Verify the eve CLI boots**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bunx eve --version
+cd /Users/jolo/Development/bawlt/packages/cli && bunx eve --version
 ```
 
 Expected: prints a version (or help). If the bin cannot run under Bun, fall back to `node node_modules/eve/bin/eve.js --version` and record which works.
@@ -187,7 +187,7 @@ Expected: prints a version (or help). If the bin cannot run under Bun, fall back
 - [ ] **Step 7: Verify the Bedrock provider pairs with `ai` v7**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bunx tsc --noEmit --types bun --moduleResolution bundler --module preserve --target esnext --skipLibCheck -e 'import { bedrock } from "@ai-sdk/amazon-bedrock"; import type { LanguageModel } from "ai"; const m: LanguageModel = bedrock("eu.anthropic.claude-sonnet-4-6");'
+cd /Users/jolo/Development/bawlt/packages/cli && bunx tsc --noEmit --types bun --moduleResolution bundler --module preserve --target esnext --skipLibCheck -e 'import { bedrock } from "@ai-sdk/amazon-bedrock"; import type { LanguageModel } from "ai"; const m: LanguageModel = bedrock("eu.anthropic.claude-sonnet-4-6");'
 ```
 
 Expected: no type error. This pins that `bedrock()` returns the same `LanguageModel` type eve's `defineAgent` accepts.
@@ -195,7 +195,7 @@ Expected: no type error. This pins that `bedrock()` returns the same `LanguageMo
 - [ ] **Step 8: Commit**
 
 ```bash
-cd /Users/jolo/Development/pawl && git add package.json packages/cli/package.json packages/cli/.gitignore bun.lock
+cd /Users/jolo/Development/bawlt && git add package.json packages/cli/package.json packages/cli/.gitignore bun.lock
 git commit -m "chore(cli): swap pi-coding-agent and flue for eve"
 ```
 
@@ -291,7 +291,7 @@ describe("groupBedrockModels", () => {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/bedrock-models.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/bedrock-models.test.ts
 ```
 
 Expected: FAIL — `groupBedrockModels` is not exported.
@@ -412,7 +412,7 @@ export async function listBedrockModelGroups(
 - [ ] **Step 4: Run the test to verify it passes**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/bedrock-models.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/bedrock-models.test.ts
 ```
 
 Expected: PASS (3 tests).
@@ -420,7 +420,7 @@ Expected: PASS (3 tests).
 - [ ] **Step 5: Commit**
 
 ```bash
-cd /Users/jolo/Development/pawl && git add packages/cli/src/bedrock-models.ts packages/cli/tests/bedrock-models.test.ts
+cd /Users/jolo/Development/bawlt && git add packages/cli/src/bedrock-models.ts packages/cli/tests/bedrock-models.test.ts
 git commit -m "feat(cli): add native Bedrock model catalog"
 ```
 
@@ -453,14 +453,14 @@ test("host exec rejects on a nonzero exit", async () => {
 - [ ] **Step 2: Run it to verify it fails**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/host-exec.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/host-exec.test.ts
 ```
 
 Expected: FAIL — module not found.
 
 - [ ] **Step 3: Implement `src/host-exec.ts`**
 
-`PawlHarness` takes an `ExecFn` and falls back to a throwing stub. eve tools run in the app runtime, so the host is the right place to run `find`/`cat`/`head` against the user's project.
+`BawltHarness` takes an `ExecFn` and falls back to a throwing stub. eve tools run in the app runtime, so the host is the right place to run `find`/`cat`/`head` against the user's project.
 
 ```ts
 import { $ } from "bun";
@@ -470,8 +470,8 @@ import type { ExecFn } from "./harness";
  * Build an {@link ExecFn} that runs commands on the host in `cwd`.
  *
  * Authored eve tools run in the app runtime — not the sandbox — so a
- * PawlHarness constructed inside a tool operates on the user's real project
- * directory. Commands that exit nonzero reject; PawlHarness already treats a
+ * BawltHarness constructed inside a tool operates on the user's real project
+ * directory. Commands that exit nonzero reject; BawltHarness already treats a
  * rejection as "file absent / directory unreadable".
  */
 export function createHostExec(cwd: string): ExecFn {
@@ -495,7 +495,7 @@ export function createHostExec(cwd: string): ExecFn {
 	};
 }
 
-/** PawlHarness instance bound to the host working directory. */
+/** BawltHarness instance bound to the host working directory. */
 export function createHostHarness(cwd = process.cwd()) {
 	return { cwd, exec: createHostExec(cwd) };
 }
@@ -508,7 +508,7 @@ export { $ };
 - [ ] **Step 4: Run the test to verify it passes**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/host-exec.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/host-exec.test.ts
 ```
 
 Expected: PASS (2 tests).
@@ -518,7 +518,7 @@ Expected: PASS (2 tests).
 ```ts
 import { describe, expect, test } from "bun:test";
 import { createHostExec } from "../src/host-exec";
-import { PawlHarness } from "../src/harness";
+import { BawltHarness } from "../src/harness";
 import costTool from "../agent/tools/cost";
 import architectureTool from "../agent/tools/architecture";
 
@@ -530,13 +530,13 @@ describe("agent tools", () => {
 
 	test("architecture renders the plan diagram", async () => {
 		const result = await architectureTool.execute({}, {} as never);
-		expect(String(result)).toContain("No .pawl/plan.md");
+		expect(String(result)).toContain("No .bawlt/plan.md");
 	});
 });
 
 describe("harness wiring", () => {
-	test("host exec drives PawlHarness scanCodebase", async () => {
-		const harness = new PawlHarness({ cwd: process.cwd(), exec: createHostExec(process.cwd()) });
+	test("host exec drives BawltHarness scanCodebase", async () => {
+		const harness = new BawltHarness({ cwd: process.cwd(), exec: createHostExec(process.cwd()) });
 		const scan = await harness.scanCodebase();
 		expect(scan).toContain("package.json");
 	});
@@ -546,7 +546,7 @@ describe("harness wiring", () => {
 - [ ] **Step 6: Run it to verify it fails**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/agent-tools.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/agent-tools.test.ts
 ```
 
 Expected: FAIL — tool modules do not exist.
@@ -558,18 +558,18 @@ Expected: FAIL — tool modules do not exist.
 ```ts
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { PawlHarness } from "../../src/harness";
+import { BawltHarness } from "../../src/harness";
 import { createHostExec } from "../../src/host-exec";
 
 export default defineTool({
 	description:
-		"Analyze the current project and produce an AWS infrastructure plan. This is the first phase of the pawl workflow: always call it before generating infrastructure code, and wait for the user to approve the plan before calling generate.",
+		"Analyze the current project and produce an AWS infrastructure plan. This is the first phase of the bawlt workflow: always call it before generating infrastructure code, and wait for the user to approve the plan before calling generate.",
 	inputSchema: z.object({
 		notes: z.string().optional().describe("Extra requirements from the user."),
 	}),
 	async execute({ notes }) {
 		const cwd = process.cwd();
-		const harness = new PawlHarness({ cwd, exec: createHostExec(cwd) });
+		const harness = new BawltHarness({ cwd, exec: createHostExec(cwd) });
 		return harness.commands.plan(notes);
 	},
 });
@@ -581,19 +581,19 @@ export default defineTool({
 import { defineTool } from "eve/tools";
 import { always } from "eve/tools/approval";
 import { z } from "zod";
-import { PawlHarness } from "../../src/harness";
+import { BawltHarness } from "../../src/harness";
 import { createHostExec } from "../../src/host-exec";
 
 export default defineTool({
 	description:
-		"Generate CDK infrastructure code from the approved .pawl/plan.md. Only call this after the user has approved the plan.",
+		"Generate CDK infrastructure code from the approved .bawlt/plan.md. Only call this after the user has approved the plan.",
 	inputSchema: z.object({}),
-	// Writing infrastructure files is the point of no return in the pawl
+	// Writing infrastructure files is the point of no return in the bawlt
 	// workflow, so it always needs an explicit human decision.
 	approval: always(),
 	async execute() {
 		const cwd = process.cwd();
-		const harness = new PawlHarness({ cwd, exec: createHostExec(cwd) });
+		const harness = new BawltHarness({ cwd, exec: createHostExec(cwd) });
 		return harness.commands.generate();
 	},
 });
@@ -604,7 +604,7 @@ export default defineTool({
 ```ts
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { PawlHarness } from "../../src/harness";
+import { BawltHarness } from "../../src/harness";
 import { createHostExec } from "../../src/host-exec";
 
 export default defineTool({
@@ -613,7 +613,7 @@ export default defineTool({
 	inputSchema: z.object({}),
 	async execute() {
 		const cwd = process.cwd();
-		const harness = new PawlHarness({ cwd, exec: createHostExec(cwd) });
+		const harness = new BawltHarness({ cwd, exec: createHostExec(cwd) });
 		return harness.commands.wellArchitected();
 	},
 });
@@ -624,7 +624,7 @@ export default defineTool({
 ```ts
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { PawlHarness } from "../../src/harness";
+import { BawltHarness } from "../../src/harness";
 import { createHostExec } from "../../src/host-exec";
 
 export default defineTool({
@@ -633,7 +633,7 @@ export default defineTool({
 	inputSchema: z.object({}),
 	async execute() {
 		const cwd = process.cwd();
-		const harness = new PawlHarness({ cwd, exec: createHostExec(cwd) });
+		const harness = new BawltHarness({ cwd, exec: createHostExec(cwd) });
 		return harness.commands.cost();
 	},
 });
@@ -649,7 +649,7 @@ import { createHostExec } from "../../src/host-exec";
 
 export default defineTool({
 	description:
-		"Render the Mermaid architecture diagram from .pawl/plan.md as ASCII art for the terminal.",
+		"Render the Mermaid architecture diagram from .bawlt/plan.md as ASCII art for the terminal.",
 	inputSchema: z.object({}),
 	async execute() {
 		const cwd = process.cwd();
@@ -665,20 +665,20 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import {
 	installScaffoldDependencies,
-	runPawlInit,
+	runBawltInit,
 	writeScaffoldProject,
 } from "../../src/scaffold";
 
 export default defineTool({
 	description:
-		"Scaffold a new pawl project (CDK app, infra directory, config files) in the current directory.",
+		"Scaffold a new bawlt project (CDK app, infra directory, config files) in the current directory.",
 	inputSchema: z.object({
 		name: z.string().optional().describe("Project name; prompted when omitted."),
 		install: z.boolean().optional().describe("Install dependencies after writing files."),
 	}),
 	async execute({ name, install }) {
 		const cwd = process.cwd();
-		const config = await runPawlInit({
+		const config = await runBawltInit({
 			cwd,
 			overrides: { projectName: name, installNow: install },
 		});
@@ -697,7 +697,7 @@ export default defineTool({
 - [ ] **Step 8: Run the tool tests**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/agent-tools.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/agent-tools.test.ts
 ```
 
 Expected: PASS. If a tool's `execute` signature differs from `(input, ctx)`, adapt the test's second argument; the important assertion is the returned text.
@@ -705,8 +705,8 @@ Expected: PASS. If a tool's `execute` signature differs from `(input, ctx)`, ada
 - [ ] **Step 9: Commit**
 
 ```bash
-cd /Users/jolo/Development/pawl && git add packages/cli/src/host-exec.ts packages/cli/agent/tools packages/cli/tests/host-exec.test.ts packages/cli/tests/agent-tools.test.ts
-git commit -m "feat(cli): add host exec and eve tools for the pawl workflows"
+cd /Users/jolo/Development/bawlt && git add packages/cli/src/host-exec.ts packages/cli/agent/tools packages/cli/tests/host-exec.test.ts packages/cli/tests/agent-tools.test.ts
+git commit -m "feat(cli): add host exec and eve tools for the bawlt workflows"
 ```
 
 ---
@@ -736,7 +736,7 @@ test("instructions carry the AWS scope guard and the two-phase workflow", async 
 		path.join(agentDir, "instructions.md"),
 	).text();
 	expect(instructions).toContain("Sorry, I cannot help you here");
-	expect(instructions).toContain(".pawl/plan.md");
+	expect(instructions).toContain(".bawlt/plan.md");
 });
 
 test("no authored eve file imports a removed dependency", async () => {
@@ -748,7 +748,7 @@ test("no authored eve file imports a removed dependency", async () => {
 - [ ] **Step 2: Run it to verify it fails**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/agent-config.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/agent-config.test.ts
 ```
 
 Expected: FAIL — `agent/agent.ts` not found.
@@ -760,8 +760,8 @@ import { bedrock } from "@ai-sdk/amazon-bedrock";
 import { defineAgent } from "eve";
 
 /**
- * pawl runs on AWS Bedrock, so the model is a direct AI SDK provider instance
- * rather than an AI Gateway id. The launcher resolves PAWL_BEDROCK_MODEL from
+ * bawlt runs on AWS Bedrock, so the model is a direct AI SDK provider instance
+ * rather than an AI Gateway id. The launcher resolves BAWLT_BEDROCK_MODEL from
  * the interactive picker and passes it through the environment; the fallback
  * keeps `eve dev` usable without the launcher.
  *
@@ -769,7 +769,7 @@ import { defineAgent } from "eve";
  * context window up. Set it explicitly.
  */
 export default defineAgent({
-	model: bedrock(process.env.PAWL_BEDROCK_MODEL ?? "eu.anthropic.claude-sonnet-4-6"),
+	model: bedrock(process.env.BAWLT_BEDROCK_MODEL ?? "eu.anthropic.claude-sonnet-4-6"),
 	modelContextWindowTokens: 200_000,
 	reasoning: "medium",
 });
@@ -780,11 +780,11 @@ export default defineAgent({
 ```markdown
 # Identity
 
-You are pawl, an AWS infrastructure assistant. You help users plan, generate, review, and optimize AWS infrastructure using CDK, always preferring the `@pawl/cdk` constructs and `@pawl/lambda` handlers that are available in this workspace.
+You are bawlt, an AWS infrastructure assistant. You help users plan, generate, review, and optimize AWS infrastructure using CDK, always preferring the `@bawlt/cdk` constructs and `@bawlt/lambda` handlers that are available in this workspace.
 
 # Scope
 
-ONLY answer questions about pawl, AWS, cloud infrastructure, CDK, Lambda, or related DevOps topics.
+ONLY answer questions about bawlt, AWS, cloud infrastructure, CDK, Lambda, or related DevOps topics.
 
 If the user asks about unrelated topics (personal questions, general knowledge, other programming topics not related to AWS, etc.), respond with exactly:
 
@@ -797,15 +797,15 @@ Do not elaborate beyond this message.
 Always generate an infrastructure plan FIRST when asked to deploy, architect, or build infrastructure:
 
 1. Call the `plan` tool to analyze the codebase and draft the plan.
-2. Show the plan and ask the user to approve it. Store it at `.pawl/plan.md`.
+2. Show the plan and ask the user to approve it. Store it at `.bawlt/plan.md`.
 3. Only after the user approves the plan, call the `generate` tool to write infrastructure code.
 
 If the user asks you to generate code before a plan exists, create the plan first and ask for approval. Never skip the plan.
 
 # Conventions
 
-- Use `@pawl/cdk` constructs exclusively; never use raw `aws-cdk-lib` in generated application code.
-- Use `@pawl/lambda` handler wrappers for every Lambda function.
+- Use `@bawlt/cdk` constructs exclusively; never use raw `aws-cdk-lib` in generated application code.
+- Use `@bawlt/lambda` handler wrappers for every Lambda function.
 - Include least-privilege IAM, CloudWatch alarms, and X-Ray tracing in every design.
 - Include a Mermaid `graph TD` architecture diagram in every plan.
 ```
@@ -829,7 +829,7 @@ export default eveChannel({
 - [ ] **Step 6: Run the config test**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/agent-config.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/agent-config.test.ts
 ```
 
 Expected: PASS (3 tests).
@@ -837,7 +837,7 @@ Expected: PASS (3 tests).
 - [ ] **Step 7: Verify eve discovers the surface**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bunx eve info
+cd /Users/jolo/Development/bawlt/packages/cli && bunx eve info
 ```
 
 Expected: lists the instructions, `agent/tools/*`, skills, subagents and channel with no severity-error diagnostics. Fix any discovery error before continuing.
@@ -845,7 +845,7 @@ Expected: lists the instructions, `agent/tools/*`, skills, subagents and channel
 - [ ] **Step 8: Commit**
 
 ```bash
-cd /Users/jolo/Development/pawl && git add packages/cli/agent/agent.ts packages/cli/agent/instructions.md packages/cli/agent/channels packages/cli/tests/agent-config.test.ts
+cd /Users/jolo/Development/bawlt && git add packages/cli/agent/agent.ts packages/cli/agent/instructions.md packages/cli/agent/channels packages/cli/tests/agent-config.test.ts
 git commit -m "feat(cli): author the eve root agent"
 ```
 
@@ -862,19 +862,19 @@ git commit -m "feat(cli): author the eve root agent"
 In `packages/cli/tests/skills.test.ts`, change:
 
 ```ts
-path.join(import.meta.dir, "../skills/pawl-plan/SKILL.md"),
+path.join(import.meta.dir, "../skills/bawlt-plan/SKILL.md"),
 ```
 
 to:
 
 ```ts
-path.join(import.meta.dir, "../agent/skills/pawl-plan/SKILL.md"),
+path.join(import.meta.dir, "../agent/skills/bawlt-plan/SKILL.md"),
 ```
 
 - [ ] **Step 2: Run it to verify it fails**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/skills.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/skills.test.ts
 ```
 
 Expected: FAIL — file not found at the new path.
@@ -882,13 +882,13 @@ Expected: FAIL — file not found at the new path.
 - [ ] **Step 3: Move the skills**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && mkdir -p agent/skills && git mv skills/pawl-plan agent/skills/pawl-plan && git mv skills/pawl-codegen agent/skills/pawl-codegen && git mv skills/pawl-constructs agent/skills/pawl-constructs && rmdir skills
+cd /Users/jolo/Development/bawlt/packages/cli && mkdir -p agent/skills && git mv skills/bawlt-plan agent/skills/bawlt-plan && git mv skills/bawlt-codegen agent/skills/bawlt-codegen && git mv skills/bawlt-constructs agent/skills/bawlt-constructs && rmdir skills
 ```
 
 - [ ] **Step 4: Confirm each packaged skill has `description` frontmatter**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && head -4 agent/skills/*/SKILL.md
+cd /Users/jolo/Development/bawlt/packages/cli && head -4 agent/skills/*/SKILL.md
 ```
 
 Expected: every `SKILL.md` starts with a frontmatter block containing `description:`. eve requires it for packaged (directory) skills.
@@ -896,7 +896,7 @@ Expected: every `SKILL.md` starts with a frontmatter block containing `descripti
 - [ ] **Step 5: Run the test to verify it passes**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/skills.test.ts && bunx eve info
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/skills.test.ts && bunx eve info
 ```
 
 Expected: PASS, and `eve info` lists three skills.
@@ -904,7 +904,7 @@ Expected: PASS, and `eve info` lists three skills.
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /Users/jolo/Development/pawl && git add packages/cli/agent/skills packages/cli/skills packages/cli/tests/skills.test.ts
+cd /Users/jolo/Development/bawlt && git add packages/cli/agent/skills packages/cli/skills packages/cli/tests/skills.test.ts
 git commit -m "refactor(cli): move skills under agent/ for eve discovery"
 ```
 
@@ -937,7 +937,7 @@ test("each declared subagent has a description and an agent config", async () =>
 - [ ] **Step 2: Run it to verify it fails**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/agent-config.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/agent-config.test.ts
 ```
 
 Expected: FAIL — subagent files do not exist.
@@ -954,7 +954,7 @@ import { z } from "zod";
 export default defineAgent({
 	description:
 		"Turn a codebase scan and user notes into a structured AWS infrastructure plan.",
-	model: bedrock(process.env.PAWL_BEDROCK_MODEL ?? "eu.anthropic.claude-sonnet-4-6"),
+	model: bedrock(process.env.BAWLT_BEDROCK_MODEL ?? "eu.anthropic.claude-sonnet-4-6"),
 	modelContextWindowTokens: 200_000,
 	outputSchema: z.object({
 		summary: z.string(),
@@ -972,7 +972,7 @@ export default defineAgent({
 `packages/cli/agent/subagents/planner/instructions.md`:
 
 ```markdown
-You are the planning specialist for pawl.
+You are the planning specialist for bawlt.
 
 Given a codebase scan and optional user notes, produce an AWS infrastructure plan for this project.
 
@@ -982,7 +982,7 @@ Given a codebase scan and optional user notes, produce an AWS infrastructure pla
 - Specify least-privilege IAM, encryption, secrets handling, and network controls.
 - Specify CloudWatch alarms, X-Ray tracing, and structured JSON logging.
 - Always include a Mermaid `graph TD` architecture diagram with AWS-style labels.
-- Prefer `@pawl/cdk` constructs and `@pawl/lambda` handlers in the file plan.
+- Prefer `@bawlt/cdk` constructs and `@bawlt/lambda` handlers in the file plan.
 - Prefer serverless over provisioned resources unless justified.
 
 Return the structured plan. Wait for approval before any code generation happens.
@@ -996,8 +996,8 @@ import { defineAgent } from "eve";
 
 export default defineAgent({
 	description:
-		"Generate CDK infrastructure code from an approved pawl plan.",
-	model: bedrock(process.env.PAWL_BEDROCK_MODEL ?? "eu.anthropic.claude-sonnet-4-6"),
+		"Generate CDK infrastructure code from an approved bawlt plan.",
+	model: bedrock(process.env.BAWLT_BEDROCK_MODEL ?? "eu.anthropic.claude-sonnet-4-6"),
 	modelContextWindowTokens: 200_000,
 });
 ```
@@ -1005,12 +1005,12 @@ export default defineAgent({
 `packages/cli/agent/subagents/generator/instructions.md`:
 
 ```markdown
-You are the generation specialist for pawl.
+You are the generation specialist for bawlt.
 
-Read the approved plan at `.pawl/plan.md` and write the CDK infrastructure code it describes.
+Read the approved plan at `.bawlt/plan.md` and write the CDK infrastructure code it describes.
 
-- Use `@pawl/cdk` constructs exclusively; never import `aws-cdk-lib` directly in application code.
-- Use `@pawl/lambda` handler wrappers for every Lambda function.
+- Use `@bawlt/cdk` constructs exclusively; never import `aws-cdk-lib` directly in application code.
+- Use `@bawlt/lambda` handler wrappers for every Lambda function.
 - Write to `infra/`: CDK stacks, Lambda handlers, `package.json`, `tsconfig.json`, and `cdk.json`.
 - Include least-privilege IAM, alarms, and tracing exactly as the plan specifies.
 - Run `npx cdk synth` and fix any synthesis errors before reporting completion.
@@ -1026,7 +1026,7 @@ import { z } from "zod";
 export default defineAgent({
 	description:
 		"Review a project against the six AWS Well-Architected pillars and report risks.",
-	model: bedrock(process.env.PAWL_BEDROCK_MODEL ?? "eu.anthropic.claude-sonnet-4-6"),
+	model: bedrock(process.env.BAWLT_BEDROCK_MODEL ?? "eu.anthropic.claude-sonnet-4-6"),
 	modelContextWindowTokens: 200_000,
 	outputSchema: z.object({
 		pillars: z.array(
@@ -1049,7 +1049,7 @@ export default defineAgent({
 `packages/cli/agent/subagents/well-architected/instructions.md`:
 
 ```markdown
-You are the Well-Architected review specialist for pawl.
+You are the Well-Architected review specialist for bawlt.
 
 Review the project against all six pillars: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability.
 
@@ -1061,7 +1061,7 @@ For each pillar report the current state, the risks you identified, and specific
 - [ ] **Step 4: Run the test to verify it passes**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/agent-config.test.ts && bunx eve info
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/agent-config.test.ts && bunx eve info
 ```
 
 Expected: PASS, and `eve info` lists three subagents with no diagnostics.
@@ -1069,13 +1069,13 @@ Expected: PASS, and `eve info` lists three subagents with no diagnostics.
 - [ ] **Step 5: Delete the Flue agents**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && git rm -r agents
+cd /Users/jolo/Development/bawlt/packages/cli && git rm -r agents
 ```
 
 - [ ] **Step 6: Commit**
 
 ```bash
-cd /Users/jolo/Development/pawl && git add packages/cli/agent/subagents packages/cli/agents packages/cli/tests/agent-config.test.ts
+cd /Users/jolo/Development/bawlt && git add packages/cli/agent/subagents packages/cli/agents packages/cli/tests/agent-config.test.ts
 git commit -m "feat(cli): replace flue agents with eve subagents"
 ```
 
@@ -1105,7 +1105,7 @@ describe("launch", () => {
 		});
 		expect(env.AWS_PROFILE).toBe("prod");
 		expect(env.AWS_REGION).toBe("eu-central-1");
-		expect(env.PAWL_BEDROCK_MODEL).toBe("eu.anthropic.claude-sonnet-4-6");
+		expect(env.BAWLT_BEDROCK_MODEL).toBe("eu.anthropic.claude-sonnet-4-6");
 		expect(env.PATH).toBe("/bin");
 	});
 
@@ -1118,7 +1118,7 @@ describe("launch", () => {
 - [ ] **Step 2: Run it to verify it fails**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/launch.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/launch.test.ts
 ```
 
 Expected: FAIL — module not found.
@@ -1137,7 +1137,7 @@ export function buildEveEnv(options: {
 		...options.base,
 		AWS_PROFILE: options.profile,
 		AWS_REGION: options.region,
-		PAWL_BEDROCK_MODEL: options.modelId,
+		BAWLT_BEDROCK_MODEL: options.modelId,
 	};
 }
 
@@ -1174,7 +1174,7 @@ export async function launchEveDev(options: {
 - [ ] **Step 4: Run the launcher test**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test tests/launch.test.ts
+cd /Users/jolo/Development/bawlt/packages/cli && bun test tests/launch.test.ts
 ```
 
 Expected: PASS (2 tests).
@@ -1210,7 +1210,7 @@ outro(
 - [ ] **Step 6: Delete the pi-specific modules**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && git rm src/infra-agent.ts src/commands.ts src/aws-guard.ts
+cd /Users/jolo/Development/bawlt/packages/cli && git rm src/infra-agent.ts src/commands.ts src/aws-guard.ts
 ```
 
 - [ ] **Step 7: Update `tsconfig.json`**
@@ -1245,7 +1245,7 @@ cd /Users/jolo/Development/pawl/packages/cli && git rm src/infra-agent.ts src/co
 - [ ] **Step 8: Typecheck**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bunx tsc --noEmit
+cd /Users/jolo/Development/bawlt/packages/cli && bunx tsc --noEmit
 ```
 
 Expected: no errors. Fix any real type errors; do not silence with `any`.
@@ -1253,7 +1253,7 @@ Expected: no errors. Fix any real type errors; do not silence with `any`.
 - [ ] **Step 9: Commit**
 
 ```bash
-cd /Users/jolo/Development/pawl && git add packages/cli/index.ts packages/cli/src/launch.ts packages/cli/tsconfig.json packages/cli/tests/launch.test.ts packages/cli/src/infra-agent.ts packages/cli/src/commands.ts packages/cli/src/aws-guard.ts
+cd /Users/jolo/Development/bawlt && git add packages/cli/index.ts packages/cli/src/launch.ts packages/cli/tsconfig.json packages/cli/tests/launch.test.ts packages/cli/src/infra-agent.ts packages/cli/src/commands.ts packages/cli/src/aws-guard.ts
 git commit -m "feat(cli): hand off from the AWS pre-flight to eve dev"
 ```
 
@@ -1271,9 +1271,9 @@ Replace the two-layer list with:
 ```markdown
 ## Architecture
 
-pawl CLI is built in two layers:
+bawlt CLI is built in two layers:
 
-1. **`PawlHarness`** — Runtime-agnostic core handling codebase scanning and prompt construction (`src/harness.ts`). Use it to integrate pawl with any agent framework.
+1. **`BawltHarness`** — Runtime-agnostic core handling codebase scanning and prompt construction (`src/harness.ts`). Use it to integrate bawlt with any agent framework.
 2. **eve agent** — The `agent/` directory is an [eve](https://eve.dev) app: instructions, tools, skills, subagents, and the HTTP channel. `eve dev` serves the terminal UI; `eve build`/`eve start` serve the durable HTTP runtime.
 ```
 
@@ -1295,7 +1295,7 @@ Change the CLI bullet in the project-structure block from `# AI-powered infrastr
 - [ ] **Step 3: Verify no stale references remain**
 
 ```bash
-cd /Users/jolo/Development/pawl && grep -rn "pi-coding-agent\|@flue\|Flue" packages/cli README.md AGENTS.md docs/src 2>/dev/null | grep -v node_modules
+cd /Users/jolo/Development/bawlt && grep -rn "pi-coding-agent\|@flue\|Flue" packages/cli README.md AGENTS.md docs/src 2>/dev/null | grep -v node_modules
 ```
 
 Expected: no matches (historical plan documents under `docs/superpowers/plans/` are exempt).
@@ -1303,8 +1303,8 @@ Expected: no matches (historical plan documents under `docs/superpowers/plans/` 
 - [ ] **Step 4: Commit**
 
 ```bash
-cd /Users/jolo/Development/pawl && git add packages/cli/README.md AGENTS.md
-git commit -m "docs: describe the eve-based pawl CLI"
+cd /Users/jolo/Development/bawlt && git add packages/cli/README.md AGENTS.md
+git commit -m "docs: describe the eve-based bawlt CLI"
 ```
 
 ---
@@ -1314,7 +1314,7 @@ git commit -m "docs: describe the eve-based pawl CLI"
 - [ ] **Step 1: Lint**
 
 ```bash
-cd /Users/jolo/Development/pawl && bunx biome check packages/cli
+cd /Users/jolo/Development/bawlt && bunx biome check packages/cli
 ```
 
 Expected: zero errors.
@@ -1322,7 +1322,7 @@ Expected: zero errors.
 - [ ] **Step 2: Tests**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bun test
+cd /Users/jolo/Development/bawlt/packages/cli && bun test
 ```
 
 Expected: the pre-existing 146 tests plus the new tests, zero failures.
@@ -1330,7 +1330,7 @@ Expected: the pre-existing 146 tests plus the new tests, zero failures.
 - [ ] **Step 3: Typecheck**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bunx tsc --noEmit
+cd /Users/jolo/Development/bawlt/packages/cli && bunx tsc --noEmit
 ```
 
 Expected: zero errors.
@@ -1338,7 +1338,7 @@ Expected: zero errors.
 - [ ] **Step 4: eve discovery**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bunx eve info
+cd /Users/jolo/Development/bawlt/packages/cli && bunx eve info
 ```
 
 Expected: no severity-error diagnostics.
@@ -1346,7 +1346,7 @@ Expected: no severity-error diagnostics.
 - [ ] **Step 5: eve build**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bunx eve build
+cd /Users/jolo/Development/bawlt/packages/cli && bunx eve build
 ```
 
 Expected: builds and prints the output directory. If it fails for a reason unrelated to this migration (e.g. Nitro/Node version in the workspace), record the failure category rather than papering over it.
@@ -1354,7 +1354,7 @@ Expected: builds and prints the output directory. If it fails for a reason unrel
 - [ ] **Step 6: Smoke-test the dev server headlessly**
 
 ```bash
-cd /Users/jolo/Development/pawl/packages/cli && bunx eve dev --no-ui &
+cd /Users/jolo/Development/bawlt/packages/cli && bunx eve dev --no-ui &
 # wait for the listening URL, then:
 curl -sS -X POST http://localhost:2000/eve/v1/session -H "Content-Type: application/json" -d '{"message":"hi"}' | head -c 400
 kill %1
@@ -1365,7 +1365,7 @@ Expected: a session id or a structured error. A model-auth error is acceptable e
 - [ ] **Step 7: Frozen install**
 
 ```bash
-cd /Users/jolo/Development/pawl && bun install --frozen-lockfile
+cd /Users/jolo/Development/bawlt && bun install --frozen-lockfile
 ```
 
 Expected: succeeds.
@@ -1373,7 +1373,7 @@ Expected: succeeds.
 - [ ] **Step 8: Commit any verification fixes**
 
 ```bash
-cd /Users/jolo/Development/pawl && git add -A && git commit -m "test(cli): verify the eve migration end to end"
+cd /Users/jolo/Development/bawlt && git add -A && git commit -m "test(cli): verify the eve migration end to end"
 ```
 
 ---
@@ -1388,4 +1388,4 @@ cd /Users/jolo/Development/pawl && git add -A && git commit -m "test(cli): verif
 | Losing slash commands is a UX change | Documented; model-invoked tools plus `generate` approval are the eve-idiomatic replacement. |
 | `eve build` under Bun/Nitro in this monorepo | Task 8 Step 5 records the failure category instead of hiding it. |
 | Dropping Flue's per-agent webhook endpoints | Replaced by eve's session HTTP API; documented in the README. |
-| Node 24 requirement is now package-local | `packages/cli/package.json#engines`, root `AGENTS.md`, and `agent/skills/pawl-plan` (already says Node 24). |
+| Node 24 requirement is now package-local | `packages/cli/package.json#engines`, root `AGENTS.md`, and `agent/skills/bawlt-plan` (already says Node 24). |

@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Consolidate viable Pawl branches into `main`, clean already-merged worktrees, deploy the CodePipeline durable-review bridge to the existing AWS example stack, and prove the real callback lifecycle with PR #49.
+**Goal:** Consolidate viable Bawlt branches into `main`, clean already-merged worktrees, deploy the CodePipeline durable-review bridge to the existing AWS example stack, and prove the real callback lifecycle with PR #49.
 
-**Architecture:** Treat `main` as canonical and classify branches by ancestry, divergence, and intent before changing references. Validate and deploy the committed outer-repository copy at `/Users/jolo/Development/pawl/.worktrees/consolidate-validate/example/durable-lambda-reviewer`, which has no nested Git repository and already uses the current fluent API through the workspace, then trigger the existing deliberately broken PR and inspect only normalized AWS metadata to prove exact-revision start and delayed reconciliation.
+**Architecture:** Treat `main` as canonical and classify branches by ancestry, divergence, and intent before changing references. Validate and deploy the committed outer-repository copy at `/Users/jolo/Development/bawlt/.worktrees/consolidate-validate/example/durable-lambda-reviewer`, which has no nested Git repository and already uses the current fluent API through the workspace, then trigger the existing deliberately broken PR and inspect only normalized AWS metadata to prove exact-revision start and delayed reconciliation.
 
-**Tech Stack:** Git worktrees, Bun, TypeScript, AWS CDK, `@pawl/cdk`, AWS CLI v2, CodeCommit, CodePipeline V2, Lambda, DynamoDB, EventBridge, CloudFormation.
+**Tech Stack:** Git worktrees, Bun, TypeScript, AWS CDK, `@bawlt/cdk`, AWS CLI v2, CodeCommit, CodePipeline V2, Lambda, DynamoDB, EventBridge, CloudFormation.
 
 ---
 
@@ -25,7 +25,7 @@
 Run:
 
 ```bash
-cd /Users/jolo/Development/pawl
+cd /Users/jolo/Development/bawlt
 git status --short
 git stash list
 git worktree list --porcelain
@@ -46,7 +46,7 @@ git merge-base --is-ancestor origin/emdash/building-library-57o main
 echo "origin/emdash/building-library-57o=$?"
 ```
 
-Expected: every result is `0`. The local `example/ci-test` and `emdash/building-library-57o` refs are already absent. `/Users/jolo/Development/pawl/.worktrees/example-ci` is an independent nested repository with its own `.git` directory, not an outer Git worktree and not listed by the outer `git worktree list`; verify its HEAD separately. Retain all remote refs.
+Expected: every result is `0`. The local `example/ci-test` and `emdash/building-library-57o` refs are already absent. `/Users/jolo/Development/bawlt/.worktrees/example-ci` is an independent nested repository with its own `.git` directory, not an outer Git worktree and not listed by the outer `git worktree list`; verify its HEAD separately. Retain all remote refs.
 
 - [ ] **Step 3: Prove remaining divergent branches are excluded**
 
@@ -63,12 +63,12 @@ Expected: none qualifies for merge. Record the reason in the final report; retai
 Run in the independent `example-ci` repository:
 
 ```bash
-cd /Users/jolo/Development/pawl/.worktrees/example-ci
+cd /Users/jolo/Development/bawlt/.worktrees/example-ci
 git status --short
 test -d .git
 example_ci_head=$(git rev-parse HEAD)
-git -C /Users/jolo/Development/pawl merge-base --is-ancestor "$example_ci_head" main
-if git -C /Users/jolo/Development/pawl worktree list --porcelain | grep -F -- '/Users/jolo/Development/pawl/.worktrees/example-ci'; then
+git -C /Users/jolo/Development/bawlt merge-base --is-ancestor "$example_ci_head" main
+if git -C /Users/jolo/Development/bawlt worktree list --porcelain | grep -F -- '/Users/jolo/Development/bawlt/.worktrees/example-ci'; then
   echo "example-ci must not appear in the outer worktree list" >&2
   exit 1
 fi
@@ -76,14 +76,14 @@ fi
 
 Expected: `git status --short` has no output, `.git` is a directory, the independent repository HEAD is an ancestor of outer `main`, and the outer worktree list does not contain this path. Explicitly retain this independent repository unless separately authorized to remove it. `/Users/jolo/Development/worktrees/building-library-57o` is already absent; do not clean-check it.
 
-## Task 2: Establish the consolidated Pawl baseline
+## Task 2: Establish the consolidated Bawlt baseline
 
 - [ ] **Step 1: Run the bridge-focused suite from the clean operational worktree**
 
 Run from the clean `ops/consolidate-validate` worktree, which is the committed baseline under validation—not from the dirty, moving outer `main` worktree:
 
 ```bash
-cd /Users/jolo/Development/pawl/.worktrees/consolidate-validate
+cd /Users/jolo/Development/bawlt/.worktrees/consolidate-validate
 bun test \
   packages/lambda/tests/codepipeline-handler.test.ts \
   packages/cdk/tests/codepipeline-bridge.test.ts \
@@ -105,11 +105,11 @@ Expected: 239 passing, 0 failing. The outer `main` worktree's user-owned, uncomm
 
 - [ ] **Step 2: Build affected packages**
 
-Continue in `/Users/jolo/Development/pawl/.worktrees/consolidate-validate` and run:
+Continue in `/Users/jolo/Development/bawlt/.worktrees/consolidate-validate` and run:
 
 ```bash
-bun run --filter '@pawl/lambda' build
-bun run --filter '@pawl/cdk' build
+bun run --filter '@bawlt/lambda' build
+bun run --filter '@bawlt/cdk' build
 ```
 
 Expected: both pass.
@@ -125,7 +125,7 @@ If either step fails, use `superpowers:systematic-debugging`. Add or update a fo
 The external nested deployment worktree is obsolete and must be absent before any deployment preparation or validation. Remove it through the original nested repository, then verify both its absence and the protected original state:
 
 ```bash
-cd /Users/jolo/Development/pawl/example/durable-lambda-reviewer
+cd /Users/jolo/Development/bawlt/example/durable-lambda-reviewer
 git worktree remove --force /Users/jolo/Development/worktrees/durable-lambda-reviewer-deploy
 test ! -e /Users/jolo/Development/worktrees/durable-lambda-reviewer-deploy
 git branch --show-current
@@ -140,13 +140,13 @@ Expected: the external path is absent and no longer appears in the nested reposi
 Run:
 
 ```bash
-cd /Users/jolo/Development/pawl/.worktrees/consolidate-validate/example/durable-lambda-reviewer
+cd /Users/jolo/Development/bawlt/.worktrees/consolidate-validate/example/durable-lambda-reviewer
 test ! -e .git
-node -e 'const packageJson = require("./package.json"); const pawlCdk = packageJson.dependencies?.["@pawl/cdk"] ?? packageJson.devDependencies?.["@pawl/cdk"]; if (pawlCdk !== "workspace:*") process.exit(1)'
-git -C /Users/jolo/Development/pawl/.worktrees/consolidate-validate status --short -- example/durable-lambda-reviewer
+node -e 'const packageJson = require("./package.json"); const bawltCdk = packageJson.dependencies?.["@bawlt/cdk"] ?? packageJson.devDependencies?.["@bawlt/cdk"]; if (bawltCdk !== "workspace:*") process.exit(1)'
+git -C /Users/jolo/Development/bawlt/.worktrees/consolidate-validate status --short -- example/durable-lambda-reviewer
 ```
 
-Expected: `.git` is absent, `@pawl/cdk` is the `workspace:*` dependency resolved by the outer workspace, and the committed deployment source has no local edits. Do not enter or edit the original nested repository for deployment.
+Expected: `.git` is absent, `@bawlt/cdk` is the `workspace:*` dependency resolved by the outer workspace, and the committed deployment source has no local edits. Do not enter or edit the original nested repository for deployment.
 
 - [ ] **Step 3: Run focused tests**
 
@@ -167,7 +167,7 @@ Inspect the deployment source and the synthesized configuration without editing 
 
 - [ ] **Step 1: Run focused example tests**
 
-Run from `/Users/jolo/Development/pawl/.worktrees/consolidate-validate/example/durable-lambda-reviewer`:
+Run from `/Users/jolo/Development/bawlt/.worktrees/consolidate-validate/example/durable-lambda-reviewer`:
 
 ```bash
 bun test tests/constructs/pipeline-stack.test.ts tests/unit/scaffold-baseline.test.ts
@@ -280,9 +280,9 @@ Read `Pipeline9850B417` from `list-stack-resources`; do not hardcode the previou
 Use `aws codepipeline get-pipeline` and inspect only configuration metadata. Assert:
 
 - pipeline type V2;
-- six Pawl variables exist;
+- six Bawlt variables exist;
 - `AIReview.Configuration.FunctionName` is the bridge function name with no `arn:` and no `$LATEST`;
-- `UserParameters` contains only execution ID and Pawl variable references.
+- `UserParameters` contains only execution ID and Bawlt variable references.
 
 - [ ] **Step 3: Verify supporting resources**
 
@@ -338,11 +338,11 @@ Record only execution/action status, callback category, PR ID, generation, revis
 
 - [ ] **Step 1: Retain independent and absent worktree paths**
 
-No already-incorporated outer worktrees remain to remove. `/Users/jolo/Development/worktrees/building-library-57o` is absent. `/Users/jolo/Development/pawl/.worktrees/example-ci` is an independent clean nested repository with its own `.git` directory, not an outer worktree; retain it and do not plan Git worktree removal, branch-ref deletion, or directory deletion unless separately authorized. Retain divergent superseded/broken branches and all remote refs.
+No already-incorporated outer worktrees remain to remove. `/Users/jolo/Development/worktrees/building-library-57o` is absent. `/Users/jolo/Development/bawlt/.worktrees/example-ci` is an independent clean nested repository with its own `.git` directory, not an outer worktree; retain it and do not plan Git worktree removal, branch-ref deletion, or directory deletion unless separately authorized. Retain divergent superseded/broken branches and all remote refs.
 
 - [ ] **Step 2: Commit any verified fixes**
 
-If AWS validation required a Pawl code fix, run focused tests/builds and commit only the code and tests. Do not commit generated `cdk.out`, deployment-worktree edits, `.pi-subagents`, `.serena`, or the preserved local modifications.
+If AWS validation required a Bawlt code fix, run focused tests/builds and commit only the code and tests. Do not commit generated `cdk.out`, deployment-worktree edits, `.pi-subagents`, `.serena`, or the preserved local modifications.
 
 - [ ] **Step 3: Merge `ops/consolidate-validate` into outer `main`**
 

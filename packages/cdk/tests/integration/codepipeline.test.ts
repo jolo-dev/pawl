@@ -1,4 +1,4 @@
-import { CodePipeline, Stack, stacks } from "@pawl/cdk";
+import { CodePipeline, Stack, stacks } from "@bawlt/cdk";
 import { resolveScope } from "../../src/stack-function";
 import { createLocalStackSetup } from "./localstack.setup";
 
@@ -7,13 +7,13 @@ import { createLocalStackSetup } from "./localstack.setup";
 const REPO_NAME = "codepipeline-integ-test-repo";
 const STACK_NAME = "CodePipelineIntegStack";
 const LOCALSTACK_UNSUPPORTED_REPOSITORY_NAME = "unknown";
-const PAWL_VARIABLES = [
-	"PAWL_PROVIDER",
-	"PAWL_REPOSITORY",
-	"PAWL_REQUEST_ID",
-	"PAWL_GENERATION",
-	"PAWL_SOURCE_REVISION",
-	"PAWL_DESTINATION_REVISION",
+const BAWLT_VARIABLES = [
+	"BAWLT_PROVIDER",
+	"BAWLT_REPOSITORY",
+	"BAWLT_REQUEST_ID",
+	"BAWLT_GENERATION",
+	"BAWLT_SOURCE_REVISION",
+	"BAWLT_DESTINATION_REVISION",
 ] as const;
 
 // ── Stack function (runs during synth) ──────────────────────────────
@@ -94,7 +94,7 @@ if (!stacks(CodePipelineIntegStack)) {
 				"Approve",
 			]);
 			expect(properties.Variables).toEqual(
-				PAWL_VARIABLES.map((Name) => ({ Name, DefaultValue: "UNSET" })),
+				BAWLT_VARIABLES.map((Name) => ({ Name, DefaultValue: "UNSET" })),
 			);
 			expect(
 				Object.keys(template.findResources("AWS::Lambda::Function")),
@@ -148,7 +148,7 @@ if (!stacks(CodePipelineIntegStack)) {
 				{ Name: "SourceOutput" },
 			]);
 			expect(properties.Variables).toEqual(
-				PAWL_VARIABLES.map((Name) => ({ Name, DefaultValue: "UNSET" })),
+				BAWLT_VARIABLES.map((Name) => ({ Name, DefaultValue: "UNSET" })),
 			);
 
 			const [repository] = Object.values(
@@ -347,12 +347,12 @@ if (!stacks(CodePipelineIntegStack)) {
 				aiReview?.configuration?.UserParameters ?? "{}",
 			) as Record<string, unknown>;
 			expect(userParameters).toMatchObject({
-				provider: "#{variables.PAWL_PROVIDER}",
-				repository: "#{variables.PAWL_REPOSITORY}",
-				requestId: "#{variables.PAWL_REQUEST_ID}",
-				generation: "#{variables.PAWL_GENERATION}",
-				sourceRevision: "#{variables.PAWL_SOURCE_REVISION}",
-				destinationRevision: "#{variables.PAWL_DESTINATION_REVISION}",
+				provider: "#{variables.BAWLT_PROVIDER}",
+				repository: "#{variables.BAWLT_REPOSITORY}",
+				requestId: "#{variables.BAWLT_REQUEST_ID}",
+				generation: "#{variables.BAWLT_GENERATION}",
+				sourceRevision: "#{variables.BAWLT_SOURCE_REVISION}",
+				destinationRevision: "#{variables.BAWLT_DESTINATION_REVISION}",
 			});
 		});
 
@@ -361,7 +361,7 @@ if (!stacks(CodePipelineIntegStack)) {
 				new GetPipelineCommand({ name: pipelineName }),
 			);
 			expect(pipeline.variables).toEqual(
-				PAWL_VARIABLES.map((name) => ({ name, defaultValue: "UNSET" })),
+				BAWLT_VARIABLES.map((name) => ({ name, defaultValue: "UNSET" })),
 			);
 		});
 

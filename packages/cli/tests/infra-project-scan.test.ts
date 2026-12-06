@@ -12,7 +12,7 @@ import { SynthError } from "../src/infra/synth";
  * filesystem rather than trusting the caller.
  */
 function makeProjectDir(): string {
-	const cwd = mkdtempSync(join(tmpdir(), "pawl-scan-"));
+	const cwd = mkdtempSync(join(tmpdir(), "bawlt-scan-"));
 	writeFileSync(
 		join(cwd, "cdk.json"),
 		JSON.stringify({ app: "npx tsx app.ts" }),
@@ -23,17 +23,17 @@ function makeProjectDir(): string {
 const cdkOut = (cwd: string): Record<string, string> => ({
 	[`${cwd}/cdk.out/manifest.json`]: JSON.stringify({
 		artifacts: {
-			PawlStack: {
+			BawltStack: {
 				type: "aws:cloudformation:stack",
 				properties: {
-					stackName: "PawlStack",
-					templateFile: "PawlStack.template.json",
+					stackName: "BawltStack",
+					templateFile: "BawltStack.template.json",
 				},
 			},
 			someAsset: { type: "cdk:asset-manifest" },
 		},
 	}),
-	[`${cwd}/cdk.out/PawlStack.template.json`]: JSON.stringify({
+	[`${cwd}/cdk.out/BawltStack.template.json`]: JSON.stringify({
 		Resources: {
 			MyFunction1A2B: {
 				Type: "AWS::Lambda::Function",
@@ -101,7 +101,7 @@ describe("runProjectScan", () => {
 		expect(outcome.report.region).toBe("eu-central-1");
 		expect(outcome.report.synthesizedCount).toBe(1);
 		expect(outcome.report.deployedCount).toBe(2);
-		expect(outcome.stacks).toEqual(["PawlStack"]);
+		expect(outcome.stacks).toEqual(["BawltStack"]);
 	});
 
 	test("pairs the declared function and leaves the hand-made one unmanaged", async () => {
@@ -111,7 +111,7 @@ describe("runProjectScan", () => {
 		expect(outcome.report.drift.unmanaged).toBe(1);
 	});
 
-	test("suggests a construct only for the resource pawl does not manage", async () => {
+	test("suggests a construct only for the resource bawlt does not manage", async () => {
 		const outcome = await runProjectScan({ ...base });
 
 		expect(outcome.suggestions).toHaveLength(1);
@@ -129,7 +129,7 @@ describe("runProjectScan", () => {
 		expect(outcome.report.coverage.gaps[0]?.service).toBe("s3");
 	});
 
-	test("names the services pawl cannot read at all", async () => {
+	test("names the services bawlt cannot read at all", async () => {
 		const outcome = await runProjectScan({ ...base });
 
 		expect(outcome.notScanned).toContain("sns");

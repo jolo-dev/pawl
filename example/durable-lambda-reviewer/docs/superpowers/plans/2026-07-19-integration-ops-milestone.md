@@ -2,7 +2,7 @@
 
 > **For agentic workers:** Use superpowers:test-driven-development.
 
-**Goal:** Opt-in AWS integration tests (skip-able), a synth-based security test in the default suite, operational docs, and README. Tests-and-docs only — no runtime code, no IAM, no Pawl changes.
+**Goal:** Opt-in AWS integration tests (skip-able), a synth-based security test in the default suite, operational docs, and README. Tests-and-docs only — no runtime code, no IAM, no Bawlt changes.
 
 **Tech Stack:** Bun 1.3.x, TypeScript 6, Zod 4, Oxlint/Oxfmt, Bun test, `rtk`.
 
@@ -10,12 +10,12 @@
 
 ```text
 APP=/Users/jolo/Development/worktrees/durable-lambda-reviewer-integration-milestone
-PAWL=/Users/jolo/Development/worktrees/pawl
+BAWLT=/Users/jolo/Development/worktrees/bawlt
 ```
 
 - Branch: `feat/integration-ops-milestone` (from `main` at `2232c7d`)
 - App baseline: 239 tests passing; tsc clean; cdk synth clean
-- Pawl baseline: `794e286` (read-only)
+- Bawlt baseline: `794e286` (read-only)
 
 ## File map
 
@@ -26,8 +26,8 @@ PAWL=/Users/jolo/Development/worktrees/pawl
 | `tests/aws/repository-isolation.integration.test.ts` | Opt-in two-repo isolation; skip; cleanup                                    |
 | `tests/security/synth-security.test.ts`              | Synth-based security assertions (default suite)                             |
 | `docs/operations/deploy.md`                          | Deploy/remove/rollback, context vars, multi-repo, prod constraints          |
-| `docs/operations/alerts.md`                          | Pawl alarms, DLQ replay, execution stop, replay/callback runbook            |
-| `docs/operations/repository-config.md`               | `.pawl/reviewer.json` schema, safe-defaults, destination-commit, onboarding |
+| `docs/operations/alerts.md`                          | Bawlt alarms, DLQ replay, execution stop, replay/callback runbook            |
+| `docs/operations/repository-config.md`               | `.bawlt/reviewer.json` schema, safe-defaults, destination-commit, onboarding |
 | `README.md`                                          | Architecture, quick start, testing, ops link                                |
 
 ---
@@ -52,5 +52,5 @@ PAWL=/Users/jolo/Development/worktrees/pawl
 
 - [ ] **Step 1: Final gate** (lint, fmt, test, tsc, synth, frozen install, diff-check).
 - [ ] **Step 2: Acceptance criteria** (spec §7, 1–5).
-- [ ] **Step 3: Pawl boundary** (`794e286`).
+- [ ] **Step 3: Bawlt boundary** (`794e286`).
 - [ ] **Step 4: Self-review**.
